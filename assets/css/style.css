@@ -47,3 +47,14 @@ button{font:inherit}
 .chart-modal-row strong{font-size:15px;color:#fff;text-align:right}
 @media(max-width:480px){.chart-modal-card{width:min(340px,calc(100vw - 24px));padding:19px;border-radius:15px}.chart-modal-card h2{font-size:24px}.chart-modal-row{padding:12px}.chart-modal-row span{font-size:13px}.chart-modal-row strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.chart-modal-card{transition:none}}
+
+/* Login Discord e ranking conectado */
+.demo-pill{font-family:inherit;cursor:pointer;white-space:nowrap}
+.demo-pill:disabled{opacity:.72;cursor:default}
+.demo-pill.connected{color:#a6e0bd;background:rgba(42,170,104,.12);border-color:rgba(42,170,104,.25)}
+.ranking-list{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.ranking-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;background:#202125;border:1px solid var(--border);border-radius:10px}
+.ranking-row strong{font-size:13px;color:#f0f0f2}
+.ranking-row span{font-size:11px;color:var(--muted);text-align:right}
+.ranking-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:480px){.demo-pill{font-size:8px;padding:6px 7px}.ranking-row{align-items:flex-start;flex-direction:column;gap:5px}.ranking-row span{text-align:left}}
