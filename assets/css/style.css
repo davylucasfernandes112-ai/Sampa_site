@@ -87,3 +87,13 @@ button{font:inherit}
 .account-menu-wrap #discordLoginButton{max-width:min(34vw,280px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notification-empty>span{display:none}
 @media(max-width:480px){.account-menu-wrap #discordLoginButton{max-width:42vw}}
+
+.team-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.team-member-card{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;background:#202125;border:1px solid var(--border);border-radius:11px}
+.team-member-avatar{width:40px;height:40px;flex:none;border-radius:50%;background:#303137;object-fit:cover}
+.team-member-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.team-member-details strong{font-size:12px;overflow-wrap:anywhere}
+.team-member-details small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.team-role{flex:none;padding:5px 8px;border-radius:20px;background:rgba(54,185,214,.12);color:#6ed3e8;font-size:9px;font-weight:700}
+.team-role-admin{background:rgba(237,51,72,.12);color:#ff8997}
+@media(max-width:560px){.team-directory{grid-template-columns:1fr}.team-member-card{padding:10px}}
