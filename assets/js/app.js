@@ -407,7 +407,7 @@
       circles.forEach(function (circle, index) {
         var length = sourceValues[index] / sum * circumference;
         circle.setAttribute("stroke-dasharray", length + " " + (circumference - length));
-        circle.setAttribute("stroke-dashoffset", -offset);
+        circle.setAttribute("stroke-dashoffset", offset);
         offset += length;
       });
     }
