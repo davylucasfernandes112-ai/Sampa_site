@@ -267,7 +267,8 @@
         x: left + (right - left) * ratio,
         y: bottom - (value / max) * (bottom - top),
         value: value,
-        label: data.labels[index]
+        label: data.labels[index],
+        dateLabel: data.dateLabels && data.dateLabels[index] ? data.dateLabels[index] : data.labels[index]
       };
     });
 
@@ -302,10 +303,9 @@
       title.textContent = point.label + ": " + point.value + " tickets. Toque para ver detalhes.";
       circle.appendChild(title);
       function openPointDetails() {
-        showChartDetails("Tickets abertos", point.label + " · " + (period === "daily" ? "Visão diária" : "Visão semanal"), [
-          { label: "Período", value: point.label },
-          { label: "Novos tickets", value: String(point.value) },
-          { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Aguardando conexão" }
+        showChartDetails("Tickets abertos", period === "daily" ? "Visão diária" : "Visão semanal", [
+          { label: "Período", value: point.dateLabel },
+          { label: "Tickets abertos", value: String(point.value) }
         ], "#ed3348");
       }
       circle.addEventListener("click", openPointDetails);
@@ -546,6 +546,7 @@
     if (!chart || chart === "line") {
       lineData[data.period] = {
         labels: (data.timeline || []).map(function (item) { return item.label; }),
+        dateLabels: (data.timeline || []).map(function (item) { return item.dateLabel || item.label; }),
         values: (data.timeline || []).map(function (item) { return item.opened; })
       };
       drawLineChart(data.period);
