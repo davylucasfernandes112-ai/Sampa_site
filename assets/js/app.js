@@ -105,6 +105,11 @@
     openPage(window.location.hash.slice(1), false);
   });
 
+  var API_BASE_URL = String(window.SAMPA_CONFIG && window.SAMPA_CONFIG.apiBaseUrl || "").replace(/\\/$/, "");
+  var staffSessionToken = sessionStorage.getItem("sampaStaffSession");
+  var staffApiConnected = false;
+  var ticketSummaryCache = {};
+
   var lineData = {
     daily: { labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], values: [12, 18, 9, 24, 17, 29, 21] },
     weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [62, 85, 71, 104, 92] }
@@ -297,7 +302,7 @@
         showChartDetails("Tickets abertos", point.label + " · " + (period === "daily" ? "Visão diária" : "Visão semanal"), [
           { label: "Período", value: point.label },
           { label: "Novos tickets", value: String(point.value) },
-          { label: "Origem", value: "Dados demonstrativos" }
+          { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Dados demonstrativos" }
         ], "#ed3348");
       }
       circle.addEventListener("click", openPointDetails);
@@ -346,8 +351,161 @@
       { label: "Participação no total", value: share + "%" },
       { label: "Total no período", value: String(total) },
       { label: "Período", value: period === "daily" ? "Diário" : "Semanal" },
-      { label: "Origem", value: "Dados demonstrativos" }
+      { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Dados demonstrativos" }
     ], item.color);
+  }
+
+  function setPortalConnectionState(connected, username) {
+    staffApiConnected = connected;
+    var button = byId("discordLoginButton");
+    if (!button) return;
+    button.disabled = !API_BASE_URL;
+    button.textContent = connected ? "Conectado: " + (username || "Discord") : (API_BASE_URL ? "Entrar com Discord" : "API não configurada");
+    button.title = connected ? "Clique para sair da Central da Staff" : (API_BASE_URL ? "Entrar usando sua conta Discord" : "Aguardando a URL pública da API do Assistente Sampa");
+    button.classList.toggle("connected", connected);
+  }
+
+  async function staffApiRequest(path, options) {
+    if (!API_BASE_URL) throw new Error("API_NOT_CONFIGURED");
+    var requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
+    if (staffSessionToken) requestOptions.headers.Authorization = "Bearer " + staffSessionToken;
+    if (requestOptions.body && typeof requestOptions.body !== "string") {
+      requestOptions.headers["Content-Type"] = "application/json";
+      requestOptions.body = JSON.stringify(requestOptions.body);
+    }
+    var response = await fetch(API_BASE_URL + path, requestOptions);
+    var payload = await response.json().catch(function () { return {}; });
+    if (!response.ok) {
+      var error = new Error(payload.error || "API_REQUEST_FAILED");
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  }
+
+  function renderTicketRanking(ranking) {
+    var container = byId("ticketRankingList");
+    if (!container) return;
+    container.replaceChildren();
+    if (!ranking || !ranking.length) {
+      var empty = document.createElement("div");
+      empty.className = "ranking-empty";
+      empty.textContent = "Ainda não há atendimentos fechados neste período.";
+      container.appendChild(empty);
+      return;
+    }
+    ranking.forEach(function (entry) {
+      var row = document.createElement("div");
+      row.className = "ranking-row";
+      var name = document.createElement("strong");
+      name.textContent = "#" + entry.position + " · " + entry.username;
+      var stats = document.createElement("span");
+      stats.textContent = entry.closedTickets + " fechados · " + entry.participations + " participações";
+      row.appendChild(name);
+      row.appendChild(stats);
+      container.appendChild(row);
+    });
+  }
+
+  async function loadTicketSummary(period, force) {
+    if (!staffApiConnected) return;
+    if (!force && ticketSummaryCache[period]) {
+      applyTicketSummary(ticketSummaryCache[period]);
+      return;
+    }
+    try {
+      var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
+      ticketSummaryCache[period] = data;
+      applyTicketSummary(data);
+    } catch (error) {
+      console.error("[Central da Staff] Falha ao carregar estatísticas de tickets:", error.message);
+      if (error.status === 401) {
+        sessionStorage.removeItem("sampaStaffSession");
+        staffSessionToken = null;
+        setPortalConnectionState(false);
+      }
+    }
+  }
+
+  function applyTicketSummary(data) {
+    if (!data || !data.period) return;
+    lineData[data.period] = {
+      labels: (data.timeline || []).map(function (item) { return item.label; }),
+      values: (data.timeline || []).map(function (item) { return item.opened; })
+    };
+    var colors = {
+      "denuncia-cidadao": "#ed3348",
+      "denuncia-staff": "#9270db",
+      pagamentos: "#f59e45",
+      suporte: "#36b9d6",
+      parcerias: "#9270db",
+      outros: "#737781"
+    };
+    categoryData[data.period] = (data.categories || []).map(function (item) {
+      return { name: item.name, value: item.value, color: colors[item.key] || "#737781" };
+    });
+    drawLineChart(data.period);
+    drawDonut(data.period);
+    var lineNote = byId("lineChartFootnote");
+    var donutNote = byId("donutChartFootnote");
+    if (lineNote) lineNote.textContent = "Dados reais sincronizados com o Assistente Sampa.";
+    if (donutNote) donutNote.textContent = "Toque em uma categoria para abrir seus detalhes. Você pode manter várias janelas abertas.";
+    renderTicketRanking(data.ranking || []);
+  }
+
+  async function initializeStaffPortal() {
+    var loginButton = byId("discordLoginButton");
+    setPortalConnectionState(false);
+    if (!API_BASE_URL) return;
+
+    var fragment = new URLSearchParams(window.location.hash.slice(1));
+    if (fragment.get("auth") === "exchange" && fragment.get("code")) {
+      try {
+        var exchange = await staffApiRequest("/api/v1/auth/exchange", {
+          method: "POST",
+          body: { code: fragment.get("code") }
+        });
+        staffSessionToken = exchange.accessToken;
+        sessionStorage.setItem("sampaStaffSession", staffSessionToken);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (error) {
+        console.error("[Central da Staff] Falha ao concluir login:", error.message);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } else if (fragment.get("auth")) {
+      var authState = fragment.get("auth");
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (loginButton) loginButton.textContent = authState === "not_staff" ? "Acesso restrito" : "Falha no login";
+      return;
+    }
+
+    if (!staffSessionToken) return;
+    try {
+      var profile = await staffApiRequest("/api/v1/auth/me");
+      setPortalConnectionState(true, profile.user && profile.user.username);
+      await Promise.all([loadTicketSummary("daily", true), loadTicketSummary("weekly", true)]);
+    } catch (error) {
+      sessionStorage.removeItem("sampaStaffSession");
+      staffSessionToken = null;
+      setPortalConnectionState(false);
+      console.error("[Central da Staff] Sessão não validada:", error.message);
+    }
+  }
+
+  if (byId("discordLoginButton")) {
+    byId("discordLoginButton").addEventListener("click", async function () {
+      if (!API_BASE_URL) return;
+      if (staffSessionToken) {
+        try { await staffApiRequest("/api/v1/auth/logout", { method: "POST" }); } catch (error) {}
+        sessionStorage.removeItem("sampaStaffSession");
+        staffSessionToken = null;
+        staffApiConnected = false;
+        ticketSummaryCache = {};
+        window.location.reload();
+        return;
+      }
+      window.location.href = API_BASE_URL + "/auth/discord";
+    });
   }
 
   var activeDonutPeriod = "daily";
@@ -557,8 +715,11 @@
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      if (chart === "line") drawLineChart(period);
-      if (chart === "donut") drawDonut(period);
+      if (staffApiConnected) loadTicketSummary(period, true);
+      else {
+        if (chart === "line") drawLineChart(period);
+        if (chart === "donut") drawDonut(period);
+      }
     });
   });
 
@@ -575,4 +736,5 @@
   var initialPage = window.location.hash.slice(1);
   openPage(pageNames[initialPage] ? initialPage : "inicio", false);
   document.documentElement.classList.add("app-js-ready");
+  initializeStaffPortal();
 })();
