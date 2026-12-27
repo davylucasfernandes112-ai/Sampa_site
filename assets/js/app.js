@@ -415,7 +415,18 @@
     [["auditTotal",summary.total],["auditToday",summary.today],["auditFailures",summary.failures]].forEach(function(pair){var node=byId(pair[0]);if(node)node.textContent=String(pair[1]||0);});
     var body=byId("auditTableBody");if(!body)return;body.replaceChildren();
     if(!data.events||!data.events.length){var row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.className="table-empty";cell.textContent="Nenhum registro encontrado para esses filtros.";row.appendChild(cell);body.appendChild(row);return;}
-    data.events.forEach(function(event){var row=document.createElement("tr");[formatAuditDate(event.at),event.actorId||event.targetId||"Sistema",event.system,event.action,event.result].forEach(function(value){var cell=document.createElement("td");cell.textContent=String(value||"");row.appendChild(cell);});row.title=event.details||"";body.appendChild(row);});
+    data.events.forEach(function(event){
+      var row=document.createElement("tr");
+      var dateCell=document.createElement("td");dateCell.textContent=formatAuditDate(event.at);row.appendChild(dateCell);
+      var userCell=document.createElement("td");userCell.className="audit-user-cell";
+      var user=event.user||{};
+      if(user.avatar){var avatar=document.createElement("img");avatar.className="audit-user-avatar";avatar.src=user.avatar;avatar.alt="";avatar.loading="lazy";avatar.referrerPolicy="no-referrer";userCell.appendChild(avatar);}
+      else{var fallback=document.createElement("span");fallback.className="audit-user-avatar audit-user-avatar-fallback";fallback.textContent=user.nickname==="Sistema"?"S":"?";userCell.appendChild(fallback);}
+      var identity=document.createElement("span");identity.className="audit-user-name";identity.textContent=user.nickname||"Sistema";userCell.appendChild(identity);
+      userCell.title=user.id?"ID Discord: "+user.id:(event.actorId||event.targetId||"Sistema");row.appendChild(userCell);
+      [event.system,event.action,event.result].forEach(function(value){var cell=document.createElement("td");cell.textContent=String(value||"");row.appendChild(cell);});
+      row.title=event.details||"";body.appendChild(row);
+    });
   }
   async function loadAudit() {
     if(!staffApiConnected)return;
