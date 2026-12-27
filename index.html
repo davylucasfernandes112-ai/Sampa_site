@@ -13,7 +13,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <a class="brand" href="#inicio" aria-label="Central da Staff, início">
         <span class="brand-mark">S</span>
         <span><strong>SAMPA</strong><small>CENTRAL DA STAFF</small></span>
@@ -29,6 +29,7 @@
 
       <div class="nav-group">
         <span class="nav-caption">EQUIPE</span>
+        <button class="nav-link" data-page="equipe"><span class="nav-icon">♧</span>Equipe</button>
         <button class="nav-link" data-page="comunicados"><span class="nav-icon">▣</span>Comunicados</button>
         <button class="nav-link" data-page="avaliacoes"><span class="nav-icon">☆</span>Avaliações</button>
         <button class="nav-link" data-page="sugestoes"><span class="nav-icon">✧</span>Sugestões para o bot</button>
@@ -42,11 +43,17 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>Central da Staff</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Meu Painel</strong></div>
         <div class="top-actions">
           <span class="demo-pill"><span class="status-dot"></span> PRÉVIA</span>
-          <button class="icon-button" aria-label="Notificações" title="Notificações">♧</button>
+          <div class="notification-wrap">
+            <button class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações">♧<i></i></button>
+            <div class="notification-popover" id="notificationPopover" hidden>
+              <div class="popover-heading"><strong>Notificações</strong><span class="tag">PRÉVIA</span></div>
+              <div class="notification-empty"><span>♧</span><strong>Nenhuma notificação conectada</strong><p>Quando o site estiver integrado ao Assistente Sampa, seus avisos aparecerão aqui.</p></div>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -58,8 +65,8 @@
           </div>
 
           <div class="welcome-card">
-            <div><span class="welcome-kicker">CENTRAL DA STAFF</span><h2>Bem-vindo à sua central.</h2><p>Estamos preparando um espaço para acompanhar atendimentos, comunicados e novidades da equipe.</p></div>
-            <div class="welcome-symbol">S<span>.</span></div>
+            <div><span class="welcome-kicker">CENTRAL DA STAFF</span><h2>Bem-vindo à sua central.</h2><p>Seu espaço para acompanhar atendimentos, comunicados, avaliações e novidades da equipe.</p></div>
+            <div class="welcome-symbol" aria-hidden="true">S<span>.</span></div>
           </div>
 
           <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Os dados reais aparecerão após a integração com o Assistente Sampa.</p></div></div>
@@ -83,7 +90,7 @@
         </section>
 
         <section class="page" id="page-tickets">
-          <div class="page-heading"><div><p class="eyebrow">ATENDIMENTO</p><h1>Central de Tickets</h1><p class="muted">Acompanhe o volume de atendimentos e a distribuição por categoria.</p></div><span class="tag">DADOS ILUSTRATIVOS</span></div>
+          <div class="page-heading"><div><p class="eyebrow">ATENDIMENTO</p><h1>Central de Tickets</h1><p class="muted">Acompanhe o volume de atendimentos e a distribuição por categoria.</p></div><span class="tag">DADOS DE DEMONSTRAÇÃO</span></div>
           <div class="stats-grid four">
             <article class="stat-card"><div class="stat-top"><span>Abertos</span><span class="stat-icon">◷</span></div><strong>--</strong><small>Tickets aguardando</small></article>
             <article class="stat-card"><div class="stat-top"><span>Fechados</span><span class="stat-icon">✓</span></div><strong>--</strong><small>Concluídos no período</small></article>
@@ -92,15 +99,15 @@
           </div>
           <div class="charts-grid">
             <article class="panel-card chart-card">
-              <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico"><button class="period-button active" data-period="daily">Diário</button><button class="period-button" data-period="weekly">Semanal</button></div></div>
+              <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de linhas"><button class="period-button active" data-chart="line" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="line" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
               <div class="chart-legend"><span><i class="legend-dot red"></i>Tickets abertos</span></div>
-              <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico ilustrativo de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
-              <p class="chart-footnote">Prévia interativa com valores fictícios. Nenhuma estatística real está conectada.</p>
+              <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico demonstrativo de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
+              <p class="chart-footnote">Valores fictícios para testar a interação. Nenhuma estatística real está conectada.</p>
             </article>
             <article class="panel-card chart-card">
-              <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><span class="tag">EXEMPLO</span></div>
-              <div class="donut-layout"><div class="donut-chart" aria-label="Gráfico ilustrativo de categorias"><div class="donut-center"><strong>--</strong><span>tickets</span></div></div><div class="donut-legend"><span><i class="legend-dot red"></i>Suporte <b>--</b></span><span><i class="legend-dot orange"></i>Cidadão <b>--</b></span><span><i class="legend-dot blue"></i>Staff <b>--</b></span><span><i class="legend-dot purple"></i>Parcerias <b>--</b></span><span><i class="legend-dot gray"></i>Outros <b>--</b></span></div></div>
-              <p class="chart-footnote">As categorias e proporções reais serão carregadas do sistema de tickets.</p>
+              <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de categorias"><button class="period-button active" data-chart="donut" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="donut" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
+              <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico demonstrativo de tickets por categoria"><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
+              <p class="chart-footnote">Toque em uma categoria para destacar sua participação no gráfico.</p>
             </article>
           </div>
           <article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Responsável pelo fechamento e participações serão contabilizados separadamente.</p></div></div><div class="empty-state compact"><strong>Ranking aguardando integração</strong><p>O ranking será calculado a partir dos registros reais do bot.</p></div></article>
@@ -113,6 +120,9 @@
         </section>
 
         <section class="page placeholder-page" id="page-rankings"><p class="eyebrow">DESEMPENHO</p><h1>Rankings</h1><p class="muted">Rankings de atendimentos, participações, avaliações e evolução da equipe.</p><div class="panel-card empty-state"><span class="empty-icon">♜</span><strong>Área preparada para a próxima etapa</strong><p>O módulo será desenvolvido depois da validação da estrutura do site.</p></div></section>
+
+        <section class="page placeholder-page" id="page-equipe"><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Consulte as fichas e acompanhe a trajetória dos membros da Staff.</p><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">♧</span></div><strong>--</strong><small>Aguardando integração</small></article><article class="stat-card"><div class="stat-top"><span>Avaliações registradas</span><span class="stat-icon">☆</span></div><strong>--</strong><small>Visibilidade conforme cargo</small></article><article class="stat-card"><div class="stat-top"><span>Ocorrências registradas</span><span class="stat-icon">◷</span></div><strong>--</strong><small>Histórico administrativo</small></article><article class="stat-card"><div class="stat-top"><span>Punições</span><span class="stat-icon">!</span></div><strong>--</strong><small>Integração futura com o bot</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista será carregada com os membros e cargos reais do Discord.</p></div><span class="tag">EM BREVE</span></div><div class="empty-state compact"><strong>Nenhum membro carregado</strong><p>O diretório e as fichas individuais serão conectados ao Assistente Sampa. Dados administrativos terão acesso restrito.</p></div></article></section>
+
         <section class="page placeholder-page" id="page-comunicados"><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos dos canais autorizados, organizados e resumidos por IA.</p><div class="panel-card empty-state"><span class="empty-icon">▣</span><strong>Integração ainda não conectada</strong><p>Esta área receberá os resumos e links das mensagens originais do Discord.</p></div></section>
         <section class="page placeholder-page" id="page-avaliacoes"><p class="eyebrow">ACOMPANHAMENTO</p><h1>Avaliações</h1><p class="muted">Feedbacks e acompanhamento individual da equipe.</p><div class="panel-card empty-state"><span class="empty-icon">☆</span><strong>Área preparada para a próxima etapa</strong><p>O acesso e a visibilidade das avaliações serão controlados por cargo.</p></div></section>
         <section class="page placeholder-page" id="page-sugestoes"><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias e feedbacks para melhorar o Assistente Sampa.</p><div class="panel-card empty-state"><span class="empty-icon">✧</span><strong>Envio ainda não habilitado</strong><p>Quando conectado, as sugestões serão identificadas e encaminhadas por DM ao responsável pelo bot.</p></div></section>
