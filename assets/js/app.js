@@ -108,6 +108,7 @@
   var API_BASE_URL = String(window.SAMPA_CONFIG && window.SAMPA_CONFIG.apiBaseUrl || "").replace(/\/$/, "");
   var staffSessionToken = sessionStorage.getItem("sampaStaffSession");
   var staffApiConnected = false;
+  var staffUserId = null;
   var ticketSummaryCache = {};
 
   var lineData = {
@@ -429,6 +430,22 @@
 
   function applyTicketSummary(data, chart) {
     if (!data || !data.period) return;
+
+    var summary = data.summary || {};
+    var personal = data.personal || {};
+    function setMetric(id, value) {
+      var node = byId(id);
+      if (node) node.textContent = String(value);
+    }
+    if (!chart) {
+      setMetric("personalClosedCount", personal.closedTickets || 0);
+      setMetric("personalRankPosition", personal.position ? "#" + personal.position : "Sem posição");
+      setMetric("personalParticipationCount", personal.participations || 0);
+      setMetric("ticketOpenCount", summary.currentlyOpen || 0);
+      setMetric("ticketClosedCount", summary.closed || 0);
+      setMetric("ticketInProgressCount", summary.inProgress || 0);
+      setMetric("ticketTotalCount", summary.totalRegistered || 0);
+    }
     if (!chart || chart === "line") {
       lineData[data.period] = {
         labels: (data.timeline || []).map(function (item) { return item.label; }),
@@ -486,6 +503,7 @@
     if (!staffSessionToken) return;
     try {
       var profile = await staffApiRequest("/api/v1/auth/me");
+      staffUserId = profile.user && profile.user.id ? profile.user.id : null;
       setPortalConnectionState(true, profile.user && profile.user.username);
       await loadTicketSummary("daily", true);
     } catch (error) {
