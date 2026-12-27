@@ -393,10 +393,14 @@
 
     if (donutAnimationFrame) window.cancelAnimationFrame(donutAnimationFrame);
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var duration = reduceMotion ? 0 : 720;
+    var duration = reduceMotion ? 0 : 820;
+    var totalRotation = reduceMotion ? 0 : 360 * 3;
     var startedAt = null;
+    chart.style.pointerEvents = duration ? "none" : "auto";
     function renderProgress(progress) {
       var eased = 1 - Math.pow(1 - progress, 3);
+      var spinEased = 1 - Math.pow(1 - progress, 4);
+      ring.setAttribute("transform", "rotate(" + (-90 + totalRotation * spinEased) + " 90 90)");
       var interpolated = values.map(function (value, index) {
         return oldValues[index] + (value - oldValues[index]) * eased;
       });
@@ -422,11 +426,15 @@
         donutAnimationFrame = window.requestAnimationFrame(animate);
       } else {
         donutAnimationFrame = null;
+        ring.setAttribute("transform", "rotate(" + (-90 + totalRotation) + " 90 90)");
+        chart.style.pointerEvents = "auto";
         donutCurrentValues = values.slice();
         donutCurrentTotal = total;
       }
     }
     if (duration === 0) {
+      ring.setAttribute("transform", "rotate(-90 90 90)");
+      chart.style.pointerEvents = "auto";
       renderProgress(1);
       donutCurrentValues = values.slice();
       donutCurrentTotal = total;
