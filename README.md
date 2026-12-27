@@ -1,27 +1,34 @@
 # Central da Staff | Sampa
 
-Estrutura inicial do site da equipe Staff da Sampa.
+Estrutura visual inicial do portal interno da equipe Staff da Sampa.
 
 ## Tecnologias
-- HTML
-- CSS
+- HTML sem framework
+- CSS responsivo
 - JavaScript puro
-- Sem backend nesta primeira etapa
 - Sem dependências de build
+- Publicação estática pelo GitHub Pages
 
 ## Estrutura
-- `index.html`: estrutura e páginas iniciais
-- `assets/css/style.css`: identidade visual responsiva
-- `assets/js/app.js`: navegação e gráfico demonstrativo
+- `index.html`: navegação e páginas-base
+- `assets/css/style.css`: identidade visual e layout responsivo
+- `assets/js/app.js`: navegação, notificações demonstrativas e gráficos interativos
+
+## Páginas preparadas
+- Meu Painel
+- Central de Tickets
+- Auditoria
+- Rankings
+- Equipe
+- Comunicados
+- Avaliações
+- Sugestões para o bot
 
 ## Estado atual
-Esta versão é apenas uma prévia visual para validar a publicação e a abertura do site. Os números são ilustrativos; não existe conexão com o Discord, Assistente Sampa ou banco de dados.
+Esta versão é uma demonstração visual. Os gráficos usam valores fictícios para permitir testar a interação. Não existe conexão com Discord, Assistente Sampa, API ou banco de dados. As páginas de dados reais exibem estados vazios até a integração.
 
-## Publicação pelo GitHub Pages
-1. Abra Settings do repositório.
-2. Entre em Pages.
-3. Em Build and deployment, escolha Deploy from a branch.
-4. Selecione a branch `Botsampa` e a pasta `/ (root)`.
-5. Salve e aguarde o GitHub publicar o site.
+## Segurança
+Não coloque tokens, chaves, senhas, variáveis privadas ou credenciais neste repositório público. Login, autorização por cargos e operações administrativas deverão ser implementados no backend, nunca confiando em permissões enviadas pelo navegador.
 
-Não coloque tokens, chaves, senhas ou variáveis privadas neste repositório.
+## Publicação
+O GitHub Pages publica a branch `Botsampa`, pasta `/(root)`.
