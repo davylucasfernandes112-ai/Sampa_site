@@ -407,16 +407,16 @@
     });
   }
 
-  async function loadTicketSummary(period, force) {
+  async function loadTicketSummary(period, force, chart) {
     if (!staffApiConnected) return;
     if (!force && ticketSummaryCache[period]) {
-      applyTicketSummary(ticketSummaryCache[period]);
+      applyTicketSummary(ticketSummaryCache[period], chart);
       return;
     }
     try {
       var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
       ticketSummaryCache[period] = data;
-      applyTicketSummary(data);
+      applyTicketSummary(data, chart);
     } catch (error) {
       console.error("[Central da Staff] Falha ao carregar estatísticas de tickets:", error.message);
       if (error.status === 401) {
@@ -427,12 +427,17 @@
     }
   }
 
-  function applyTicketSummary(data) {
+  function applyTicketSummary(data, chart) {
     if (!data || !data.period) return;
-    lineData[data.period] = {
-      labels: (data.timeline || []).map(function (item) { return item.label; }),
-      values: (data.timeline || []).map(function (item) { return item.opened; })
-    };
+    if (!chart || chart === "line") {
+      lineData[data.period] = {
+        labels: (data.timeline || []).map(function (item) { return item.label; }),
+        values: (data.timeline || []).map(function (item) { return item.opened; })
+      };
+      drawLineChart(data.period);
+      var lineNote = byId("lineChartFootnote");
+      if (lineNote) lineNote.textContent = "Dados reais sincronizados com o Assistente Sampa.";
+    }
     var colors = {
       "denuncia-cidadao": "#ed3348",
       "denuncia-staff": "#9270db",
@@ -441,15 +446,14 @@
       parcerias: "#9270db",
       outros: "#737781"
     };
-    categoryData[data.period] = (data.categories || []).map(function (item) {
-      return { name: item.name, value: item.value, color: colors[item.key] || "#737781" };
-    });
-    drawLineChart(data.period);
-    drawDonut(data.period);
-    var lineNote = byId("lineChartFootnote");
-    var donutNote = byId("donutChartFootnote");
-    if (lineNote) lineNote.textContent = "Dados reais sincronizados com o Assistente Sampa.";
-    if (donutNote) donutNote.textContent = "Toque em uma categoria para abrir seus detalhes. Você pode manter várias janelas abertas.";
+    if (!chart || chart === "donut") {
+      categoryData[data.period] = (data.categories || []).map(function (item) {
+        return { name: item.name, value: item.value, color: colors[item.key] || "#737781" };
+      });
+      drawDonut(data.period);
+      var donutNote = byId("donutChartFootnote");
+      if (donutNote) donutNote.textContent = "Toque em uma categoria para abrir seus detalhes. Você pode manter várias janelas abertas.";
+    }
     renderTicketRanking(data.ranking || []);
   }
 
@@ -483,7 +487,7 @@
     try {
       var profile = await staffApiRequest("/api/v1/auth/me");
       setPortalConnectionState(true, profile.user && profile.user.username);
-      await Promise.all([loadTicketSummary("daily", true), loadTicketSummary("weekly", true)]);
+      await loadTicketSummary("daily", true);
     } catch (error) {
       sessionStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
@@ -715,7 +719,7 @@
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      if (staffApiConnected) loadTicketSummary(period, true);
+      if (staffApiConnected) loadTicketSummary(period, true, chart);
       else {
         if (chart === "line") drawLineChart(period);
         if (chart === "donut") drawDonut(period);
