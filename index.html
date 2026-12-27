@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-ranking-colors1">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-beta-ui1">
 </head>
 <body>
   <div class="app-shell">
@@ -21,36 +21,36 @@
 
       <div class="nav-group">
         <span class="nav-caption">GERAL</span>
-        <button class="nav-link active" data-page="inicio"><span class="nav-icon">⌂</span>Meu Painel</button>
-        <button class="nav-link" data-page="tickets"><span class="nav-icon">▤</span>Central de Tickets</button>
-        <button class="nav-link" data-page="auditoria"><span class="nav-icon">◷</span>Auditoria</button>
-        <button class="nav-link" data-page="rankings"><span class="nav-icon">♜</span>Rankings</button>
+        <button class="nav-link active" data-page="inicio"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>Meu Painel</button>
+        <button class="nav-link" data-page="tickets"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Central de Tickets</button>
+        <button class="nav-link" data-page="auditoria"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Auditoria</button>
+        <button class="nav-link" data-page="rankings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10l-1 9H8L7 4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>Rankings</button>
       </div>
 
       <div class="nav-group">
         <span class="nav-caption">EQUIPE</span>
-        <button class="nav-link" data-page="equipe"><span class="nav-icon">♧</span>Equipe</button>
-        <button class="nav-link" data-page="comunicados"><span class="nav-icon">▣</span>Comunicados</button>
-        <button class="nav-link" data-page="avaliacoes"><span class="nav-icon">☆</span>Avaliações</button>
-        <button class="nav-link" data-page="sugestoes"><span class="nav-icon">✧</span>Sugestões para o bot</button>
+        <button class="nav-link" data-page="equipe"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipe</button>
+        <button class="nav-link" data-page="comunicados"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Comunicados</button>
+        <button class="nav-link" data-page="avaliacoes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Avaliações</button>
+        <button class="nav-link" data-page="sugestoes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.9.7-1.3 1.5-1.5 2.5h-4c-.2-1-.6-1.8-1.5-2.5Z"/></svg>Sugestões para o bot</button>
       </div>
 
       <div class="sidebar-bottom">
-        <div class="connection"><span class="status-dot"></span><span><strong>Modo de demonstração</strong><small>Sem conexão com o bot</small></span></div>
-        <div class="profile-placeholder"><span class="avatar">S</span><span><strong>Visitante</strong><small>Prévia da Central</small></span></div>
+        <div class="connection"><span class="status-dot"></span><span><strong id="connectionTitle">Versão beta</strong><small id="connectionDescription">Recursos em implantação</small></span></div>
+        <div class="profile-placeholder"><span class="avatar" id="sidebarAvatar">S</span><span><strong id="sidebarProfileName">Visitante</strong><small id="sidebarProfileStatus">Acesso à Central</small></span></div>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <div class="breadcrumb"><span>Central da Staff</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Meu Painel</strong></div>
         <div class="top-actions">
-          <button class="demo-pill" id="discordLoginButton" type="button" disabled>API não configurada</button>
+          <div class="account-menu-wrap"><button class="demo-pill" id="discordLoginButton" type="button" disabled aria-expanded="false">API indisponível</button><div class="account-popover" id="accountPopover" hidden><strong id="accountMenuName">Conta Discord</strong><small>Sessão da Central da Staff</small><button type="button" id="logoutButton">Encerrar sessão</button></div></div>
           <div class="notification-wrap">
-            <button class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações">♧<i></i></button>
+            <button class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button>
             <div class="notification-popover" id="notificationPopover" hidden>
-              <div class="popover-heading"><strong>Notificações</strong><span class="tag">PRÉVIA</span></div>
+              <div class="popover-heading"><strong>Notificações</strong><span class="tag">BETA</span></div>
               <div class="notification-empty"><span>♧</span><strong>Nenhuma notificação conectada</strong><p>Quando o site estiver integrado ao Assistente Sampa, seus avisos aparecerão aqui.</p></div>
             </div>
           </div>
@@ -69,7 +69,7 @@
             <div class="welcome-symbol" aria-hidden="true">S<span>.</span></div>
           </div>
 
-          <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Os dados reais aparecerão após a integração com o Assistente Sampa.</p></div></div>
+          <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Indicadores sincronizados com os registros do Assistente Sampa.</p></div></div>
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon">▤</span></div><strong id="personalClosedCount">--</strong><small>Tickets atendidos sob sua responsabilidade</small></article>
             <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon">♜</span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
@@ -79,7 +79,7 @@
 
           <div class="dashboard-grid">
             <article class="panel-card">
-              <div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Resumos inteligentes dos canais autorizados.</p></div><span class="tag">EM BREVE</span></div>
+              <div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Resumos inteligentes dos canais autorizados.</p></div><span class="tag">EM DESENVOLVIMENTO</span></div>
               <div class="empty-state"><span class="empty-icon">▤</span><strong>Nenhum comunicado conectado</strong><p>Quando a integração estiver pronta, os avisos importantes aparecerão aqui, com resumo e link para a mensagem original.</p></div>
             </article>
             <article class="panel-card">
@@ -90,7 +90,7 @@
         </section>
 
         <section class="page" id="page-tickets">
-          <div class="page-heading"><div><p class="eyebrow">ATENDIMENTO</p><h1>Central de Tickets</h1><p class="muted">Acompanhe o volume de atendimentos e a distribuição por categoria.</p></div><span class="tag">DADOS DE DEMONSTRAÇÃO</span></div>
+          <div class="page-heading"><div><p class="eyebrow">ATENDIMENTO</p><h1>Central de Tickets</h1><p class="muted">Acompanhe o volume de atendimentos e a distribuição por categoria.</p></div><span class="tag beta-tag">BETA</span></div>
           <div class="stats-grid four">
             <article class="stat-card"><div class="stat-top"><span>Abertos</span><span class="stat-icon">◷</span></div><strong id="ticketOpenCount">--</strong><small>Tickets em aberto</small></article>
             <article class="stat-card"><div class="stat-top"><span>Fechados</span><span class="stat-icon">✓</span></div><strong id="ticketClosedCount">--</strong><small>Concluídos no período</small></article>
@@ -101,12 +101,12 @@
             <article class="panel-card chart-card">
               <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de linhas"><button class="period-button active" data-chart="line" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="line" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
               <div class="chart-legend"><span><i class="legend-dot red"></i>Tickets abertos</span></div>
-              <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico demonstrativo de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
+              <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
               <p class="chart-footnote" id="lineChartFootnote">Valores fictícios para testar a interação. Nenhuma estatística real está conectada.</p>
             </article>
             <article class="panel-card chart-card">
               <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de categorias"><button class="period-button active" data-chart="donut" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="donut" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
-              <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico demonstrativo de tickets por categoria"><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
+              <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico de tickets por categoria"><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
               <p class="chart-footnote" id="donutChartFootnote">Toque em uma categoria para destacar sua participação no gráfico.</p>
             </article>
           </div>
@@ -119,7 +119,7 @@
           <article class="panel-card"><div class="panel-heading"><div><h2>Registros de auditoria</h2><p class="muted">Pesquise e filtre operações por sistema, usuário ou resultado.</p></div><span class="tag">EM DESENVOLVIMENTO</span></div><div class="filter-row"><input type="search" placeholder="Pesquisar usuário ou operação..." disabled aria-label="Pesquisa indisponível na prévia"><select disabled aria-label="Filtro de sistema"><option>Todos os sistemas</option></select><select disabled aria-label="Filtro de resultado"><option>Todos os resultados</option></select></div><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Usuário</th><th>Sistema</th><th>Ação</th><th>Resultado</th></tr></thead><tbody><tr><td colspan="5" class="table-empty">Os registros aparecerão aqui quando a auditoria for integrada.</td></tr></tbody></table></div></article>
         </section>
 
-        <section class="page placeholder-page" id="page-rankings"><p class="eyebrow">DESEMPENHO</p><h1>Rankings</h1><p class="muted">Rankings de atendimentos, participações, avaliações e evolução da equipe.</p><div class="panel-card empty-state"><span class="empty-icon">♜</span><strong>Área preparada para a próxima etapa</strong><p>O módulo será desenvolvido depois da validação da estrutura do site.</p></div></section>
+        <section class="page" id="page-rankings"><div class="page-heading"><div><p class="eyebrow">DESEMPENHO</p><h1>Rankings</h1><p class="muted">Atendimentos sob responsabilidade de cada membro e participações registradas.</p></div><span class="tag beta-tag">ÚLTIMOS 7 DIAS</span></div><article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Os números consideram o responsável registrado no ticket.</p></div></div><div id="fullRankingList" class="ranking-list"><div class="ranking-empty">Entre com sua conta Discord para carregar o ranking.</div></div></article></section>
 
         <section class="page placeholder-page" id="page-equipe"><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Consulte as fichas e acompanhe a trajetória dos membros da Staff.</p><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">♧</span></div><strong>--</strong><small>Aguardando integração</small></article><article class="stat-card"><div class="stat-top"><span>Avaliações registradas</span><span class="stat-icon">☆</span></div><strong>--</strong><small>Visibilidade conforme cargo</small></article><article class="stat-card"><div class="stat-top"><span>Ocorrências registradas</span><span class="stat-icon">◷</span></div><strong>--</strong><small>Histórico administrativo</small></article><article class="stat-card"><div class="stat-top"><span>Punições</span><span class="stat-icon">!</span></div><strong>--</strong><small>Integração futura com o bot</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista será carregada com os membros e cargos reais do Discord.</p></div><span class="tag">EM BREVE</span></div><div class="empty-state compact"><strong>Nenhum membro carregado</strong><p>O diretório e as fichas individuais serão conectados ao Assistente Sampa. Dados administrativos terão acesso restrito.</p></div></article></section>
 
@@ -133,6 +133,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-ranking-attendance1" defer></script>
+  <script src="assets/js/app.js?v=staff-beta-persistent1" defer></script>
 </body>
 </html>
