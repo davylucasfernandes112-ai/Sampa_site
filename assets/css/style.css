@@ -83,3 +83,7 @@ button{font:inherit}
 .notification-button .nav-icon{width:18px;height:18px}
 .menu-toggle .nav-icon{width:18px;height:18px}
 @media(max-width:760px){.account-popover{position:fixed;top:66px;right:12px}}
+
+.account-menu-wrap #discordLoginButton{max-width:min(34vw,280px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notification-empty>span{display:none}
+@media(max-width:480px){.account-menu-wrap #discordLoginButton{max-width:42vw}}
