@@ -95,6 +95,8 @@
     if (event.key === "Escape") {
       if (notificationPopover) notificationPopover.hidden = true;
       if (notificationToggle) notificationToggle.setAttribute("aria-expanded", "false");
+      var openChartModals = all(".chart-modal-card:not(.is-closing)");
+      if (openChartModals.length) closeChartModal(openChartModals[openChartModals.length - 1]);
       closeMobileMenu();
     }
   });
@@ -227,7 +229,6 @@
     var top = Math.max(12, Math.min(window.innerHeight - height - 12, (window.innerHeight - height) / 2 + cascade * 18));
     modal.style.left = left + "px";
     modal.style.top = top + "px";
-    modal.style.transform = "none";
     window.requestAnimationFrame(function () {
       if (modal.isConnected) modal.classList.add("is-visible");
     });
