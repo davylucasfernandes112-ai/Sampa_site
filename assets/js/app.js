@@ -108,6 +108,55 @@
     weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [62, 85, 71, 104, 92] }
   };
 
+  var chartModal = null;
+
+  function showChartDetails(title, subtitle, rows, accent) {
+    if (!chartModal) {
+      chartModal = document.createElement("div");
+      chartModal.className = "chart-modal";
+      chartModal.hidden = true;
+      chartModal.innerHTML = '<div class="chart-modal-backdrop" data-close-chart></div>' +
+        '<section class="chart-modal-card" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">' +
+        '<button class="chart-modal-close" type="button" aria-label="Fechar" data-close-chart>×</button>' +
+        '<span class="chart-modal-kicker">DETALHES DO GRÁFICO</span>' +
+        '<h2 id="chartModalTitle"></h2><p class="chart-modal-subtitle"></p>' +
+        '<div class="chart-modal-content"></div></section>';
+      document.body.appendChild(chartModal);
+      chartModal.addEventListener("click", function (event) {
+        if (event.target.closest("[data-close-chart]")) hideChartDetails();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && chartModal && !chartModal.hidden) hideChartDetails();
+      });
+    }
+    chartModal.querySelector("#chartModalTitle").textContent = title;
+    chartModal.querySelector(".chart-modal-subtitle").textContent = subtitle;
+    var content = chartModal.querySelector(".chart-modal-content");
+    content.replaceChildren();
+    rows.forEach(function (row) {
+      var item = document.createElement("div");
+      item.className = "chart-modal-row";
+      var label = document.createElement("span");
+      label.textContent = row.label;
+      var value = document.createElement("strong");
+      value.textContent = row.value;
+      item.appendChild(label);
+      item.appendChild(value);
+      content.appendChild(item);
+    });
+    chartModal.querySelector(".chart-modal-kicker").style.color = accent || "#ed3348";
+    chartModal.hidden = false;
+    document.body.classList.add("modal-open");
+    var close = chartModal.querySelector(".chart-modal-close");
+    if (close) close.focus();
+  }
+
+  function hideChartDetails() {
+    if (!chartModal) return;
+    chartModal.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+
   var activeLinePeriod = "daily";
 
   function drawLineChart(period) {
@@ -161,9 +210,26 @@
       circle.setAttribute("stroke", "#191a1d");
       circle.setAttribute("stroke-width", "2");
       circle.setAttribute("class", "chart-point");
+      circle.setAttribute("tabindex", "0");
+      circle.setAttribute("role", "button");
+      circle.setAttribute("aria-label", point.label + ": " + point.value + " tickets. Toque para ver detalhes.");
       var title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      title.textContent = point.label + ": " + point.value + " tickets (demonstração)";
+      title.textContent = point.label + ": " + point.value + " tickets. Toque para ver detalhes.";
       circle.appendChild(title);
+      function openPointDetails() {
+        showChartDetails("Tickets abertos", point.label + " · " + (period === "daily" ? "Visão diária" : "Visão semanal"), [
+          { label: "Período", value: point.label },
+          { label: "Novos tickets", value: String(point.value) },
+          { label: "Origem", value: "Dados demonstrativos" }
+        ], "#ed3348");
+      }
+      circle.addEventListener("click", openPointDetails);
+      circle.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openPointDetails();
+        }
+      });
       pointsGroup.appendChild(circle);
 
       var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -195,6 +261,18 @@
   };
   var selectedCategory = null;
 
+  function openCategoryDetails(item, categories, period) {
+    var total = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
+    var share = total ? (item.value / total * 100).toFixed(1).replace(".", ",") : "0";
+    showChartDetails(item.name, period === "daily" ? "Distribuição diária de tickets" : "Distribuição semanal de tickets", [
+      { label: "Tickets da categoria", value: String(item.value) },
+      { label: "Participação no total", value: share + "%" },
+      { label: "Total no período", value: String(total) },
+      { label: "Período", value: period === "daily" ? "Diário" : "Semanal" },
+      { label: "Origem", value: "Dados demonstrativos" }
+    ], item.color);
+  }
+
   var activeDonutPeriod = "daily";
 
   function drawDonut(period) {
@@ -214,6 +292,30 @@
       var to = (previous + item.value) / totalValue * 100;
       return item.color + " " + from + "% " + to + "%";
     }).join(", ") + ")";
+    chart.setAttribute("tabindex", "0");
+    chart.setAttribute("role", "button");
+    chart.setAttribute("aria-label", "Gráfico de rosca clicável. Toque em uma fatia para ver detalhes.");
+    chart.onclick = function (event) {
+      var bounds = chart.getBoundingClientRect();
+      var x = event.clientX - (bounds.left + bounds.width / 2);
+      var y = event.clientY - (bounds.top + bounds.height / 2);
+      var angle = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
+      var totalValue = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
+      var percentage = angle / 360 * 100;
+      var accumulated = 0;
+      var chosen = categories[categories.length - 1];
+      for (var sliceIndex = 0; sliceIndex < categories.length; sliceIndex++) {
+        accumulated += categories[sliceIndex].value / totalValue * 100;
+        if (percentage <= accumulated) { chosen = categories[sliceIndex]; break; }
+      }
+      openCategoryDetails(chosen, categories, period);
+    };
+    chart.onkeydown = function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openCategoryDetails(categories[0], categories, period);
+      }
+    };
 
     var total = categories.reduce(function (sum, item) { return sum + item.value; }, 0);
     totalNode.textContent = String(total);
@@ -238,20 +340,15 @@
       button.appendChild(value);
 
       button.addEventListener("click", function () {
-        var alreadySelected = button.classList.contains("active");
         all("#donutLegend button").forEach(function (entry) {
           entry.classList.remove("active");
           entry.setAttribute("aria-pressed", "false");
         });
-        if (alreadySelected) {
-          totalNode.textContent = String(total);
-          labelNode.textContent = "tickets";
-        } else {
-          button.classList.add("active");
-          button.setAttribute("aria-pressed", "true");
-          totalNode.textContent = String(item.value);
-          labelNode.textContent = item.name;
-        }
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
+        totalNode.textContent = String(item.value);
+        labelNode.textContent = item.name;
+        openCategoryDetails(item, categories, period);
       });
       legend.appendChild(button);
     });
