@@ -108,31 +108,55 @@
     weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [62, 85, 71, 104, 92] }
   };
 
-  var chartModal = null;
+  var chartModalLayer = null;
+  var chartModalSequence = 0;
+  var chartModalOpenCount = 0;
+
+  function ensureChartModalLayer() {
+    if (chartModalLayer && chartModalLayer.isConnected) return chartModalLayer;
+    chartModalLayer = document.createElement("div");
+    chartModalLayer.className = "chart-modal-layer";
+    chartModalLayer.setAttribute("aria-live", "polite");
+    document.body.appendChild(chartModalLayer);
+    return chartModalLayer;
+  }
+
+  function closeChartModal(modal) {
+    if (!modal || !modal.isConnected || modal.dataset.closing === "true") return;
+    modal.dataset.closing = "true";
+    modal.classList.remove("is-visible");
+    modal.classList.add("is-closing");
+    window.setTimeout(function () {
+      if (modal.parentNode) modal.parentNode.removeChild(modal);
+      chartModalOpenCount = Math.max(0, chartModalOpenCount - 1);
+      if (chartModalLayer && !chartModalLayer.querySelector(".chart-modal-card")) {
+        chartModalLayer.remove();
+        chartModalLayer = null;
+      }
+    }, 180);
+  }
 
   function showChartDetails(title, subtitle, rows, accent) {
-    if (!chartModal) {
-      chartModal = document.createElement("div");
-      chartModal.className = "chart-modal";
-      chartModal.hidden = true;
-      chartModal.innerHTML = '<div class="chart-modal-backdrop" data-close-chart></div>' +
-        '<section class="chart-modal-card" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">' +
-        '<button class="chart-modal-close" type="button" aria-label="Fechar" data-close-chart>×</button>' +
+    var layer = ensureChartModalLayer();
+    var modal = document.createElement("section");
+    var sequence = ++chartModalSequence;
+    modal.className = "chart-modal-card";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-label", "Detalhes: " + title);
+    modal.style.zIndex = String(100 + sequence);
+    modal.innerHTML =
+      '<div class="chart-modal-head" data-drag-handle>' +
         '<span class="chart-modal-kicker">DETALHES DO GRÁFICO</span>' +
-        '<h2 id="chartModalTitle"></h2><p class="chart-modal-subtitle"></p>' +
-        '<div class="chart-modal-content"></div></section>';
-      document.body.appendChild(chartModal);
-      chartModal.addEventListener("click", function (event) {
-        if (event.target.closest("[data-close-chart]")) hideChartDetails();
-      });
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && chartModal && !chartModal.hidden) hideChartDetails();
-      });
-    }
-    chartModal.querySelector("#chartModalTitle").textContent = title;
-    chartModal.querySelector(".chart-modal-subtitle").textContent = subtitle;
-    var content = chartModal.querySelector(".chart-modal-content");
-    content.replaceChildren();
+        '<h2></h2><p class="chart-modal-subtitle"></p>' +
+      '</div>' +
+      '<button class="chart-modal-close" type="button" aria-label="Fechar">×</button>' +
+      '<div class="chart-modal-content"></div>';
+
+    modal.querySelector("h2").textContent = title;
+    modal.querySelector(".chart-modal-subtitle").textContent = subtitle;
+    modal.querySelector(".chart-modal-kicker").style.color = accent || "#ed3348";
+
+    var content = modal.querySelector(".chart-modal-content");
     rows.forEach(function (row) {
       var item = document.createElement("div");
       item.className = "chart-modal-row";
@@ -144,17 +168,69 @@
       item.appendChild(value);
       content.appendChild(item);
     });
-    chartModal.querySelector(".chart-modal-kicker").style.color = accent || "#ed3348";
-    chartModal.hidden = false;
-    document.body.classList.add("modal-open");
-    var close = chartModal.querySelector(".chart-modal-close");
-    if (close) close.focus();
-  }
 
-  function hideChartDetails() {
-    if (!chartModal) return;
-    chartModal.hidden = true;
-    document.body.classList.remove("modal-open");
+    var closeButton = modal.querySelector(".chart-modal-close");
+    closeButton.addEventListener("click", function () { closeChartModal(modal); });
+    modal.addEventListener("pointerdown", function () {
+      modal.style.zIndex = String(++chartModalSequence + 100);
+    });
+
+    var dragHandle = modal.querySelector("[data-drag-handle]");
+    var dragging = null;
+    dragHandle.addEventListener("pointerdown", function (event) {
+      if (event.target.closest("button")) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      var rect = modal.getBoundingClientRect();
+      dragging = {
+        pointerId: event.pointerId,
+        offsetX: event.clientX - rect.left,
+        offsetY: event.clientY - rect.top
+      };
+      modal.classList.add("is-dragging");
+      dragHandle.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    dragHandle.addEventListener("pointermove", function (event) {
+      if (!dragging || event.pointerId !== dragging.pointerId) return;
+      var maxLeft = Math.max(8, window.innerWidth - modal.offsetWidth - 8);
+      var maxTop = Math.max(8, window.innerHeight - modal.offsetHeight - 8);
+      var left = Math.min(maxLeft, Math.max(8, event.clientX - dragging.offsetX));
+      var top = Math.min(maxTop, Math.max(8, event.clientY - dragging.offsetY));
+      modal.style.left = left + "px";
+      modal.style.top = top + "px";
+      modal.style.transform = "none";
+    });
+    function stopDragging(event) {
+      if (!dragging || (event && event.pointerId !== dragging.pointerId)) return;
+      dragging = null;
+      modal.classList.remove("is-dragging");
+    }
+    dragHandle.addEventListener("pointerup", stopDragging);
+    dragHandle.addEventListener("pointercancel", stopDragging);
+    window.addEventListener("resize", function keepModalVisible() {
+      if (!modal.isConnected) {
+        window.removeEventListener("resize", keepModalVisible);
+        return;
+      }
+      var rect = modal.getBoundingClientRect();
+      modal.style.left = Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - rect.width - 8)) + "px";
+      modal.style.top = Math.min(Math.max(8, rect.top), Math.max(8, window.innerHeight - rect.height - 8)) + "px";
+      modal.style.transform = "none";
+    });
+
+    layer.appendChild(modal);
+    chartModalOpenCount += 1;
+    var width = Math.min(modal.offsetWidth || 360, window.innerWidth - 24);
+    var height = modal.offsetHeight || 280;
+    var cascade = (chartModalOpenCount - 1) % 5;
+    var left = Math.max(12, Math.min(window.innerWidth - width - 12, (window.innerWidth - width) / 2 + cascade * 18));
+    var top = Math.max(12, Math.min(window.innerHeight - height - 12, (window.innerHeight - height) / 2 + cascade * 18));
+    modal.style.left = left + "px";
+    modal.style.top = top + "px";
+    modal.style.transform = "none";
+    window.requestAnimationFrame(function () {
+      if (modal.isConnected) modal.classList.add("is-visible");
+    });
   }
 
   var activeLinePeriod = "daily";
