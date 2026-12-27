@@ -42,3 +42,33 @@ button{font:inherit}
 .chart-modal-row span{color:#aeb0b8;font-size:12px}
 .chart-modal-row strong{font-size:13px;color:#fff;text-align:right}
 body.modal-open{overflow:hidden}
+
+/* Transições suaves ao alternar o período dos gráficos */
+#donutChart,#ticketsLineChart,#donutLegend,#chartLabels{
+  transition:transform .34s cubic-bezier(.2,.75,.25,1),opacity .22s ease,filter .34s ease;
+  transform-origin:center;
+}
+#donutChart.chart-period-out,#ticketsLineChart.chart-period-out{
+  opacity:.18;
+  transform:rotate(-16deg) scale(.86);
+  filter:blur(2px);
+}
+#donutChart.chart-period-in,#ticketsLineChart.chart-period-in{
+  opacity:1;
+  transform:rotate(0) scale(1);
+  filter:blur(0);
+}
+#donutLegend.chart-period-out,#chartLabels.chart-period-out{
+  opacity:0;
+  transform:translateY(8px);
+}
+#donutLegend.chart-period-in,#chartLabels.chart-period-in{
+  opacity:1;
+  transform:translateY(0);
+}
+.period-button{transition:background .2s ease,color .2s ease,transform .2s ease}
+.period-button:active{transform:scale(.96)}
+.chart-point{transition:cx .38s cubic-bezier(.2,.75,.25,1),cy .38s cubic-bezier(.2,.75,.25,1),r .18s ease}
+@media(prefers-reduced-motion:reduce){
+  #donutChart,#ticketsLineChart,#donutLegend,#chartLabels,.period-button,.chart-point{transition:none!important}
+}
