@@ -106,14 +106,14 @@
   });
 
   var API_BASE_URL = String(window.SAMPA_CONFIG && window.SAMPA_CONFIG.apiBaseUrl || "").replace(/\/$/, "");
-  var staffSessionToken = sessionStorage.getItem("sampaStaffSession");
+  var staffSessionToken = localStorage.getItem("sampaStaffSession");
   var staffApiConnected = false;
   var staffUserId = null;
   var ticketSummaryCache = {};
 
   var lineData = {
-    daily: { labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], values: [12, 18, 9, 24, 17, 29, 21] },
-    weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [62, 85, 71, 104, 92] }
+    daily: { labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], values: [0, 0, 0, 0, 0, 0, 0] },
+    weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [0, 0, 0, 0, 0] }
   };
 
   var chartModalLayer = null;
@@ -258,7 +258,7 @@
     svg.setAttribute("viewBox", "0 0 680 250");
 
     var left = 48, right = 660, top = 28, bottom = 185;
-    var max = Math.max.apply(null, data.values) * 1.18;
+    var max = Math.max(1, Math.max.apply(null, data.values)) * 1.18;
     var points = data.values.map(function (value, index) {
       var ratio = data.values.length === 1 ? 0 : index / (data.values.length - 1);
       return {
@@ -303,7 +303,7 @@
         showChartDetails("Tickets abertos", point.label + " · " + (period === "daily" ? "Visão diária" : "Visão semanal"), [
           { label: "Período", value: point.label },
           { label: "Novos tickets", value: String(point.value) },
-          { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Dados demonstrativos" }
+          { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Aguardando conexão" }
         ], "#ed3348");
       }
       circle.addEventListener("click", openPointDetails);
@@ -328,18 +328,20 @@
 
   var categoryData = {
     daily: [
-      { name: "Suporte", value: 35, color: "#ed3348" },
-      { name: "Cidadão", value: 25, color: "#f59e45" },
-      { name: "Staff", value: 20, color: "#36b9d6" },
-      { name: "Parcerias", value: 12, color: "#9270db" },
-      { name: "Outros", value: 8, color: "#737781" }
+      { name: "Denúncia cidadão", value: 0, color: "#ed3348" },
+      { name: "Denúncia staff", value: 0, color: "#9270db" },
+      { name: "Pagamentos", value: 0, color: "#f59e45" },
+      { name: "Suporte", value: 0, color: "#36b9d6" },
+      { name: "Parcerias", value: 0, color: "#42c6a0" },
+      { name: "Outros", value: 0, color: "#737781" }
     ],
     weekly: [
-      { name: "Suporte", value: 42, color: "#ed3348" },
-      { name: "Cidadão", value: 31, color: "#f59e45" },
-      { name: "Staff", value: 27, color: "#36b9d6" },
-      { name: "Parcerias", value: 18, color: "#9270db" },
-      { name: "Outros", value: 12, color: "#737781" }
+      { name: "Denúncia cidadão", value: 0, color: "#ed3348" },
+      { name: "Denúncia staff", value: 0, color: "#9270db" },
+      { name: "Pagamentos", value: 0, color: "#f59e45" },
+      { name: "Suporte", value: 0, color: "#36b9d6" },
+      { name: "Parcerias", value: 0, color: "#42c6a0" },
+      { name: "Outros", value: 0, color: "#737781" }
     ]
   };
   var selectedCategory = null;
@@ -359,11 +361,25 @@
   function setPortalConnectionState(connected, username) {
     staffApiConnected = connected;
     var button = byId("discordLoginButton");
+    var displayName = username || "Discord";
+    var sidebarName = byId("sidebarProfileName");
+    var sidebarStatus = byId("sidebarProfileStatus");
+    var avatar = byId("sidebarAvatar");
+    var accountName = byId("accountMenuName");
+    if (sidebarName) sidebarName.textContent = connected ? displayName : "Visitante";
+    if (sidebarStatus) sidebarStatus.textContent = connected ? "Equipe conectada" : "Acesso à Central";
+    if (avatar) avatar.textContent = connected ? displayName.trim().charAt(0).toUpperCase() : "S";
+    if (accountName) accountName.textContent = displayName;
+    var connectionTitle = byId("connectionTitle");
+    var connectionDescription = byId("connectionDescription");
+    if (connectionTitle) connectionTitle.textContent = "Versão beta";
+    if (connectionDescription) connectionDescription.textContent = connected ? "Conectado ao Assistente Sampa" : "Recursos em implantação";
     if (!button) return;
     button.disabled = !API_BASE_URL;
-    button.textContent = connected ? "Conectado: " + (username || "Discord") : (API_BASE_URL ? "Entrar com Discord" : "API não configurada");
-    button.title = connected ? "Clique para sair da Central da Staff" : (API_BASE_URL ? "Entrar usando sua conta Discord" : "Aguardando a URL pública da API do Assistente Sampa");
+    button.textContent = connected ? displayName : (API_BASE_URL ? "Entrar com Discord" : "API indisponível");
+    button.title = connected ? "Abrir opções da conta" : (API_BASE_URL ? "Entrar usando sua conta Discord" : "Aguardando a URL pública da API do Assistente Sampa");
     button.classList.toggle("connected", connected);
+    button.setAttribute("aria-expanded", "false");
   }
 
   async function staffApiRequest(path, options) {
@@ -385,46 +401,45 @@
   }
 
   function renderTicketRanking(ranking) {
-    var container = byId("ticketRankingList");
-    if (!container) return;
-    container.replaceChildren();
-    if (!ranking || !ranking.length) {
-      var empty = document.createElement("div");
-      empty.className = "ranking-empty";
-      empty.textContent = "Ainda não há atendimentos concluídos neste período.";
-      container.appendChild(empty);
-      return;
-    }
-    ranking.forEach(function (entry) {
-      var row = document.createElement("div");
-      row.className = "ranking-row rank-position-" + Math.min(Number(entry.position) || 10, 10);
-
-      var identity = document.createElement("div");
-      identity.className = "ranking-identity";
-      var position = document.createElement("span");
-      position.className = "ranking-position";
-      position.textContent = "#" + entry.position;
-      var name = document.createElement("strong");
-      name.textContent = entry.username;
-      identity.appendChild(position);
-      identity.appendChild(name);
-
-      var stats = document.createElement("div");
-      stats.className = "ranking-stats";
-      var attended = document.createElement("span");
-      attended.className = "ranking-attended";
-      attended.textContent = (entry.attendedTickets || 0) + " atendimentos";
-      var participations = document.createElement("span");
-      participations.className = "ranking-participations";
-      participations.textContent = (entry.participations || 0) + " participações";
-      stats.appendChild(attended);
-      stats.appendChild(participations);
-      row.appendChild(identity);
-      row.appendChild(stats);
-      container.appendChild(row);
+    ["ticketRankingList", "fullRankingList"].forEach(function (containerId) {
+      var container = byId(containerId);
+      if (!container) return;
+      container.replaceChildren();
+      if (!ranking || !ranking.length) {
+        var empty = document.createElement("div");
+        empty.className = "ranking-empty";
+        empty.textContent = "Ainda não há atendimentos concluídos neste período.";
+        container.appendChild(empty);
+        return;
+      }
+      ranking.forEach(function (entry) {
+        var row = document.createElement("div");
+        row.className = "ranking-row rank-position-" + Math.min(Number(entry.position) || 10, 10);
+        var identity = document.createElement("div");
+        identity.className = "ranking-identity";
+        var position = document.createElement("span");
+        position.className = "ranking-position";
+        position.textContent = "#" + entry.position;
+        var name = document.createElement("strong");
+        name.textContent = entry.username;
+        identity.appendChild(position);
+        identity.appendChild(name);
+        var stats = document.createElement("div");
+        stats.className = "ranking-stats";
+        var attended = document.createElement("span");
+        attended.className = "ranking-attended";
+        attended.textContent = (entry.attendedTickets || 0) + " atendimentos";
+        var participations = document.createElement("span");
+        participations.className = "ranking-participations";
+        participations.textContent = (entry.participations || 0) + " participações";
+        stats.appendChild(attended);
+        stats.appendChild(participations);
+        row.appendChild(identity);
+        row.appendChild(stats);
+        container.appendChild(row);
+      });
     });
   }
-
   async function loadTicketSummary(period, force, chart) {
     if (!staffApiConnected) return;
     if (!force && ticketSummaryCache[period]) {
@@ -438,7 +453,7 @@
     } catch (error) {
       console.error("[Central da Staff] Falha ao carregar estatísticas de tickets:", error.message);
       if (error.status === 401) {
-        sessionStorage.removeItem("sampaStaffSession");
+        localStorage.removeItem("sampaStaffSession");
         staffSessionToken = null;
         setPortalConnectionState(false);
       }
@@ -502,7 +517,7 @@
           body: { code: fragment.get("code") }
         });
         staffSessionToken = exchange.accessToken;
-        sessionStorage.setItem("sampaStaffSession", staffSessionToken);
+        localStorage.setItem("sampaStaffSession", staffSessionToken);
         history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch (error) {
         console.error("[Central da Staff] Falha ao concluir login:", error.message);
@@ -522,28 +537,46 @@
       setPortalConnectionState(true, profile.user && profile.user.username);
       await loadTicketSummary("daily", true);
     } catch (error) {
-      sessionStorage.removeItem("sampaStaffSession");
+      localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
       setPortalConnectionState(false);
       console.error("[Central da Staff] Sessão não validada:", error.message);
     }
   }
 
-  if (byId("discordLoginButton")) {
-    byId("discordLoginButton").addEventListener("click", async function () {
+  var accountPopover = byId("accountPopover");
+  var accountButton = byId("discordLoginButton");
+  if (accountButton) {
+    accountButton.addEventListener("click", function () {
       if (!API_BASE_URL) return;
-      if (staffSessionToken) {
-        try { await staffApiRequest("/api/v1/auth/logout", { method: "POST" }); } catch (error) {}
-        sessionStorage.removeItem("sampaStaffSession");
-        staffSessionToken = null;
-        staffApiConnected = false;
-        ticketSummaryCache = {};
-        window.location.reload();
+      if (!staffSessionToken) {
+        window.location.href = API_BASE_URL + "/auth/discord";
         return;
       }
-      window.location.href = API_BASE_URL + "/auth/discord";
+      var open = accountPopover && accountPopover.hidden;
+      if (accountPopover) accountPopover.hidden = !open;
+      accountButton.setAttribute("aria-expanded", String(Boolean(open)));
     });
   }
+  var logoutButton = byId("logoutButton");
+  if (logoutButton) {
+    logoutButton.addEventListener("click", async function () {
+      logoutButton.disabled = true;
+      logoutButton.textContent = "Encerrando...";
+      try { await staffApiRequest("/api/v1/auth/logout", { method: "POST" }); } catch (error) {}
+      localStorage.removeItem("sampaStaffSession");
+      staffSessionToken = null;
+      staffApiConnected = false;
+      ticketSummaryCache = {};
+      window.location.reload();
+    });
+  }
+  document.addEventListener("click", function (event) {
+    if (accountPopover && !event.target.closest(".account-menu-wrap")) {
+      accountPopover.hidden = true;
+      if (accountButton) accountButton.setAttribute("aria-expanded", "false");
+    }
+  });
 
   var activeDonutPeriod = "daily";
 
