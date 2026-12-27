@@ -38,6 +38,7 @@
     var breadcrumb = byId("breadcrumbCurrent");
     if (breadcrumb) breadcrumb.textContent = pageNames[page];
     closeMobileMenu();
+    if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
@@ -110,6 +111,7 @@
   var staffApiConnected = false;
   var staffUserId = null;
   var ticketSummaryCache = {};
+  var teamDirectoryCache = null;
 
   var lineData = {
     daily: { labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], values: [0, 0, 0, 0, 0, 0, 0] },
@@ -399,6 +401,71 @@
     }
     return payload;
   }
+
+  function renderTeamDirectory(data) {
+    var container = byId("teamDirectory");
+    var count = byId("teamMemberCount");
+    if (count) count.textContent = String(data.total || 0);
+    if (!container) return;
+    container.replaceChildren();
+    if (!data.members || !data.members.length) {
+      var empty = document.createElement("div");
+      empty.className = "ranking-empty";
+      empty.textContent = "Nenhum membro com cargo autorizado foi encontrado.";
+      container.appendChild(empty);
+      return;
+    }
+    data.members.forEach(function (member) {
+      var card = document.createElement("article");
+      card.className = "team-member-card";
+      var avatar = document.createElement("img");
+      avatar.className = "team-member-avatar";
+      avatar.src = member.avatar;
+      avatar.alt = "";
+      avatar.loading = "lazy";
+      var details = document.createElement("div");
+      details.className = "team-member-details";
+      var name = document.createElement("strong");
+      name.textContent = member.displayName;
+      var username = document.createElement("small");
+      username.textContent = "@" + member.username;
+      details.appendChild(name);
+      details.appendChild(username);
+      var role = document.createElement("span");
+      role.className = member.role === "Administração" ? "team-role team-role-admin" : "team-role";
+      role.textContent = member.role;
+      card.appendChild(avatar);
+      card.appendChild(details);
+      card.appendChild(role);
+      container.appendChild(card);
+    });
+  }
+
+  async function loadTeamDirectory(force) {
+    if (!staffApiConnected) return;
+    if (!force && teamDirectoryCache) {
+      renderTeamDirectory(teamDirectoryCache);
+      return;
+    }
+    var container = byId("teamDirectory");
+    if (container) container.textContent = "Carregando diretório...";
+    try {
+      var data = await staffApiRequest("/api/v1/team");
+      teamDirectoryCache = data;
+      renderTeamDirectory(data);
+    } catch (error) {
+      console.error("[Central da Staff] Falha ao carregar equipe:", error.message);
+      if (container) container.textContent = error.status === 401
+        ? "Sua sessão expirou. Entre novamente."
+        : "Não foi possível carregar o diretório agora.";
+    }
+  }
+
+  var refreshTeamButton = byId("refreshTeamButton");
+  if (refreshTeamButton) refreshTeamButton.addEventListener("click", function () {
+    teamDirectoryCache = null;
+    loadTeamDirectory(true);
+  });
 
   function renderTicketRanking(ranking) {
     ["ticketRankingList", "fullRankingList"].forEach(function (containerId) {
