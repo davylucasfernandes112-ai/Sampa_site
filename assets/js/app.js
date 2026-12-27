@@ -765,11 +765,11 @@
 
     if (donutAnimationFrame) window.cancelAnimationFrame(donutAnimationFrame);
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var fastSpinDuration = reduceMotion ? 0 : 680;
-    var brakeDuration = reduceMotion ? 0 : 420;
-    var revealDuration = reduceMotion ? 0 : 320;
-    var fastTurns = reduceMotion ? 0 : 9;
-    var brakeTurns = reduceMotion ? 0 : 2;
+    var fastSpinDuration = reduceMotion ? 0 : 420;
+    var brakeDuration = reduceMotion ? 0 : 260;
+    var revealDuration = reduceMotion ? 0 : 220;
+    var fastTurns = reduceMotion ? 0 : 6;
+    var brakeTurns = reduceMotion ? 0 : 1;
     var totalRotation = 360 * (fastTurns + brakeTurns);
     var startedAt = null;
     chart.style.pointerEvents = fastSpinDuration ? "none" : "auto";
