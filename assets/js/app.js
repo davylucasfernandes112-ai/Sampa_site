@@ -391,18 +391,35 @@
     if (!ranking || !ranking.length) {
       var empty = document.createElement("div");
       empty.className = "ranking-empty";
-      empty.textContent = "Ainda não há atendimentos fechados neste período.";
+      empty.textContent = "Ainda não há atendimentos concluídos neste período.";
       container.appendChild(empty);
       return;
     }
     ranking.forEach(function (entry) {
       var row = document.createElement("div");
-      row.className = "ranking-row";
+      row.className = "ranking-row rank-position-" + Math.min(Number(entry.position) || 10, 10);
+
+      var identity = document.createElement("div");
+      identity.className = "ranking-identity";
+      var position = document.createElement("span");
+      position.className = "ranking-position";
+      position.textContent = "#" + entry.position;
       var name = document.createElement("strong");
-      name.textContent = "#" + entry.position + " · " + entry.username;
-      var stats = document.createElement("span");
-      stats.textContent = entry.closedTickets + " fechados · " + entry.participations + " participações";
-      row.appendChild(name);
+      name.textContent = entry.username;
+      identity.appendChild(position);
+      identity.appendChild(name);
+
+      var stats = document.createElement("div");
+      stats.className = "ranking-stats";
+      var attended = document.createElement("span");
+      attended.className = "ranking-attended";
+      attended.textContent = (entry.attendedTickets || 0) + " atendimentos";
+      var participations = document.createElement("span");
+      participations.className = "ranking-participations";
+      participations.textContent = (entry.participations || 0) + " participações";
+      stats.appendChild(attended);
+      stats.appendChild(participations);
+      row.appendChild(identity);
       row.appendChild(stats);
       container.appendChild(row);
     });
@@ -437,7 +454,7 @@
       var node = byId(id);
       if (node) node.textContent = String(value);
     }
-    setMetric("personalClosedCount", personal.closedTickets || 0);
+    setMetric("personalClosedCount", personal.attendedTickets || 0);
     setMetric("personalRankPosition", personal.position ? "#" + personal.position : "Sem posição");
     setMetric("personalParticipationCount", personal.participations || 0);
     setMetric("ticketOpenCount", summary.currentlyOpen || 0);
