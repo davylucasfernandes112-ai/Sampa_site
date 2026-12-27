@@ -654,6 +654,9 @@
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
       setPortalConnectionState(true, profile.user && profile.user.username);
       await loadTicketSummary("daily", true);
+      var activePage = window.location.hash.slice(1);
+      if (activePage === "auditoria") await loadAudit();
+      if (activePage === "comunicados") await loadAnnouncements(false);
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
