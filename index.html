@@ -46,7 +46,7 @@
         <button class="icon-button menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
         <div class="breadcrumb"><span>Central da Staff</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Meu Painel</strong></div>
         <div class="top-actions">
-          <span class="demo-pill"><span class="status-dot"></span> PRÉVIA</span>
+          <button class="demo-pill" id="discordLoginButton" type="button" disabled>API não configurada</button>
           <div class="notification-wrap">
             <button class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações">♧<i></i></button>
             <div class="notification-popover" id="notificationPopover" hidden>
@@ -102,15 +102,15 @@
               <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de linhas"><button class="period-button active" data-chart="line" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="line" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
               <div class="chart-legend"><span><i class="legend-dot red"></i>Tickets abertos</span></div>
               <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico demonstrativo de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
-              <p class="chart-footnote">Valores fictícios para testar a interação. Nenhuma estatística real está conectada.</p>
+              <p class="chart-footnote" id="lineChartFootnote">Valores fictícios para testar a interação. Nenhuma estatística real está conectada.</p>
             </article>
             <article class="panel-card chart-card">
               <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de categorias"><button class="period-button active" data-chart="donut" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="donut" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
               <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico demonstrativo de tickets por categoria"><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
-              <p class="chart-footnote">Toque em uma categoria para destacar sua participação no gráfico.</p>
+              <p class="chart-footnote" id="donutChartFootnote">Toque em uma categoria para destacar sua participação no gráfico.</p>
             </article>
           </div>
-          <article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Responsável pelo fechamento e participações serão contabilizados separadamente.</p></div></div><div class="empty-state compact"><strong>Ranking aguardando integração</strong><p>O ranking será calculado a partir dos registros reais do bot.</p></div></article>
+          <article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Responsável pelo fechamento e participações serão contabilizados separadamente.</p></div></div><div id="ticketRankingList" class="ranking-list"><div class="empty-state compact"><strong>Ranking aguardando integração</strong><p>O ranking será calculado a partir dos registros reais do bot.</p></div></div></article>
         </section>
 
         <section class="page" id="page-auditoria">
@@ -132,6 +132,7 @@
     </main>
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
-  <script src="assets/js/app.js?v=multi-drag-popups8" defer></script>
+  <script src="assets/js/config.js?v=1" defer></script>
+  <script src="assets/js/app.js?v=staff-api-client1" defer></script>
 </body>
 </html>
