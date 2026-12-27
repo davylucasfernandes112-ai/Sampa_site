@@ -30,7 +30,7 @@ button{font:inherit}
 .donut-chart{cursor:pointer;touch-action:manipulation}
 .donut-chart:focus-visible{outline:2px solid var(--red);outline-offset:5px}
 .chart-modal-layer{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
-.chart-modal-card{position:absolute;left:50%;top:50%;width:min(360px,calc(100vw - 28px));max-height:min(72vh,560px);overflow:auto;overscroll-behavior:contain;padding:22px;background:#1b1c20;border:1px solid #383940;border-radius:17px;box-shadow:0 18px 58px rgba(0,0,0,.55);pointer-events:auto;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
+.chart-modal-card{position:absolute;left:50%;top:50%;width:min(320px,calc(100vw - 36px));max-height:min(72vh,560px);overflow:auto;overscroll-behavior:contain;padding:18px;background:#1b1c20;border:1px solid #383940;border-radius:16px;box-shadow:0 18px 58px rgba(0,0,0,.55);pointer-events:auto;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
 .chart-modal-card.is-visible{opacity:1;transform:translateY(0) scale(1)}
 .chart-modal-card.is-closing{opacity:0;transform:translateY(8px) scale(.96);pointer-events:none}
 .chart-modal-card.is-dragging{transition:opacity .2s ease,box-shadow .2s ease;cursor:grabbing;box-shadow:0 24px 70px rgba(0,0,0,.68)}
@@ -45,7 +45,7 @@ button{font:inherit}
 .chart-modal-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;background:#24252a;border:1px solid #303137;border-radius:11px}
 .chart-modal-row span{color:#b9bbc3;font-size:14px;line-height:1.35}
 .chart-modal-row strong{font-size:15px;color:#fff;text-align:right}
-@media(max-width:480px){.chart-modal-card{width:min(340px,calc(100vw - 24px));padding:19px;border-radius:15px}.chart-modal-card h2{font-size:24px}.chart-modal-row{padding:12px}.chart-modal-row span{font-size:13px}.chart-modal-row strong{font-size:14px}}
+@media(max-width:480px){.chart-modal-card{width:min(300px,calc(100vw - 36px));padding:16px;border-radius:14px}.chart-modal-card h2{font-size:24px}.chart-modal-row{padding:12px}.chart-modal-row span{font-size:13px}.chart-modal-row strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.chart-modal-card{transition:none}}
 
 /* Login Discord e ranking conectado */
