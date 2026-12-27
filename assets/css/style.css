@@ -24,32 +24,26 @@ button{font:inherit}
 @media(max-width:760px){.notification-popover{position:fixed;top:66px;right:12px}.top-actions{gap:9px}.donut-layout{align-items:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* Popups interativos dos gráficos */
+/* Janelas compactas, múltiplas e arrastáveis dos gráficos */
 .chart-point{cursor:pointer;pointer-events:all}
 .chart-point:focus{outline:none;filter:drop-shadow(0 0 5px rgba(237,51,72,.85))}
 .donut-chart{cursor:pointer;touch-action:manipulation}
 .donut-chart:focus-visible{outline:2px solid var(--red);outline-offset:5px}
-.chart-modal[hidden]{display:none}
-.chart-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px}
-.chart-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
-.chart-modal-card{position:relative;width:min(100%,390px);padding:25px;background:#1b1c20;border:1px solid #383940;border-radius:17px;box-shadow:0 24px 80px rgba(0,0,0,.55);animation:appear .18s ease}
-.chart-modal-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid var(--border);border-radius:9px;background:#25262b;color:#fff;font-size:22px;cursor:pointer}
-.chart-modal-kicker{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--red)}
-.chart-modal-card h2{font-size:21px;margin:10px 40px 5px 0}
-.chart-modal-subtitle{margin:0 0 19px;color:var(--muted);font-size:12px}
+.chart-modal-layer{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
+.chart-modal-card{position:absolute;left:50%;top:50%;width:min(360px,calc(100vw - 28px));max-height:min(72vh,560px);overflow:auto;overscroll-behavior:contain;padding:22px;background:#1b1c20;border:1px solid #383940;border-radius:17px;box-shadow:0 18px 58px rgba(0,0,0,.55);pointer-events:auto;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
+.chart-modal-card.is-visible{opacity:1;transform:translateY(0) scale(1)}
+.chart-modal-card.is-closing{opacity:0;transform:translateY(8px) scale(.96);pointer-events:none}
+.chart-modal-card.is-dragging{transition:opacity .2s ease,box-shadow .2s ease;cursor:grabbing;box-shadow:0 24px 70px rgba(0,0,0,.68)}
+.chart-modal-head{padding:2px 42px 0 0;cursor:grab;touch-action:none;user-select:none}
+.chart-modal-card.is-dragging .chart-modal-head{cursor:grabbing}
+.chart-modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border:1px solid var(--border);border-radius:10px;background:#25262b;color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
+.chart-modal-close:active{transform:scale(.94)}
+.chart-modal-kicker{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--red)}
+.chart-modal-card h2{font-size:25px;line-height:1.2;margin:10px 0 7px;color:#f5f5f6}
+.chart-modal-subtitle{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
 .chart-modal-content{display:flex;flex-direction:column;gap:9px}
-.chart-modal-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;background:#24252a;border:1px solid #303137;border-radius:10px}
-.chart-modal-row span{color:#aeb0b8;font-size:12px}
-.chart-modal-row strong{font-size:13px;color:#fff;text-align:right}
-body.modal-open{overflow:hidden}
-
-
-/* O gráfico de rosca anima as próprias fatias e não o cartão inteiro. */
-.donut-chart{background:none!important;transform:none!important;opacity:1!important;filter:none!important;isolation:isolate}
-.donut-arcs{overflow:visible}
-.donut-arcs circle{transition:stroke .2s ease}
-.donut-center{z-index:1;pointer-events:none}
-#donutLegend button{transition:background .22s ease,border-color .22s ease,transform .22s ease}
-#donutLegend button b{font-variant-numeric:tabular-nums;transition:color .2s ease}
-#donutLegend button.active{transform:translateX(3px)}
-#donutLegend button:active{transform:scale(.98)}
+.chart-modal-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;background:#24252a;border:1px solid #303137;border-radius:11px}
+.chart-modal-row span{color:#b9bbc3;font-size:14px;line-height:1.35}
+.chart-modal-row strong{font-size:15px;color:#fff;text-align:right}
+@media(max-width:480px){.chart-modal-card{width:min(340px,calc(100vw - 24px));padding:19px;border-radius:15px}.chart-modal-card h2{font-size:24px}.chart-modal-row{padding:12px}.chart-modal-row span{font-size:13px}.chart-modal-row strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.chart-modal-card{transition:none}}
