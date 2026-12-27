@@ -354,7 +354,7 @@
       { label: "Participação no total", value: share + "%" },
       { label: "Total no período", value: String(total) },
       { label: "Período", value: period === "daily" ? "Diário" : "Semanal" },
-      { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Dados demonstrativos" }
+      { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Aguardando conexão" }
     ], item.color);
   }
 
