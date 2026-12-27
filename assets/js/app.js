@@ -363,8 +363,28 @@
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      if (chart === "line") drawLineChart(period);
-      if (chart === "donut") drawDonut(period);
+      var visual = chart === "line" ? byId("ticketsLineChart") : byId("donutChart");
+      var legend = chart === "donut" ? byId("donutLegend") : byId("chartLabels");
+      if (visual) visual.classList.add("chart-period-out");
+      if (legend) legend.classList.add("chart-period-out");
+      window.setTimeout(function () {
+        if (chart === "line") drawLineChart(period);
+        if (chart === "donut") drawDonut(period);
+        if (visual) {
+          visual.classList.remove("chart-period-out");
+          visual.classList.add("chart-period-in");
+          window.requestAnimationFrame(function () {
+            visual.classList.remove("chart-period-in");
+          });
+        }
+        if (legend) {
+          legend.classList.remove("chart-period-out");
+          legend.classList.add("chart-period-in");
+          window.requestAnimationFrame(function () {
+            legend.classList.remove("chart-period-in");
+          });
+        }
+      }, 170);
     });
   });
 
