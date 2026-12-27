@@ -291,10 +291,9 @@
     var total = categories.reduce(function (sum, item) { return sum + item.value; }, 0);
     var values = categories.map(function (item) { return item.value; });
     var circumference = 2 * Math.PI * 76;
-    var oldValues = donutCurrentValues && donutCurrentValues.length === values.length
-      ? donutCurrentValues.slice()
-      : values.map(function () { return 0; });
-    var oldTotal = donutCurrentTotal || 0;
+    var hasPreviousData = !!(donutCurrentValues && donutCurrentValues.length === values.length);
+    var oldValues = hasPreviousData ? donutCurrentValues.slice() : values.slice();
+    var oldTotal = hasPreviousData ? donutCurrentTotal : total;
 
     chart.style.backgroundImage = "none";
     chart.style.position = "relative";
@@ -393,49 +392,78 @@
 
     if (donutAnimationFrame) window.cancelAnimationFrame(donutAnimationFrame);
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var duration = reduceMotion ? 0 : 820;
-    var totalRotation = reduceMotion ? 0 : 360 * 3;
+    var fastSpinDuration = reduceMotion ? 0 : 680;
+    var brakeDuration = reduceMotion ? 0 : 420;
+    var revealDuration = reduceMotion ? 0 : 320;
+    var fastTurns = reduceMotion ? 0 : 9;
+    var brakeTurns = reduceMotion ? 0 : 2;
+    var totalRotation = 360 * (fastTurns + brakeTurns);
     var startedAt = null;
-    chart.style.pointerEvents = duration ? "none" : "auto";
-    function renderProgress(progress) {
-      var eased = 1 - Math.pow(1 - progress, 3);
-      var spinEased = 1 - Math.pow(1 - progress, 4);
-      ring.setAttribute("transform", "rotate(" + (-90 + totalRotation * spinEased) + " 90 90)");
-      var interpolated = values.map(function (value, index) {
-        return oldValues[index] + (value - oldValues[index]) * eased;
-      });
-      var interpolatedTotal = oldTotal + (total - oldTotal) * eased;
-      var sum = interpolated.reduce(function (acc, value) { return acc + value; }, 0) || 1;
+    chart.style.pointerEvents = fastSpinDuration ? "none" : "auto";
+
+    function paintSlices(sourceValues) {
+      var sum = sourceValues.reduce(function (acc, value) { return acc + value; }, 0) || 1;
       var offset = 0;
       circles.forEach(function (circle, index) {
-        var length = interpolated[index] / sum * circumference;
+        var length = sourceValues[index] / sum * circumference;
         circle.setAttribute("stroke-dasharray", length + " " + (circumference - length));
         circle.setAttribute("stroke-dashoffset", -offset);
         offset += length;
       });
-      totalNode.textContent = String(Math.round(interpolatedTotal));
-      all("#donutLegend button b").forEach(function (node, index) {
-        node.textContent = String(Math.round(interpolated[index]));
-      });
     }
+
     function animate(timestamp) {
       if (startedAt === null) startedAt = timestamp;
-      var progress = duration === 0 ? 1 : Math.min((timestamp - startedAt) / duration, 1);
-      renderProgress(progress);
-      if (progress < 1) {
+      var elapsed = timestamp - startedAt;
+      var spinProgress = fastSpinDuration ? Math.min(elapsed / fastSpinDuration, 1) : 1;
+      var rotation;
+      if (elapsed <= fastSpinDuration) {
+        rotation = 360 * fastTurns * spinProgress;
+        paintSlices(oldValues);
+        totalNode.textContent = String(oldTotal);
+        all("#donutLegend button b").forEach(function (node, index) {
+          node.textContent = String(Math.round(oldValues[index]));
+        });
+      } else {
+        var brakeProgress = Math.min((elapsed - fastSpinDuration) / (brakeDuration || 1), 1);
+        var brakeEase = 1 - Math.pow(1 - brakeProgress, 4);
+        rotation = 360 * fastTurns + 360 * brakeTurns * brakeEase;
+        paintSlices(oldValues);
+        totalNode.textContent = String(oldTotal);
+        if (brakeProgress >= 1) {
+          var revealProgress = Math.min((elapsed - fastSpinDuration - brakeDuration) / (revealDuration || 1), 1);
+          var revealEase = 1 - Math.pow(1 - revealProgress, 3);
+          var revealedValues = values.map(function (value, index) {
+            return oldValues[index] + (value - oldValues[index]) * revealEase;
+          });
+          paintSlices(revealedValues);
+          totalNode.textContent = String(Math.round(oldTotal + (total - oldTotal) * revealEase));
+          all("#donutLegend button b").forEach(function (node, index) {
+            node.textContent = String(Math.round(revealedValues[index]));
+          });
+        }
+      }
+      ring.setAttribute("transform", "rotate(" + (-90 + rotation) + " 90 90)");
+      if (elapsed < fastSpinDuration + brakeDuration + revealDuration) {
         donutAnimationFrame = window.requestAnimationFrame(animate);
       } else {
         donutAnimationFrame = null;
         ring.setAttribute("transform", "rotate(" + (-90 + totalRotation) + " 90 90)");
+        paintSlices(values);
+        totalNode.textContent = String(total);
+        all("#donutLegend button b").forEach(function (node, index) {
+          node.textContent = String(values[index]);
+        });
         chart.style.pointerEvents = "auto";
         donutCurrentValues = values.slice();
         donutCurrentTotal = total;
       }
     }
-    if (duration === 0) {
-      ring.setAttribute("transform", "rotate(-90 90 90)");
+
+    if (reduceMotion) {
+      paintSlices(values);
+      totalNode.textContent = String(total);
       chart.style.pointerEvents = "auto";
-      renderProgress(1);
       donutCurrentValues = values.slice();
       donutCurrentTotal = total;
     } else {
