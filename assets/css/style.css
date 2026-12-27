@@ -116,3 +116,8 @@ button{font:inherit}
 #page-auditoria .filter-row input,#page-auditoria .filter-row select{min-width:0;width:100%}
 #page-auditoria td{max-width:260px;overflow-wrap:anywhere}
 @media(max-width:640px){#page-auditoria .filter-row{grid-template-columns:1fr}#page-auditoria .table-wrap{overflow-x:auto}#page-auditoria table{min-width:650px}}
+
+#page-auditoria .audit-user-cell{display:flex;align-items:center;gap:9px;min-width:150px}
+#page-auditoria .audit-user-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:cover;background:#303238}
+#page-auditoria .audit-user-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;color:#c7c8ce;font-size:11px;font-weight:700}
+#page-auditoria .audit-user-name{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5d6dc}
