@@ -38,6 +38,12 @@
     var breadcrumb = byId("breadcrumbCurrent");
     if (breadcrumb) breadcrumb.textContent = pageNames[page];
     closeMobileMenu();
+    if (page === "tickets") {
+      window.requestAnimationFrame(function () {
+        drawLineChart(activeLinePeriod);
+        drawDonut(activeDonutPeriod);
+      });
+    }
 
     var popover = byId("notificationPopover");
     var notificationToggle = byId("notificationToggle");
@@ -102,41 +108,73 @@
     weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [62, 85, 71, 104, 92] }
   };
 
+  var activeLinePeriod = "daily";
+
   function drawLineChart(period) {
-    var data = lineData[period];
+    var data = lineData[period] || lineData.daily;
+    var svg = byId("ticketsLineChart");
     var line = byId("chartLine");
     var area = byId("chartArea");
     var pointsGroup = byId("chartPoints");
     var labelsGroup = byId("chartLabels");
-    if (!data || !line || !area || !pointsGroup || !labelsGroup) return;
+    if (!data || !svg || !line || !area || !pointsGroup || !labelsGroup) return;
 
-    var left = 48, right = 660, top = 25, bottom = 190;
-    var max = Math.max.apply(null, data.values) * 1.2;
+    activeLinePeriod = period;
+    svg.style.display = "block";
+    svg.style.width = "100%";
+    svg.style.height = "auto";
+    svg.setAttribute("viewBox", "0 0 680 250");
+
+    var left = 48, right = 660, top = 28, bottom = 185;
+    var max = Math.max.apply(null, data.values) * 1.18;
     var points = data.values.map(function (value, index) {
+      var ratio = data.values.length === 1 ? 0 : index / (data.values.length - 1);
       return {
-        x: left + (right - left) * (index / (data.values.length - 1)),
+        x: left + (right - left) * ratio,
         y: bottom - (value / max) * (bottom - top),
         value: value,
         label: data.labels[index]
       };
     });
-    var path = points.map(function (point, index) {
-      return (index ? "L " : "M ") + point.x + " " + point.y;
+
+    var linePath = points.map(function (point, index) {
+      return (index === 0 ? "M " : "L ") + point.x.toFixed(2) + " " + point.y.toFixed(2);
     }).join(" ");
-    line.setAttribute("d", path);
-    area.setAttribute("d", path + " L " + right + " " + bottom + " L " + left + " " + bottom + " Z");
+    line.setAttribute("d", linePath);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "#ed3348");
+    line.setAttribute("stroke-width", "3");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-linejoin", "round");
 
-    pointsGroup.innerHTML = points.map(function (point) {
-      return '<circle class="chart-point" tabindex="0" role="img" aria-label="' +
-        point.label + ': ' + point.value + ' tickets (demonstração)" cx="' +
-        point.x + '" cy="' + point.y + '" r="4" fill="#ed3348" stroke="#191a1d" stroke-width="2"><title>' +
-        point.label + ': ' + point.value + ' tickets (demonstração)</title></circle>';
-    }).join("");
+    area.setAttribute("d", linePath + " L " + right + " " + bottom + " L " + left + " " + bottom + " Z");
+    area.setAttribute("fill", "url(#areaFill)");
 
-    labelsGroup.innerHTML = points.map(function (point) {
-      return '<text x="' + point.x + '" y="218" fill="#858892" text-anchor="middle" font-size="11">' +
-        point.label + '</text>';
-    }).join("");
+    pointsGroup.replaceChildren();
+    labelsGroup.replaceChildren();
+    points.forEach(function (point) {
+      var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", point.x);
+      circle.setAttribute("cy", point.y);
+      circle.setAttribute("r", "5");
+      circle.setAttribute("fill", "#ed3348");
+      circle.setAttribute("stroke", "#191a1d");
+      circle.setAttribute("stroke-width", "2");
+      circle.setAttribute("class", "chart-point");
+      var title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = point.label + ": " + point.value + " tickets (demonstração)";
+      circle.appendChild(title);
+      pointsGroup.appendChild(circle);
+
+      var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", point.x);
+      label.setAttribute("y", "218");
+      label.setAttribute("fill", "#858892");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("font-size", "11");
+      label.textContent = point.label;
+      labelsGroup.appendChild(label);
+    });
   }
 
   var categoryData = {
@@ -157,46 +195,65 @@
   };
   var selectedCategory = null;
 
+  var activeDonutPeriod = "daily";
+
   function drawDonut(period) {
     var chart = byId("donutChart");
     var totalNode = byId("donutTotal");
     var labelNode = byId("donutCenterLabel");
     var legend = byId("donutLegend");
-    var categories = categoryData[period];
+    var categories = categoryData[period] || categoryData.daily;
     if (!chart || !totalNode || !labelNode || !legend || !categories) return;
 
+    activeDonutPeriod = period;
+    chart.style.display = "grid";
+    chart.style.backgroundImage = "conic-gradient(" + categories.map(function (item, index) {
+      var previous = categories.slice(0, index).reduce(function (sum, entry) { return sum + entry.value; }, 0);
+      var totalValue = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
+      var from = previous / totalValue * 100;
+      var to = (previous + item.value) / totalValue * 100;
+      return item.color + " " + from + "% " + to + "%";
+    }).join(", ") + ")";
+
     var total = categories.reduce(function (sum, item) { return sum + item.value; }, 0);
-    var cursor = 0;
-    var slices = categories.map(function (item) {
-      var start = cursor;
-      cursor += item.value / total * 100;
-      return item.color + " " + start + "% " + cursor + "%";
-    });
-    chart.style.background = "conic-gradient(" + slices.join(",") + ")";
-    chart.style.filter = "none";
     totalNode.textContent = String(total);
     labelNode.textContent = "tickets";
+    legend.replaceChildren();
 
-    legend.innerHTML = categories.map(function (item, index) {
-      return '<button type="button" data-category="' + index + '" aria-pressed="false">' +
-        '<i class="legend-dot" style="background:' + item.color + '"></i>' +
-        item.name + '<b>' + item.value + '</b></button>';
-    }).join("");
+    categories.forEach(function (item, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-category", String(index));
+      button.setAttribute("aria-pressed", "false");
 
-    all("#donutLegend button").forEach(function (button) {
+      var dot = document.createElement("i");
+      dot.className = "legend-dot";
+      dot.style.backgroundColor = item.color;
+      var name = document.createElement("span");
+      name.textContent = item.name;
+      var value = document.createElement("b");
+      value.textContent = String(item.value);
+      button.appendChild(dot);
+      button.appendChild(name);
+      button.appendChild(value);
+
       button.addEventListener("click", function () {
-        var index = Number(button.getAttribute("data-category"));
-        selectedCategory = selectedCategory === index ? null : index;
-        var chosen = selectedCategory === null ? null : categories[selectedCategory];
-        totalNode.textContent = chosen ? String(chosen.value) : String(total);
-        labelNode.textContent = chosen ? chosen.name : "tickets";
+        var alreadySelected = button.classList.contains("active");
         all("#donutLegend button").forEach(function (entry) {
-          var active = Number(entry.getAttribute("data-category")) === selectedCategory;
-          entry.classList.toggle("active", active);
-          entry.setAttribute("aria-pressed", String(active));
+          entry.classList.remove("active");
+          entry.setAttribute("aria-pressed", "false");
         });
-        chart.style.filter = chosen ? "drop-shadow(0 0 9px " + chosen.color + "55)" : "none";
+        if (alreadySelected) {
+          totalNode.textContent = String(total);
+          labelNode.textContent = "tickets";
+        } else {
+          button.classList.add("active");
+          button.setAttribute("aria-pressed", "true");
+          totalNode.textContent = String(item.value);
+          labelNode.textContent = item.name;
+        }
       });
+      legend.appendChild(button);
     });
   }
 
@@ -210,10 +267,7 @@
         item.setAttribute("aria-pressed", String(active));
       });
       if (chart === "line") drawLineChart(period);
-      if (chart === "donut") {
-        selectedCategory = null;
-        drawDonut(period);
-      }
+      if (chart === "donut") drawDonut(period);
     });
   });
 
