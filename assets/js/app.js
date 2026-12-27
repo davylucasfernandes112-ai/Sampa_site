@@ -437,15 +437,13 @@
       var node = byId(id);
       if (node) node.textContent = String(value);
     }
-    if (!chart) {
-      setMetric("personalClosedCount", personal.closedTickets || 0);
-      setMetric("personalRankPosition", personal.position ? "#" + personal.position : "Sem posição");
-      setMetric("personalParticipationCount", personal.participations || 0);
-      setMetric("ticketOpenCount", summary.currentlyOpen || 0);
-      setMetric("ticketClosedCount", summary.closed || 0);
-      setMetric("ticketInProgressCount", summary.inProgress || 0);
-      setMetric("ticketTotalCount", summary.totalRegistered || 0);
-    }
+    setMetric("personalClosedCount", personal.closedTickets || 0);
+    setMetric("personalRankPosition", personal.position ? "#" + personal.position : "Sem posição");
+    setMetric("personalParticipationCount", personal.participations || 0);
+    setMetric("ticketOpenCount", summary.currentlyOpen || 0);
+    setMetric("ticketClosedCount", summary.closed || 0);
+    setMetric("ticketInProgressCount", summary.inProgress || 0);
+    setMetric("ticketTotalCount", summary.totalRegistered || 0);
     if (!chart || chart === "line") {
       lineData[data.period] = {
         labels: (data.timeline || []).map(function (item) { return item.label; }),
