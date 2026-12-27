@@ -105,7 +105,7 @@
     openPage(window.location.hash.slice(1), false);
   });
 
-  var API_BASE_URL = String(window.SAMPA_CONFIG && window.SAMPA_CONFIG.apiBaseUrl || "").replace(/\\/$/, "");
+  var API_BASE_URL = String(window.SAMPA_CONFIG && window.SAMPA_CONFIG.apiBaseUrl || "").replace(/\/$/, "");
   var staffSessionToken = sessionStorage.getItem("sampaStaffSession");
   var staffApiConnected = false;
   var ticketSummaryCache = {};
