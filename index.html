@@ -71,9 +71,9 @@
 
           <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Os dados reais aparecerão após a integração com o Assistente Sampa.</p></div></div>
           <div class="stats-grid">
-            <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon">▤</span></div><strong>--</strong><small>Aguardando integração</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon">♜</span></div><strong>--</strong><small>Ranking da equipe</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Participações</span><span class="stat-icon">◉</span></div><strong>--</strong><small>Colaborações em tickets</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon">▤</span></div><strong id="personalClosedCount">--</strong><small>Tickets fechados no período</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon">♜</span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Participações</span><span class="stat-icon">◉</span></div><strong id="personalParticipationCount">--</strong><small>Colaborações em tickets</small></article>
             <article class="stat-card"><div class="stat-top"><span>Novidades</span><span class="stat-icon">▣</span></div><strong>--</strong><small>Comunicados da Staff</small></article>
           </div>
 
@@ -92,10 +92,10 @@
         <section class="page" id="page-tickets">
           <div class="page-heading"><div><p class="eyebrow">ATENDIMENTO</p><h1>Central de Tickets</h1><p class="muted">Acompanhe o volume de atendimentos e a distribuição por categoria.</p></div><span class="tag">DADOS DE DEMONSTRAÇÃO</span></div>
           <div class="stats-grid four">
-            <article class="stat-card"><div class="stat-top"><span>Abertos</span><span class="stat-icon">◷</span></div><strong>--</strong><small>Tickets aguardando</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Fechados</span><span class="stat-icon">✓</span></div><strong>--</strong><small>Concluídos no período</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Em andamento</span><span class="stat-icon">↗</span></div><strong>--</strong><small>Em atendimento</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Total registrado</span><span class="stat-icon">▤</span></div><strong>--</strong><small>Histórico completo</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Abertos</span><span class="stat-icon">◷</span></div><strong id="ticketOpenCount">--</strong><small>Tickets em aberto</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Fechados</span><span class="stat-icon">✓</span></div><strong id="ticketClosedCount">--</strong><small>Concluídos no período</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Em andamento</span><span class="stat-icon">↗</span></div><strong id="ticketInProgressCount">--</strong><small>Em atendimento</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Total registrado</span><span class="stat-icon">▤</span></div><strong id="ticketTotalCount">--</strong><small>Histórico completo</small></article>
           </div>
           <div class="charts-grid">
             <article class="panel-card chart-card">
