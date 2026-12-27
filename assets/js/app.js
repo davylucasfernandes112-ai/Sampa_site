@@ -12,7 +12,7 @@ function closeMobileMenu(){
 
 function openPage(page){
   if(!pageNames[page]) page="inicio";
-  document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===\`page-\${page}\`));
+  document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id===`page-${page}`));
   document.querySelectorAll(".nav-link").forEach(el=>{
     const active=el.dataset.page===page;
     el.classList.toggle("active",active);
@@ -23,7 +23,7 @@ function openPage(page){
   closeMobileMenu();
   document.getElementById("notificationPopover").hidden=true;
   document.getElementById("notificationToggle").setAttribute("aria-expanded","false");
-  const nextHash=page==="inicio"?"#inicio":\`#\${page}\`;
+  const nextHash=page==="inicio"?"#inicio":`#${page}`;
   if(location.hash!==nextHash) history.replaceState(null,"",nextHash);
 }
 
@@ -76,14 +76,14 @@ function drawLineChart(period){
     x:left+(right-left)*(index/(data.values.length-1)),
     y:bottom-(value/max)*(bottom-top),value,label:data.labels[index]
   }));
-  const line=points.map((point,index)=>\`\${index?"L":"M"} \${point.x} \${point.y}\`).join(" ");
+  const line=points.map((point,index)=>`${index?"L":"M"} ${point.x} ${point.y}`).join(" ");
   document.getElementById("chartLine").setAttribute("d",line);
-  document.getElementById("chartArea").setAttribute("d",\`\${line} L \${right} \${bottom} L \${left} \${bottom} Z\`);
+  document.getElementById("chartArea").setAttribute("d",`${line} L ${right} ${bottom} L ${left} ${bottom} Z`);
   document.getElementById("chartPoints").innerHTML=points.map(point=>
-    \`<circle class="chart-point" tabindex="0" role="img" aria-label="\${point.label}: \${point.value} tickets (demonstração)" cx="\${point.x}" cy="\${point.y}" r="4" fill="#ed3348" stroke="#191a1d" stroke-width="2"><title>\${point.label}: \${point.value} tickets (demonstração)</title></circle>\`
+    `<circle class="chart-point" tabindex="0" role="img" aria-label="${point.label}: ${point.value} tickets (demonstração)" cx="${point.x}" cy="${point.y}" r="4" fill="#ed3348" stroke="#191a1d" stroke-width="2"><title>${point.label}: ${point.value} tickets (demonstração)</title></circle>`
   ).join("");
   document.getElementById("chartLabels").innerHTML=points.map(point=>
-    \`<text x="\${point.x}" y="218" fill="#858892" text-anchor="middle" font-size="11">\${point.label}</text>\`
+    `<text x="${point.x}" y="218" fill="#858892" text-anchor="middle" font-size="11">${point.label}</text>`
   ).join("");
 }
 
@@ -112,13 +112,13 @@ function drawDonut(period){
   const segments=categories.map(item=>{
     const start=cursor;
     cursor+=(item.value/total)*100;
-    return \`\${item.color} \${start}% \${cursor}%\`;
+    return `${item.color} ${start}% ${cursor}%`;
   });
-  document.getElementById("donutChart").style.background=\`conic-gradient(\${segments.join(",")})\`;
+  document.getElementById("donutChart").style.background=`conic-gradient(${segments.join(",")})`;
   document.getElementById("donutTotal").textContent=total;
   document.getElementById("donutCenterLabel").textContent="tickets";
   document.getElementById("donutLegend").innerHTML=categories.map((item,index)=>
-    \`<button type="button" data-category="\${index}" class="\${selectedCategory===index?"active":""}" aria-pressed="\${selectedCategory===index}"><i class="legend-dot" style="background:\${item.color}"></i>\${item.name}<b>\${item.value}</b></button>\`
+    `<button type="button" data-category="${index}" class="${selectedCategory===index?"active":""}" aria-pressed="${selectedCategory===index}"><i class="legend-dot" style="background:${item.color}"></i>${item.name}<b>${item.value}</b></button>`
   ).join("");
   document.querySelectorAll("#donutLegend button").forEach(button=>{
     button.addEventListener("click",()=>{
@@ -142,7 +142,7 @@ document.querySelectorAll(".period-button").forEach(button=>{
   button.addEventListener("click",()=>{
     const chart=button.dataset.chart;
     const period=button.dataset.period;
-    document.querySelectorAll(\`.period-button[data-chart="\${chart}"]\`).forEach(item=>{
+    document.querySelectorAll(`.period-button[data-chart="${chart}"]`).forEach(item=>{
       const active=item===button;
       item.classList.toggle("active",active);
       item.setAttribute("aria-pressed",String(active));
