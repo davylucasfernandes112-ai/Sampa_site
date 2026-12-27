@@ -275,6 +275,10 @@
 
   var activeDonutPeriod = "daily";
 
+  var donutAnimationFrame = null;
+  var donutCurrentValues = null;
+  var donutCurrentTotal = 0;
+
   function drawDonut(period) {
     var chart = byId("donutChart");
     var totalNode = byId("donutTotal");
@@ -284,14 +288,53 @@
     if (!chart || !totalNode || !labelNode || !legend || !categories) return;
 
     activeDonutPeriod = period;
+    var total = categories.reduce(function (sum, item) { return sum + item.value; }, 0);
+    var values = categories.map(function (item) { return item.value; });
+    var circumference = 2 * Math.PI * 76;
+    var oldValues = donutCurrentValues && donutCurrentValues.length === values.length
+      ? donutCurrentValues.slice()
+      : values.map(function () { return 0; });
+    var oldTotal = donutCurrentTotal || 0;
+
+    chart.style.backgroundImage = "none";
+    chart.style.position = "relative";
     chart.style.display = "grid";
-    chart.style.backgroundImage = "conic-gradient(" + categories.map(function (item, index) {
-      var previous = categories.slice(0, index).reduce(function (sum, entry) { return sum + entry.value; }, 0);
-      var totalValue = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
-      var from = previous / totalValue * 100;
-      var to = (previous + item.value) / totalValue * 100;
-      return item.color + " " + from + "% " + to + "%";
-    }).join(", ") + ")";
+    chart.style.placeItems = "center";
+
+    var svg = chart.querySelector("svg.donut-arcs");
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "donut-arcs");
+      svg.setAttribute("viewBox", "0 0 180 180");
+      svg.setAttribute("aria-hidden", "true");
+      svg.style.position = "absolute";
+      svg.style.inset = "0";
+      svg.style.width = "100%";
+      svg.style.height = "100%";
+      svg.style.overflow = "visible";
+      svg.style.pointerEvents = "none";
+      chart.insertBefore(svg, chart.firstChild);
+    }
+    svg.replaceChildren();
+    var ring = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ring.setAttribute("transform", "rotate(-90 90 90)");
+    svg.appendChild(ring);
+
+    var circles = categories.map(function (item) {
+      var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "90");
+      circle.setAttribute("cy", "90");
+      circle.setAttribute("r", "76");
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", item.color);
+      circle.setAttribute("stroke-width", "22");
+      circle.setAttribute("stroke-linecap", "butt");
+      circle.setAttribute("stroke-dasharray", "0 " + circumference);
+      circle.setAttribute("stroke-dashoffset", "0");
+      ring.appendChild(circle);
+      return circle;
+    });
+
     chart.setAttribute("tabindex", "0");
     chart.setAttribute("role", "button");
     chart.setAttribute("aria-label", "Gráfico de rosca clicável. Toque em uma fatia para ver detalhes.");
@@ -300,12 +343,11 @@
       var x = event.clientX - (bounds.left + bounds.width / 2);
       var y = event.clientY - (bounds.top + bounds.height / 2);
       var angle = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
-      var totalValue = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
       var percentage = angle / 360 * 100;
       var accumulated = 0;
       var chosen = categories[categories.length - 1];
       for (var sliceIndex = 0; sliceIndex < categories.length; sliceIndex++) {
-        accumulated += categories[sliceIndex].value / totalValue * 100;
+        accumulated += categories[sliceIndex].value / total * 100;
         if (percentage <= accumulated) { chosen = categories[sliceIndex]; break; }
       }
       openCategoryDetails(chosen, categories, period);
@@ -317,28 +359,24 @@
       }
     };
 
-    var total = categories.reduce(function (sum, item) { return sum + item.value; }, 0);
-    totalNode.textContent = String(total);
+    totalNode.textContent = String(oldTotal);
     labelNode.textContent = "tickets";
     legend.replaceChildren();
-
     categories.forEach(function (item, index) {
       var button = document.createElement("button");
       button.type = "button";
       button.setAttribute("data-category", String(index));
       button.setAttribute("aria-pressed", "false");
-
       var dot = document.createElement("i");
       dot.className = "legend-dot";
       dot.style.backgroundColor = item.color;
       var name = document.createElement("span");
       name.textContent = item.name;
       var value = document.createElement("b");
-      value.textContent = String(item.value);
+      value.textContent = String(Math.round(oldValues[index] || 0));
       button.appendChild(dot);
       button.appendChild(name);
       button.appendChild(value);
-
       button.addEventListener("click", function () {
         all("#donutLegend button").forEach(function (entry) {
           entry.classList.remove("active");
@@ -352,6 +390,49 @@
       });
       legend.appendChild(button);
     });
+
+    if (donutAnimationFrame) window.cancelAnimationFrame(donutAnimationFrame);
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var duration = reduceMotion ? 0 : 720;
+    var startedAt = null;
+    function renderProgress(progress) {
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var interpolated = values.map(function (value, index) {
+        return oldValues[index] + (value - oldValues[index]) * eased;
+      });
+      var interpolatedTotal = oldTotal + (total - oldTotal) * eased;
+      var sum = interpolated.reduce(function (acc, value) { return acc + value; }, 0) || 1;
+      var offset = 0;
+      circles.forEach(function (circle, index) {
+        var length = interpolated[index] / sum * circumference;
+        circle.setAttribute("stroke-dasharray", length + " " + (circumference - length));
+        circle.setAttribute("stroke-dashoffset", -offset);
+        offset += length;
+      });
+      totalNode.textContent = String(Math.round(interpolatedTotal));
+      all("#donutLegend button b").forEach(function (node, index) {
+        node.textContent = String(Math.round(interpolated[index]));
+      });
+    }
+    function animate(timestamp) {
+      if (startedAt === null) startedAt = timestamp;
+      var progress = duration === 0 ? 1 : Math.min((timestamp - startedAt) / duration, 1);
+      renderProgress(progress);
+      if (progress < 1) {
+        donutAnimationFrame = window.requestAnimationFrame(animate);
+      } else {
+        donutAnimationFrame = null;
+        donutCurrentValues = values.slice();
+        donutCurrentTotal = total;
+      }
+    }
+    if (duration === 0) {
+      renderProgress(1);
+      donutCurrentValues = values.slice();
+      donutCurrentTotal = total;
+    } else {
+      donutAnimationFrame = window.requestAnimationFrame(animate);
+    }
   }
 
   all(".period-button").forEach(function (button) {
@@ -363,28 +444,8 @@
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      var visual = chart === "line" ? byId("ticketsLineChart") : byId("donutChart");
-      var legend = chart === "donut" ? byId("donutLegend") : byId("chartLabels");
-      if (visual) visual.classList.add("chart-period-out");
-      if (legend) legend.classList.add("chart-period-out");
-      window.setTimeout(function () {
-        if (chart === "line") drawLineChart(period);
-        if (chart === "donut") drawDonut(period);
-        if (visual) {
-          visual.classList.remove("chart-period-out");
-          visual.classList.add("chart-period-in");
-          window.requestAnimationFrame(function () {
-            visual.classList.remove("chart-period-in");
-          });
-        }
-        if (legend) {
-          legend.classList.remove("chart-period-out");
-          legend.classList.add("chart-period-in");
-          window.requestAnimationFrame(function () {
-            legend.classList.remove("chart-period-in");
-          });
-        }
-      }, 170);
+      if (chart === "line") drawLineChart(period);
+      if (chart === "donut") drawDonut(period);
     });
   });
 
