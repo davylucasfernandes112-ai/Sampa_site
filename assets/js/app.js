@@ -85,6 +85,7 @@
       event.stopPropagation();
       notificationPopover.hidden = !notificationPopover.hidden;
       notificationToggle.setAttribute("aria-expanded", String(!notificationPopover.hidden));
+      if (!notificationPopover.hidden && staffApiConnected) loadAnnouncements(false);
     });
     document.addEventListener("click", function (event) {
       if (!event.target.closest(".notification-wrap")) {
@@ -440,20 +441,27 @@
   ["auditSystem","auditResult"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
+  function createAnnouncementCard(item, compact){
+    var card=document.createElement("article");card.className=compact?"announcement-card announcement-card-compact":"panel-card announcement-card";
+    var top=document.createElement("div");top.className="announcement-meta";
+    var author=document.createElement("strong");author.textContent=item.author||"Membro da equipe";
+    var date=document.createElement("time");date.textContent=formatAuditDate(item.createdAt);
+    top.appendChild(author);top.appendChild(date);
+    var summary=document.createElement("p");summary.className="announcement-summary";summary.textContent=item.summary||item.content||"Sem conteúdo textual.";
+    var mode=document.createElement("small");mode.className="announcement-mode";mode.textContent=item.summaryMode==="IA"?"Resumo por IA":"Prévia do comunicado";
+    var link=document.createElement("a");link.className="announcement-link";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir mensagem no Discord";
+    card.appendChild(top);card.appendChild(summary);card.appendChild(mode);card.appendChild(link);return card;
+  }
   function renderAnnouncements(data){
-    var container=byId("announcementFeed");if(!container)return;container.replaceChildren();
-    if(!data.items||!data.items.length){var empty=document.createElement("div");empty.className="panel-card empty-state";empty.textContent="Nenhum comunicado encontrado no canal autorizado.";container.appendChild(empty);return;}
-    data.items.forEach(function(item){
-      var card=document.createElement("article");card.className="panel-card announcement-card";
-      var top=document.createElement("div");top.className="announcement-meta";
-      var author=document.createElement("strong");author.textContent=item.author||"Membro da equipe";
-      var date=document.createElement("time");date.textContent=formatAuditDate(item.createdAt);
-      top.appendChild(author);top.appendChild(date);
-      var summary=document.createElement("p");summary.className="announcement-summary";summary.textContent=item.summary||item.content||"Sem conteúdo textual.";
-      var mode=document.createElement("small");mode.className="announcement-mode";mode.textContent=item.summaryMode==="IA"?"Resumo por IA":"Prévia do comunicado";
-      var link=document.createElement("a");link.className="announcement-link";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir mensagem no Discord";
-      card.appendChild(top);card.appendChild(summary);card.appendChild(mode);card.appendChild(link);container.appendChild(card);
-    });
+    var items=Array.isArray(data.items)?data.items:[];
+    var container=byId("announcementFeed");
+    if(container){container.replaceChildren();if(!items.length){var empty=document.createElement("div");empty.className="panel-card empty-state";empty.textContent="Nenhum comunicado encontrado no canal autorizado.";container.appendChild(empty);}else items.forEach(function(item){container.appendChild(createAnnouncementCard(item,false));});}
+    var dashboard=byId("dashboardAnnouncementFeed");
+    if(dashboard){dashboard.replaceChildren();if(!items.length){var noItems=document.createElement("div");noItems.className="empty-state compact";noItems.textContent="Nenhum comunicado recente no canal oficial.";dashboard.appendChild(noItems);}else items.slice(0,3).forEach(function(item){dashboard.appendChild(createAnnouncementCard(item,true));});}
+    var notifications=byId("notificationFeed");
+    if(notifications){notifications.replaceChildren();if(!items.length){var none=document.createElement("div");none.className="notification-empty";none.textContent="Nenhum comunicado recente.";notifications.appendChild(none);}else items.slice(0,5).forEach(function(item){var entry=document.createElement("article");entry.className="notification-item";var title=document.createElement("strong");title.textContent=item.author||"Equipe Staff";var date=document.createElement("time");date.textContent=formatAuditDate(item.createdAt);var summary=document.createElement("p");summary.textContent=item.summary||item.content||"Novo comunicado publicado.";var link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir no Discord";entry.appendChild(title);entry.appendChild(date);entry.appendChild(summary);entry.appendChild(link);notifications.appendChild(entry);});}
+    var count=byId("announcementCount");if(count)count.textContent=String(data.total||items.length||0);
+    var notificationCount=byId("notificationCount");if(notificationCount)notificationCount.textContent=String(items.length)+" avisos";
   }
   async function loadAnnouncements(force){
     if(!staffApiConnected)return;
@@ -462,6 +470,8 @@
     catch(error){console.error("[Central da Staff] Falha ao carregar comunicados:",error.message);if(container)container.textContent="Não foi possível carregar os comunicados. Verifique as permissões do canal.";}
   }
   var refreshAnnouncementsButton=byId("refreshAnnouncementsButton");if(refreshAnnouncementsButton)refreshAnnouncementsButton.addEventListener("click",function(){announcementCache=null;loadAnnouncements(true);});
+  var dashboardRefresh=byId("dashboardAnnouncementsRefresh");if(dashboardRefresh)dashboardRefresh.addEventListener("click",function(){announcementCache=null;loadAnnouncements(true);});
+  var notificationAllLink=byId("notificationAllLink");if(notificationAllLink)notificationAllLink.addEventListener("click",function(event){event.preventDefault();openPage("comunicados");});
 
   function renderTeamDirectory(data) {
     var container = byId("teamDirectory");
@@ -665,9 +675,9 @@
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
       setPortalConnectionState(true, profile.user && profile.user.username);
       await loadTicketSummary("daily", true);
+      await loadAnnouncements(false);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
-      if (activePage === "comunicados") await loadAnnouncements(false);
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
