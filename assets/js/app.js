@@ -517,7 +517,7 @@
     date.textContent = formatAuditDate(item.createdAt);
     top.appendChild(identity);
     top.appendChild(date);
-    var summary = document.createElement("p");
+    var summary = document.createElement("div");
     summary.className = "announcement-rich-content";
     appendAnnouncementContent(summary, item.content || "Sem conteúdo textual.");
     var details = document.createElement("div");
@@ -539,6 +539,9 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Abrir mensagem no Discord";
+    card.appendChild(top);
+    card.appendChild(summary);
+    card.appendChild(details);
     var mediaUrls = (item.attachments || []).map(function (file) { return {url:file.url, image:String(file.contentType || "").startsWith("image/")}; }).concat((item.embedImages || []).map(function (url) { return {url:url,image:true}; }));
     if (mediaUrls.length) {
       var media = document.createElement("div"); media.className = "announcement-attachments";
@@ -548,9 +551,7 @@
       });
       card.appendChild(media);
     }
-    card.appendChild(top);
-    card.appendChild(summary);
-    card.appendChild(details);
+
     card.appendChild(link);
     return card;
   }
