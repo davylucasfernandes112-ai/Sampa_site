@@ -647,8 +647,12 @@
           if (gate) gate.hidden = false;
           var gateTitle = byId("accessGateTitle");
           var gateMessage = byId("accessGateMessage");
+          var gateLogin = byId("accessGateLogin");
+          var gateLoading = byId("accessGateLoading");
           if (gateTitle) gateTitle.textContent = "Acesso não autorizado";
           if (gateMessage) gateMessage.textContent = "Sua sessão expirou ou sua conta não possui mais o cargo necessário.";
+          if (gateLogin) { gateLogin.hidden = false; gateLogin.disabled = !API_BASE_URL; }
+          if (gateLoading) gateLoading.hidden = true;
         }
         var error = new Error(payload.message || payload.error || payload.reason || "A API não confirmou a conclusão da operação.");
         error.status = response.status;
@@ -1337,6 +1341,10 @@
       staffIsAdmin = false;
       setPortalConnectionState(false);
       showAccessGate(error.status === 401 ? "Acesso não autorizado" : "Não foi possível validar o acesso", error.status === 401 ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário." : "O Discord não pôde confirmar suas permissões. Por segurança, o acesso permanece bloqueado.");
+      var retryLogin = byId("accessGateLogin");
+      var retryLoading = byId("accessGateLoading");
+      if (retryLogin) { retryLogin.hidden = false; retryLogin.disabled = !API_BASE_URL; }
+      if (retryLoading) retryLoading.hidden = true;
       console.error("[Central da Staff] Sessão não validada:", error.message);
     }
   }
