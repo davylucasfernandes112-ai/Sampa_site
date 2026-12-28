@@ -146,15 +146,10 @@
     var ui = openProcessModal(title, "Preparando operação...", steps);
     try {
       window.__sampaProcessActive = true;
-      var operation = Promise.resolve().then(task).then(function (value) { return { value: value }; }, function (error) { return { error: error }; });
-      for (var i = 0; i < steps.length; i++) {
-        if (ui) ui.update(i);
-        await new Promise(function (resolve) { window.setTimeout(resolve, 520); });
-      }
-      var settled = await operation;
+      if (ui) ui.update(0);
+      var result = await task();
       window.__sampaProcessActive = false;
-      if (settled.error) throw settled.error;
-      var result = settled.value;
+      if (ui) { for (var i = 0; i < steps.length; i++) ui.update(i); }
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
       else showActionToast(successMessage || "Ação concluída com sucesso.", false);
       return result;
@@ -631,7 +626,7 @@
       var response = await fetch(API_BASE_URL + path, requestOptions);
       if (processUi) processUi.update(1);
       var payload = await response.json().catch(function () { return {}; });
-      if (!response.ok) {
+      if (!response.ok || payload.success === false || payload.ok === false || payload.error) {
         if (response.status === 401 && staffSessionToken) {
           localStorage.removeItem("sampaStaffSession");
           staffSessionToken = null;
@@ -649,7 +644,7 @@
           if (gateTitle) gateTitle.textContent = "Acesso não autorizado";
           if (gateMessage) gateMessage.textContent = "Sua sessão expirou ou sua conta não possui mais o cargo necessário.";
         }
-        var error = new Error(payload.error || "API_REQUEST_FAILED");
+        var error = new Error(payload.message || payload.error || payload.reason || "A API não confirmou a conclusão da operação.");
         error.status = response.status;
         throw error;
       }
@@ -666,7 +661,9 @@
   var announcementCache = null;
   function formatAuditDate(value) {
     if (!value) return "Data indisponível";
-    return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(value));
+    var date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "Data inválida";
+    return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(date);
   }
   function renderAudit(data) {
     var summary = data.summary || {};
@@ -1487,12 +1484,12 @@
 
     if (donutAnimationFrame) window.cancelAnimationFrame(donutAnimationFrame);
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var fastSpinDuration = reduceMotion ? 0 : 420;
-    var brakeDuration = reduceMotion ? 0 : 260;
-    var revealDuration = reduceMotion ? 0 : 220;
-    var fastTurns = reduceMotion ? 0 : 6;
-    var brakeTurns = reduceMotion ? 0 : 1;
-    var totalRotation = 360 * (fastTurns + brakeTurns);
+    var fastSpinDuration = 0;
+    var brakeDuration = 0;
+    var revealDuration = reduceMotion ? 0 : 160;
+    var fastTurns = 0;
+    var brakeTurns = 0;
+    var totalRotation = 0;
     var startedAt = null;
     chart.style.pointerEvents = fastSpinDuration ? "none" : "auto";
 
@@ -1845,7 +1842,7 @@
     var box=byId("controlIds");if(!box)return;box.textContent="Pesquisando...";
     try{
       var data=await staffApiRequest("/api/v1/control/ids?q="+encodeURIComponent(q));box.replaceChildren();
-      if(!data.records.length){box.textContent="Nenhum cadastro encontrado.";return;}
+      if(!Array.isArray(data.records) || !data.records.length){box.textContent="Nenhum cadastro encontrado.";return;}
       data.records.forEach(function(record){
         box.appendChild(controlRow(record.displayName||record.username||record.discordId,"ID "+record.playerId+" · Discord "+record.discordId+" · Contas vinculadas: "+record.linkedAccountIds.length,[{
           label:"Alterar ID",onClick:async function(){
