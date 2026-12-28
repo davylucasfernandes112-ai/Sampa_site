@@ -637,3 +637,36 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 :root[data-theme="light"] .sidebar .nav-link{background:rgba(32,33,39,.025);}
 :root[data-theme="light"] .sidebar .nav-link:hover{background:#f0f1f4;border-color:#dfe1e6;}
 :root[data-theme="light"] .sidebar .nav-link.active{background:rgba(217,40,66,.1);border-color:rgba(217,40,66,.22);}
+
+
+/* Refinos de navegação e leitura em telas compactas */
+.sidebar{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--border) transparent;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px}
+@media(max-width:760px){
+  .sidebar{height:100vh;height:100dvh;padding-bottom:20px}
+  .sidebar-bottom{margin-top:22px}
+  .nav-group{margin-bottom:20px}
+  .panel-heading{flex-wrap:wrap}
+  .chart-card{min-width:0;overflow:hidden}
+  .period-switch{max-width:100%;flex-wrap:wrap}
+  .period-button{min-height:34px}
+  .chart-modal-card{max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+}
+@media(max-width:480px){
+  .topbar{padding-left:12px;padding-right:12px;gap:8px}
+  .breadcrumb{min-width:0;gap:6px;white-space:nowrap;overflow:hidden}
+  .breadcrumb>span:first-child{display:none}
+  .crumb-separator{display:none}
+  .breadcrumb strong{overflow:hidden;text-overflow:ellipsis}
+  .top-actions{gap:7px}
+  .demo-pill{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .content{padding-left:13px;padding-right:13px}
+  .panel-card{padding:15px}
+  .welcome-card{padding:20px}
+}
