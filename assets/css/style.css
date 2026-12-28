@@ -303,3 +303,24 @@ button:active,.primary-action:active{transform:scale(.97)}
 .suggestion-record .record-heading{min-width:0;max-width:100%;}
 .suggestion-record .record-heading strong{display:block;flex:1 1 220px;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
 .suggestion-record .record-heading time{flex:0 0 auto;max-width:100%;}
+
+
+/* Ajustes do Meu Painel: cards compactos, brilho vermelho discreto e boas-vindas recolhível. */
+#page-inicio .stats-grid .stat-card{min-height:118px;padding:16px 17px;gap:7px;transform:none!important;box-shadow:none;transition:border-color .22s ease,box-shadow .22s ease;}
+#page-inicio .stats-grid .stat-card:hover,#page-inicio .stats-grid .stat-card:focus-visible{transform:none!important;border-color:rgba(237,51,72,.72);box-shadow:0 0 0 1px rgba(237,51,72,.22),0 0 17px rgba(237,51,72,.2);}
+#page-inicio .stats-grid .stat-card>strong{margin:5px 0 2px;font-size:28px;}
+#page-inicio .stats-grid .stat-card>small{line-height:1.35;}
+#page-inicio .welcome-card{overflow:hidden;max-height:260px;opacity:1;transform:translateX(0);transition:max-height .9s ease,opacity .8s ease,transform .9s ease,margin .9s ease,padding .9s ease;}
+#page-inicio .welcome-card.welcome-dismissed{max-height:0;opacity:0;transform:translateX(45px);margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;}
+#page-inicio .section-title{transition:transform .9s ease;}
+#page-inicio .welcome-card.welcome-dismissed~.section-title{transform:translateY(-8px);}
+.announcement-rich-content{margin:0;color:var(--text);font-size:13px;line-height:1.75;overflow-wrap:anywhere;}
+.announcement-rich-content h3{margin:10px 0 5px;font-size:16px;line-height:1.35;color:#fff;}
+.announcement-rich-content strong{font-weight:750;color:#fff;}
+.announcement-rich-content ul{margin:7px 0;padding-left:20px;}
+.announcement-rich-content a{color:#ff8190;text-decoration:underline;}
+.announcement-attachments{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:8px;}
+.announcement-attachments img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:9px;background:#111214;border:1px solid var(--border);}
+.announcement-attachments a{color:#ff8190;font-size:11px;overflow-wrap:anywhere;}
+.notification-item .mark-read-button{justify-self:start;border:1px solid var(--border);border-radius:7px;padding:6px 9px;background:#25262b;color:#e4e4e8;font-size:10px;cursor:pointer;}
+.notification-button i[hidden]{display:none;}
