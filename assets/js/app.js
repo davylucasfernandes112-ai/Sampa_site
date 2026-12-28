@@ -11,7 +11,7 @@
     rankings: "Rankings",
     equipe: "Equipe",
     comunicados: "Comunicados",
-    sugestoes: "Sugestões para o bot"
+    sugestoes: "Sugestões para o bot",\n    controle: "Controle do Bot"
   };
 
   function closeMobileMenu() {
@@ -40,7 +40,7 @@
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
-    if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
+    if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();\n    if (page === "controle" && staffApiConnected && staffIsAdmin) loadControlDashboard();
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
@@ -1050,7 +1050,7 @@
       staffIsBotCreator = Boolean(profile.permissions && profile.permissions.botCreator);
       staffIsSampaCreator = Boolean(profile.permissions && profile.permissions.sampaCreator);
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
-      if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
+      if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;\n      var controlNavLink = byId("controlNavLink");\n      var adminControlSection = byId("adminControlSection");\n      var creatorControlSection = byId("creatorControlSection");\n      if (controlNavLink) controlNavLink.hidden = !staffIsAdmin;\n      if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;\n      if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
       if (appShell) appShell.hidden = false;
@@ -1330,7 +1330,150 @@
     dateNode.textContent = date.charAt(0).toUpperCase() + date.slice(1);
   }
 
-  drawLineChart("daily");
+  function controlFeedback(message, isError) {
+    var node=byId("controlFeedback"); if(!node)return;
+    node.textContent=message||""; node.classList.toggle("is-error",Boolean(isError));
+  }
+  function controlRow(title,subtitle,actions) {
+    var row=document.createElement("div"); row.className="control-row";
+    var info=document.createElement("div"); info.className="control-row-info";
+    var strong=document.createElement("strong"); strong.textContent=title;
+    var small=document.createElement("small"); small.textContent=subtitle||"";
+    info.append(strong,small); row.appendChild(info);
+    (actions||[]).forEach(function(action){
+      var button=document.createElement("button");button.type="button";button.className="period-button";
+      button.textContent=action.label;button.disabled=Boolean(action.disabled);
+      button.addEventListener("click",action.onClick);row.appendChild(button);
+    });
+    return row;
+  }
+  async function loadControlDashboard() {
+    if(!staffIsAdmin)return;
+    controlFeedback("Atualizando controles...",false);
+    try{
+      var requests=[
+        staffApiRequest("/api/v1/control/tickets"),
+        staffApiRequest("/api/v1/control/sessions"),
+        staffApiRequest("/api/v1/control/whitelists"),
+        staffApiRequest("/api/v1/control/audit")
+      ];
+      if(staffIsAuthority)requests.push(staffApiRequest("/api/v1/control/watch"));
+      var data=await Promise.all(requests);
+      renderControlTickets(data[0].tickets||[]);
+      renderControlSessions(data[1].sessions||[]);
+      renderControlWhitelists(data[2].whitelists||[]);
+      renderControlAudit(data[3].events||[]);
+      if(staffIsAuthority)renderWatchMode(data[4]||{});
+      renderControlDiagnostics();
+      controlFeedback("Dados atualizados.",false);
+    }catch(error){controlFeedback("Não foi possível carregar todos os controles: "+error.message,true);}
+  }
+  function renderControlTickets(rows){
+    var box=byId("controlTickets");if(!box)return;box.replaceChildren();
+    if(!rows.length){box.textContent="Nenhum ticket registrado.";return;}
+    rows.forEach(function(ticket){
+      var closed=ticket.status==="closed";
+      var label="#"+ticket.ticketNumber+" · "+ticket.username;
+      var detail=(ticket.categoryLabel||"Sem categoria")+" · "+ticket.status;
+      box.appendChild(controlRow(label,detail,[{
+        label:closed?"Reabrir":"Forçar fechamento",
+        disabled:!closed&&!ticket.channelId,
+        onClick:async function(){
+          var reason=window.prompt("Informe o motivo da ação administrativa:");if(!reason||!reason.trim())return;
+          if(!window.confirm((closed?"Reabrir":"Forçar fechamento")+" o ticket #"+ticket.ticketNumber+"?"))return;
+          try{
+            await staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:closed?"reopen":"close",reason:reason.trim()}});
+            controlFeedback("Ação executada no ticket #"+ticket.ticketNumber+".",false);loadControlDashboard();
+          }catch(error){controlFeedback("Falha no ticket: "+error.message,true);}
+        }
+      }]));
+    });
+  }
+  function renderControlSessions(rows){
+    var box=byId("controlSessions");if(!box)return;box.replaceChildren();
+    if(!rows.length){box.textContent="Nenhuma sessão ativa.";return;}
+    rows.forEach(function(session){
+      box.appendChild(controlRow(session.username||session.userId, "Discord: "+session.userId+" · Expira: "+new Date(session.expiresAt).toLocaleString("pt-BR"),[{
+        label:"Revogar",onClick:async function(){
+          if(!window.confirm("Revogar todas as sessões de "+(session.username||session.userId)+"?"))return;
+          try{await staffApiRequest("/api/v1/control/sessions/revoke",{method:"POST",body:{userId:session.userId,reason:"Revogação pelo Controle do Bot"}});loadControlDashboard();}
+          catch(error){controlFeedback("Falha ao revogar sessão: "+error.message,true);}
+        }
+      }]));
+    });
+  }
+  function renderControlWhitelists(rows){
+    var box=byId("controlWhitelists");if(!box)return;box.replaceChildren();
+    if(!rows.length){box.textContent="Nenhuma whitelist aguardando avaliação humana.";return;}
+    rows.forEach(function(item){
+      box.appendChild(controlRow(item.username||item.userId,item.reviewReason||"Aguardando revisão humana",[{
+        label:item.reprocessInProgress?"Processando...":"Forçar reenvio para IA",disabled:item.reprocessInProgress,
+        onClick:async function(){
+          if(!window.confirm("Reenviar a whitelist de "+(item.username||item.userId)+" para análise da IA?"))return;
+          try{
+            var result=await staffApiRequest("/api/v1/control/whitelists/reprocess",{method:"POST",body:{attemptId:item.id}});
+            controlFeedback(result.result.needsHumanReview?"A IA solicitou nova avaliação humana.":"Reprocessamento concluído: "+result.result.status+".",false);loadControlDashboard();
+          }catch(error){controlFeedback("Falha no reprocessamento: "+error.message,true);}
+        }
+      }]));
+    });
+  }
+  function renderControlAudit(rows){
+    var box=byId("controlAudit");if(!box)return;box.replaceChildren();
+    if(!rows.length){box.textContent="Nenhuma operação registrada.";return;}
+    rows.slice(0,60).forEach(function(item){
+      box.appendChild(controlRow(item.action||"Operação",new Date(item.createdAt).toLocaleString("pt-BR")+" · "+(item.actorName||item.actorId)+" · "+item.status));
+    });
+  }
+  function renderWatchMode(state){
+    var status=byId("watchModeStatus"),button=byId("watchModeToggle"),channel=byId("watchModeChannel");
+    if(status)status.textContent=state.enabled?"ATIVADO":"DESATIVADO";
+    if(button)button.textContent=state.enabled?"Desativar Modo Vigia":"Ativar Modo Vigia";
+    if(channel)channel.textContent=state.channelId?"Canal: "+state.channelId:"";
+    if(button)button.onclick=async function(){
+      var enabled=!state.enabled;
+      var prompt=enabled?"Ativar a proteção global e criar/usar o canal Anti-Cheat?":"Desativar o Modo Vigia?";
+      if(!window.confirm(prompt))return;
+      try{
+        var result=await staffApiRequest("/api/v1/control/watch",{method:"POST",body:{enabled}});
+        renderWatchMode(result);controlFeedback(enabled?"Modo Vigia ativado.":"Modo Vigia desativado.",false);
+      }catch(error){controlFeedback("Não foi possível alterar o Modo Vigia: "+error.message,true);}
+    };
+  }
+  function renderControlDiagnostics(){
+    var box=byId("controlDiagnostics");if(!box)return;box.replaceChildren();
+    [
+      ["Sessão autenticada",staffApiConnected?"Conectada":"Desconectada"],
+      ["Identidade",staffIsBotCreator?"Criador do bot":staffIsSampaCreator?"Criador da Sampa":staffIsAuthority?"Autoridade máxima":"Equipe Administrativa"],
+      ["API",API_BASE_URL||"Não configurada"],
+      ["Servidor Discord", "Consulta disponível no backend"]
+    ].forEach(function(item){box.appendChild(controlRow(item[0],item[1]));});
+  }
+  var refreshControlButton=byId("refreshControlButton");
+  if(refreshControlButton)refreshControlButton.addEventListener("click",loadControlDashboard);
+  var controlIdSearchButton=byId("controlIdSearchButton");
+  if(controlIdSearchButton)controlIdSearchButton.addEventListener("click",async function(){
+    var q=byId("controlIdSearch")?.value||"";
+    var box=byId("controlIds");if(!box)return;box.textContent="Pesquisando...";
+    try{
+      var data=await staffApiRequest("/api/v1/control/ids?q="+encodeURIComponent(q));box.replaceChildren();
+      if(!data.records.length){box.textContent="Nenhum cadastro encontrado.";return;}
+      data.records.forEach(function(record){
+        box.appendChild(controlRow(record.displayName||record.username||record.discordId,"ID "+record.playerId+" · Discord "+record.discordId+" · Contas vinculadas: "+record.linkedAccountIds.length,[{
+          label:"Alterar ID",onClick:async function(){
+            var playerId=window.prompt("Novo ID numérico:",record.playerId);if(!playerId)return;
+            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
+            if(!window.confirm("Salvar o ID "+playerId+" para "+record.discordId+"?"))return;
+            try{
+              await staffApiRequest("/api/v1/control/ids/manage",{method:"POST",body:{targetDiscordId:record.discordId,playerId,reason:reason.trim()}});
+              controlFeedback("Cadastro de ID atualizado.",false);controlIdSearchButton.click();
+            }catch(error){controlFeedback("Falha ao alterar ID: "+error.message,true);}
+          }
+        }]));
+      });
+    }catch(error){box.textContent="Falha na pesquisa: "+error.message;}
+  });
+\n  drawLineChart("daily");
   drawDonut("daily");
   var initialPage = window.location.hash.slice(1);
   openPage(pageNames[initialPage] ? initialPage : "inicio", false);
