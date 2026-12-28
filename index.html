@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-professional02">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-professional03">
 </head>
 <body>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -131,14 +131,14 @@
           </div>
           <div class="charts-grid">
             <article class="panel-card chart-card">
-              <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de linhas"><button class="period-button active" data-chart="line" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="line" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
+              <div class="panel-heading"><div><h2>Tickets abertos</h2><p class="muted">Quantidade de novos tickets por intervalo.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de linhas"><button type="button" class="period-button active" data-chart="line" data-period="daily" aria-pressed="true">Diário</button><button type="button" class="period-button" data-chart="line" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
               <div class="chart-legend"><span><i class="legend-dot red"></i>Tickets abertos</span></div>
               <div class="line-chart-wrap"><svg id="ticketsLineChart" viewBox="0 0 680 250" role="img" aria-label="Gráfico de tickets abertos"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ed3348" stop-opacity=".25"/><stop offset="100%" stop-color="#ed3348" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M48 35H660 M48 85H660 M48 135H660 M48 185H660"/></g><path id="chartArea" d="" fill="url(#areaFill)"/><path id="chartLine" d="" fill="none" stroke="#ed3348" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="chartPoints"></g><g id="chartLabels"></g></svg></div>
-              <p class="chart-footnote" id="lineChartFootnote">Valores fictícios para testar a interação. Nenhuma estatística real está conectada.</p>
+              <p class="chart-footnote" id="lineChartFootnote">Os dados reais serão exibidos após a conexão com a API.</p>
             </article>
             <article class="panel-card chart-card">
-              <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de categorias"><button class="period-button active" data-chart="donut" data-period="daily" aria-pressed="true">Diário</button><button class="period-button" data-chart="donut" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
-              <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico de tickets por categoria"><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
+              <div class="panel-heading"><div><h2>Tickets por categoria</h2><p class="muted">Distribuição dos novos tickets.</p></div><div class="period-switch" role="group" aria-label="Período do gráfico de categorias"><button type="button" class="period-button active" data-chart="donut" data-period="daily" aria-pressed="true">Diário</button><button type="button" class="period-button" data-chart="donut" data-period="weekly" aria-pressed="false">Semanal</button></div></div>
+              <div class="donut-layout"><div class="donut-chart" id="donutChart" role="img" aria-label="Gráfico de tickets por categoria. Os detalhes ficam disponíveis na legenda."><div class="donut-center"><strong id="donutTotal">100</strong><span id="donutCenterLabel">tickets</span></div></div><div class="donut-legend" id="donutLegend"></div></div>
               <p class="chart-footnote" id="donutChartFootnote">Toque em uma categoria para destacar sua participação no gráfico.</p>
             </article>
           </div>
