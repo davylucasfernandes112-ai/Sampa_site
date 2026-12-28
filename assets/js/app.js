@@ -11,7 +11,6 @@
     rankings: "Rankings",
     equipe: "Equipe",
     comunicados: "Comunicados",
-    avaliacoes: "Avaliações",
     sugestoes: "Sugestões para o bot"
   };
 
@@ -41,7 +40,6 @@
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
-    if (page === "avaliacoes" && staffApiConnected) loadEvaluations();
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
@@ -945,44 +943,6 @@
     renderTicketRanking(data.ranking || []);
   }
 
-  function setExpandedDashboardCard(selectedCard) {
-    var grid = document.querySelector("#page-inicio .stats-grid");
-    if (!grid) return;
-    var cards = Array.from(grid.querySelectorAll("[data-expandable-card]"));
-    var selected = selectedCard && selectedCard.classList.contains("is-expanded") ? null : selectedCard;
-    grid.classList.toggle("has-expanded-card", Boolean(selected));
-    cards.forEach(function (card) {
-      var expanded = card === selected;
-      card.classList.toggle("is-expanded", expanded);
-      card.classList.toggle("is-shrunk", Boolean(selected) && !expanded);
-      card.setAttribute("aria-pressed", expanded ? "true" : "false");
-    });
-  }
-
-  var dashboardStatsGrid = document.querySelector("#page-inicio .stats-grid");
-  if (dashboardStatsGrid) {
-    dashboardStatsGrid.addEventListener("click", function (event) {
-      var card = event.target.closest("[data-expandable-card]");
-      if (card && dashboardStatsGrid.contains(card)) {
-        event.stopPropagation();
-        setExpandedDashboardCard(card);
-      }
-    });
-    dashboardStatsGrid.addEventListener("keydown", function (event) {
-      var card = event.target.closest("[data-expandable-card]");
-      if (!card) return;
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        setExpandedDashboardCard(card);
-      }
-    });
-    document.addEventListener("pointerdown", function (event) {
-      if (!dashboardStatsGrid.contains(event.target)) setExpandedDashboardCard(null);
-    }, true);
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setExpandedDashboardCard(null);
-    });
-  }
 
   var realtimeSyncTimer = null;
   var realtimeSyncRunning = false;
@@ -1074,7 +1034,6 @@
       await loadAnnouncements(false);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
-      if (activePage === "avaliacoes") await loadEvaluations();
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
       startRealtimeSync();
     } catch (error) {
@@ -1335,6 +1294,9 @@
       }
     });
   });
+
+  var welcomeCard = document.querySelector("#page-inicio .welcome-card");
+  if (welcomeCard) window.setTimeout(function () { welcomeCard.classList.add("welcome-dismissed"); }, 10000);
 
   var dateNode = byId("todayDate");
   if (dateNode) {
