@@ -128,6 +128,18 @@
       throw error;
     }
   }
+  function confirmActionModal(title, description, confirmLabel) {
+    return new Promise(function (resolve) {
+      openProcessModal(title, description, []);
+      var actions = byId("processModalActions");
+      var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
+      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(false); });
+      var confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "primary-action"; confirm.textContent = confirmLabel || "Confirmar";
+      confirm.addEventListener("click", function () { byId("processModal").hidden = true; resolve(true); });
+      actions.append(cancel, confirm);
+    });
+  }
+
   function requestReasonModal(title, description) {
     return new Promise(function (resolve) {
       openProcessModal(title, description, []);
@@ -1576,7 +1588,7 @@
     rows.forEach(function(session){
       box.appendChild(controlRow(session.username||session.userId, "Discord: "+session.userId+" · Expira: "+new Date(session.expiresAt).toLocaleString("pt-BR"),[{
         label:"Revogar",onClick:async function(){
-          if(!window.confirm("Revogar todas as sessões de "+(session.username||session.userId)+"?"))return;
+          if(!await confirmActionModal("Revogar sessão","Todas as sessões ativas de "+(session.username||session.userId)+" serão encerradas.","Revogar"))return;
           try{await staffApiRequest("/api/v1/control/sessions/revoke",{method:"POST",body:{userId:session.userId,reason:"Revogação pelo Controle do Bot"}});loadControlDashboard();}
           catch(error){controlFeedback("Falha ao revogar sessão: "+error.message,true);}
         }
@@ -1618,7 +1630,7 @@
     if(button)button.onclick=async function(){
       var enabled=!state.enabled;
       var prompt=enabled?"Ativar a proteção global e criar/usar o canal Anti-Cheat?":"Desativar o Modo Vigia?";
-      if(!window.confirm(prompt))return;
+      if(!await confirmActionModal(enabled?"Ativar Modo Vigia":"Desativar Modo Vigia",prompt,enabled?"Ativar proteção":"Desativar"))return;
       try{
         var result=await staffApiRequest("/api/v1/control/watch",{method:"POST",body:{enabled}});
         renderWatchMode(result);controlFeedback(enabled?"Modo Vigia ativado.":"Modo Vigia desativado.",false);
@@ -1685,7 +1697,7 @@
           catch(error){controlFeedback("Falha ao alterar módulo: "+error.message,true);}
         }});
         actions.push({label:"Reiniciar",onClick:async function(){
-          if(!window.confirm("Reiniciar o módulo "+label+"?"))return;
+          if(!await confirmActionModal("Reiniciar módulo","Deseja reiniciar o módulo "+label+"?","Reiniciar"))return;
           try{await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"restart-module",module:name}});controlFeedback("Reinicialização solicitada para "+label+".",false);}
           catch(error){controlFeedback("Falha ao reiniciar módulo: "+error.message,true);}
         }});
@@ -1694,25 +1706,18 @@
     }
   }
   async function requestProcessAction(action){
-    var reason=window.prompt("Justificativa obrigatória para esta ação:");
-    if(!reason||!reason.trim())return;
-    var label=action==="shutdown"?"desligar":"reiniciar";
-    if(!window.confirm("Confirmar "+label+" a implantação real na Bot-Hosting?"))return;
+    var reason=await requestReasonModal(action==="shutdown"?"Desligar hospedagem":"Reiniciar hospedagem","Esta ação afeta a aplicação real. Informe uma justificativa para continuar.");
+    if(!reason)return;
     try{
-      var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason:reason.trim()}});
+      var result=await runProcess(action==="shutdown"?"Desligando hospedagem":"Reiniciando hospedagem",["Validando autorização","Enviando solicitação à Bot-Hosting","Aguardando atualização do estado"],function(){
+        return staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason}});
+      },"Solicitação processada.");
       var hosting=result.hosting||{};
       var state=hosting.state||"não informado";
       var details=[hosting.reason,hosting.hint].filter(Boolean).join(" · ");
-      var message=result.message||(
-        hosting.confirmed
-          ? (action==="restart"?"Bot-Hosting confirmou a reinicialização.":"Bot-Hosting confirmou a parada.")
-          : "Bot-Hosting aceitou a solicitação, mas ainda não confirmou o estado final."
-      );
-      controlFeedback(
-        message+" Estado: "+state+"."+(details?" Diagnóstico: "+details:""),
-        false
-      );
-    }catch(error){controlFeedback("Falha na ação da Bot-Hosting: "+error.message,true);}
+      var message=result.message||(hosting.confirmed?"Estado final confirmado pela hospedagem.":"Solicitação aceita, mas o estado final ainda não foi confirmado.");
+      byId("processModalDescription").textContent=message+" Estado: "+state+"."+(details?" "+details:"");
+    }catch(error){console.error("[Central da Staff] Falha na ação da hospedagem:",error.message);}
   }
   var restartBotButton=byId("restartBotButton");
   var shutdownBotButton=byId("shutdownBotButton");
