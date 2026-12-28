@@ -168,7 +168,7 @@
             <div class="section-title"><h2>Autoridade máxima</h2><span class="tag danger-tag">CRIADORES</span></div>
             <article class="panel-card watch-card"><div class="panel-heading"><div><h2>Modo Vigia</h2><p class="muted">Monitoramento de bots recém-adicionados e canal Anti-Cheat.</p></div><span class="tag" id="watchModeStatus">DESATIVADO</span></div><p class="muted">Com o modo ativo, bots adicionados ao servidor são banidos. Mensagens enviadas no canal Anti-Cheat acionam a expulsão do autor.</p><div class="form-actions"><button class="primary-action danger-action" id="watchModeToggle" type="button">Ativar Modo Vigia</button><span class="muted" id="watchModeChannel"></span></div></article>
             <article class="panel-card"><div class="panel-heading"><div><h2>Diagnóstico operacional</h2><p class="muted">Estado real da aplicação, Discord, banco e recursos.</p></div></div><div id="controlDiagnostics" class="control-list"><p class="muted">Carregando diagnóstico...</p></div></article>
-            <article class="panel-card"><div class="panel-heading"><div><h2>Processo e manutenção</h2><p class="muted">Ações de ciclo de vida do Assistente Sampa.</p></div></div><div class="form-actions"><button class="period-button" id="maintenanceToggle" type="button">Ativar manutenção</button><button class="period-button danger-action" id="restartBotButton" type="button">Reiniciar bot</button><button class="period-button danger-action" id="shutdownBotButton" type="button">Desligar bot</button></div><p class="muted">A retomada após reinício depende da política de reinicialização configurada na hospedagem.</p></article>
+            <article class="panel-card"><div class="panel-heading"><div><h2>Processo e manutenção</h2><p class="muted">Ações reais da implantação na Bot-Hosting.</p></div></div><div class="form-actions"><button class="period-button" id="maintenanceToggle" type="button">Ativar manutenção</button><button class="period-button danger-action" id="restartBotButton" type="button">Reiniciar hospedagem</button><button class="period-button danger-action" id="shutdownBotButton" type="button">Desligar hospedagem</button></div><p class="muted">As ações exigem uma chave da API com permissão deployments:power. Depois de desligar, a Central também ficará indisponível. Para ligar novamente, use o painel da hospedagem.</p></article>
             <article class="panel-card"><div class="panel-heading"><div><h2>Módulos</h2><p class="muted">Ativar, desativar ou reiniciar módulos internos.</p></div></div><div id="runtimeModules" class="control-list"></div></article>
             <article class="panel-card"><div class="panel-heading"><div><h2>Histórico de operações</h2><p class="muted">Ações administrativas executadas pelo Controle do Bot.</p></div></div><div id="controlAudit" class="control-list"><p class="muted">Carregando histórico...</p></div></article>
             <p class="muted">A retomada automática após desligamento ou reinicialização depende da política do supervisor da hospedagem.</p>
@@ -182,6 +182,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-control-center3" defer></script>
+  <script src="assets/js/app.js?v=staff-control-center4" defer></script>
 </body>
 </html>
