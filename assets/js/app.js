@@ -1207,6 +1207,7 @@
       if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;
       if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
       all(".admin-nav-link").forEach(function (link) { link.hidden = !staffIsAdmin; });
+      if (byId("adminNavCaption")) byId("adminNavCaption").hidden = !staffIsAdmin;
       all(".authority-nav-link").forEach(function (link) { link.hidden = !staffIsAuthority; });
       if (byId("authorityNavCaption")) byId("authorityNavCaption").hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
