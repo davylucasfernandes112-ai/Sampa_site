@@ -1414,6 +1414,16 @@
     var ring = document.createElementNS("http://www.w3.org/2000/svg", "g");
     ring.setAttribute("transform", "rotate(-90 90 90)");
     svg.appendChild(ring);
+    if (total === 0) {
+      var emptyTrack = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      emptyTrack.setAttribute("cx", "90");
+      emptyTrack.setAttribute("cy", "90");
+      emptyTrack.setAttribute("r", "76");
+      emptyTrack.setAttribute("fill", "none");
+      emptyTrack.setAttribute("stroke", "#3b3d45");
+      emptyTrack.setAttribute("stroke-width", "22");
+      ring.appendChild(emptyTrack);
+    }
 
     var circles = categories.map(function (item) {
       var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1430,10 +1440,12 @@
       return circle;
     });
 
-    chart.setAttribute("tabindex", "0");
-    chart.setAttribute("role", "button");
-    chart.setAttribute("aria-label", "Gráfico de rosca clicável. Toque em uma fatia para ver detalhes.");
-    chart.onclick = function (event) {
+    chart.setAttribute("tabindex", total > 0 ? "0" : "-1");
+    chart.setAttribute("role", total > 0 ? "button" : "img");
+    chart.setAttribute("aria-label", total > 0
+      ? "Gráfico de rosca clicável. Toque em uma fatia para ver detalhes."
+      : "Sem tickets registrados neste período.");
+    chart.onclick = total > 0 ? function (event) {
       var bounds = chart.getBoundingClientRect();
       var x = event.clientX - (bounds.left + bounds.width / 2);
       var y = event.clientY - (bounds.top + bounds.height / 2);
@@ -1446,13 +1458,13 @@
         if (percentage <= accumulated) { chosen = categories[sliceIndex]; break; }
       }
       openCategoryDetails(chosen, categories, period);
-    };
-    chart.onkeydown = function (event) {
+    } : null;
+    chart.onkeydown = total > 0 ? function (event) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         openCategoryDetails(categories[0], categories, period);
       }
-    };
+    } : null;
 
     totalNode.textContent = String(oldTotal);
     labelNode.textContent = "tickets";
@@ -1460,6 +1472,7 @@
     categories.forEach(function (item, index) {
       var button = document.createElement("button");
       button.type = "button";
+      button.disabled = total === 0;
       button.setAttribute("data-category", String(index));
       button.setAttribute("aria-pressed", "false");
       var dot = document.createElement("i");
