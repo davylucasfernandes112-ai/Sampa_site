@@ -145,18 +145,21 @@
   async function runProcess(title, steps, task, successMessage, linkBuilder) {
     var ui = openProcessModal(title, "Preparando operação...", steps);
     try {
+      window.__sampaProcessActive = true;
       var operation = Promise.resolve().then(task).then(function (value) { return { value: value }; }, function (error) { return { error: error }; });
       for (var i = 0; i < steps.length; i++) {
         if (ui) ui.update(i);
         await new Promise(function (resolve) { window.setTimeout(resolve, 520); });
       }
       var settled = await operation;
+      window.__sampaProcessActive = false;
       if (settled.error) throw settled.error;
       var result = settled.value;
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
       else showActionToast(successMessage || "Ação concluída com sucesso.", false);
       return result;
     } catch (error) {
+      window.__sampaProcessActive = false;
       if (ui) ui.fail(error.message);
       else showActionToast(error.message, true);
       throw error;
@@ -580,36 +583,48 @@
   async function staffApiRequest(path, options) {
     if (!API_BASE_URL) throw new Error("API_NOT_CONFIGURED");
     var requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
+    var method = String(requestOptions.method || "GET").toUpperCase();
+    var autoProcess = method !== "GET" && !window.__sampaProcessActive && !/\\/auth\\/(exchange|logout)/.test(path);
+    var processUi = autoProcess ? openProcessModal("Processando ação", "A Central está executando sua solicitação.", ["Validando solicitação", "Executando ação", "Confirmando resultado"]) : null;
     if (staffSessionToken) requestOptions.headers.Authorization = "Bearer " + staffSessionToken;
     if (requestOptions.body && typeof requestOptions.body !== "string") {
       requestOptions.headers["Content-Type"] = "application/json";
       requestOptions.body = JSON.stringify(requestOptions.body);
     }
-    var response = await fetch(API_BASE_URL + path, requestOptions);
-    var payload = await response.json().catch(function () { return {}; });
-    if (!response.ok) {
-      if (response.status === 401 && staffSessionToken) {
-        localStorage.removeItem("sampaStaffSession");
-        staffSessionToken = null;
-        staffApiConnected = false;
-        staffIsAdmin = false;
-        staffIsAuthority = false;
-        staffIsBotCreator = false;
-        staffIsSampaCreator = false;
-        var shell = document.querySelector(".app-shell");
-        var gate = byId("accessGate");
-        if (shell) shell.hidden = true;
-        if (gate) gate.hidden = false;
-        var gateTitle = byId("accessGateTitle");
-        var gateMessage = byId("accessGateMessage");
-        if (gateTitle) gateTitle.textContent = "Acesso não autorizado";
-        if (gateMessage) gateMessage.textContent = "Sua sessão expirou ou sua conta não possui mais o cargo necessário.";
+    try {
+      if (processUi) processUi.update(0);
+      var response = await fetch(API_BASE_URL + path, requestOptions);
+      if (processUi) processUi.update(1);
+      var payload = await response.json().catch(function () { return {}; });
+      if (!response.ok) {
+        if (response.status === 401 && staffSessionToken) {
+          localStorage.removeItem("sampaStaffSession");
+          staffSessionToken = null;
+          staffApiConnected = false;
+          staffIsAdmin = false;
+          staffIsAuthority = false;
+          staffIsBotCreator = false;
+          staffIsSampaCreator = false;
+          var shell = document.querySelector(".app-shell");
+          var gate = byId("accessGate");
+          if (shell) shell.hidden = true;
+          if (gate) gate.hidden = false;
+          var gateTitle = byId("accessGateTitle");
+          var gateMessage = byId("accessGateMessage");
+          if (gateTitle) gateTitle.textContent = "Acesso não autorizado";
+          if (gateMessage) gateMessage.textContent = "Sua sessão expirou ou sua conta não possui mais o cargo necessário.";
+        }
+        var error = new Error(payload.error || "API_REQUEST_FAILED");
+        error.status = response.status;
+        throw error;
       }
-      var error = new Error(payload.error || "API_REQUEST_FAILED");
-      error.status = response.status;
+      if (processUi) processUi.update(2);
+      if (processUi) processUi.finish("Ação concluída com sucesso.");
+      return payload;
+    } catch (error) {
+      if (processUi) processUi.fail(error.message);
       throw error;
     }
-    return payload;
   }
 
   var auditCache = null;
