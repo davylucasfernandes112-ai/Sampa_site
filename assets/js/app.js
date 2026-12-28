@@ -48,7 +48,16 @@
     equipe: "Equipe",
     comunicados: "Comunicados",
     sugestoes: "Sugestões para o bot",
-    controle: "Controle do Bot"
+    "admin-tickets": "Gerenciamento de tickets",
+    "admin-sessions": "Revogar sessões",
+    "admin-ids": "Gerenciamento de IDs",
+    "admin-whitelist": "Reprocessamento de whitelist",
+    "admin-announcements": "Comunicados",
+    "authority-watch": "Modo Vigia",
+    "authority-diagnostics": "Diagnóstico operacional",
+    "authority-runtime": "Processo e manutenção",
+    "authority-modules": "Gerenciamento de módulos",
+    "authority-audit": "Histórico de operações"
   };
 
   function closeMobileMenu() {
@@ -78,7 +87,8 @@
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
-    if (page === "controle" && staffApiConnected && staffIsAdmin) loadControlDashboard();
+    if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
+    if (page.indexOf("authority-") === 0 && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
@@ -1394,30 +1404,20 @@
     });
     return row;
   }
-  async function loadControlDashboard() {
-    if(!staffIsAdmin)return;
-    controlFeedback("Atualizando controles...",false);
-    try{
-      var requests=[
-        staffApiRequest("/api/v1/control/tickets"),
-        staffApiRequest("/api/v1/control/sessions"),
-        staffApiRequest("/api/v1/control/whitelists"),
-        staffApiRequest("/api/v1/control/audit"),
-        staffApiRequest("/api/v1/control/announcements")
-      ];
-      if(staffIsAuthority){requests.push(staffApiRequest("/api/v1/control/watch"));requests.push(staffApiRequest("/api/v1/control/runtime"));}
-      var data=await Promise.all(requests);
-      renderControlTickets(data[0].tickets||[]);
-      renderControlSessions(data[1].sessions||[]);
-      renderControlWhitelists(data[2].whitelists||[]);
-      renderControlAudit(data[3].events||[]);
-      renderAnnouncementAdminStates(data[4].states||[]);
-      if(staffIsAuthority) {
-        renderWatchMode(data[5]||{});
-        renderRuntimeControl(data[6]||{});
-      }
-      controlFeedback("Dados atualizados.",false);
-    }catch(error){controlFeedback("Não foi possível carregar todos os controles: "+error.message,true);}
+  async function loadControlDashboard(page) {
+    page = page || (document.querySelector(".page.active")?.id || "").replace("page-", "");
+    if (page.indexOf("admin-") === 0 && !staffIsAdmin) return;
+    if (page.indexOf("authority-") === 0 && !staffIsAuthority) return;
+    var jobs = [];
+    if (page === "admin-tickets") jobs.push(staffApiRequest("/api/v1/control/tickets").then(function (d) { renderControlTickets(d.tickets || []); }));
+    if (page === "admin-sessions") jobs.push(staffApiRequest("/api/v1/control/sessions").then(function (d) { renderControlSessions(d.sessions || []); }));
+    if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []); }));
+    if (page === "authority-audit") jobs.push(staffApiRequest("/api/v1/control/audit").then(function (d) { renderControlAudit(d.events || []); }));
+    if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d.states || []); }));
+    if (page === "authority-watch") jobs.push(staffApiRequest("/api/v1/control/watch").then(renderWatchMode));
+    if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
+    if (!jobs.length) return;
+    try { await Promise.all(jobs); } catch (error) { console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
   }
   function renderControlTickets(rows){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
