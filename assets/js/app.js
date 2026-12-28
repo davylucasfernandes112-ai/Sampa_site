@@ -119,6 +119,7 @@
         byId("processModalIcon").textContent = "✓";
         byId("processModalDescription").textContent = message;
         byId("processModalResult").hidden = false;
+        byId("processModalResult").classList.remove("is-error");
         byId("processModalResult").textContent = "Operação concluída.";
         showActionToast(message || "Ação concluída com sucesso.", false);
         actions.replaceChildren();
@@ -127,18 +128,20 @@
         }
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
         close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
-        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, 1400);
+        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, linkUrl ? 5000 : 2800);
       },
       fail: function (message) {
         byId("processModalIcon").textContent = "!";
         byId("processModalDescription").textContent = message || "Não foi possível concluir a operação.";
         byId("processModalResult").hidden = false;
+        byId("processModalResult").classList.add("is-error");
         byId("processModalResult").textContent = "A operação não foi concluída.";
         showActionToast(message || "Não foi possível concluir a ação.", true);
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
         close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
-        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, 2200);
+        if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
+        window.__sampaProcessCloseTimer = null;
       }
     };
   }
