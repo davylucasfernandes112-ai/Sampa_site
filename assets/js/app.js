@@ -64,6 +64,7 @@
     var modal = byId("processModal"), list = byId("processSteps"), actions = byId("processModalActions");
     if (!modal || !list) return null;
     byId("processModalTitle").textContent = title;
+    byId("processModalIcon").textContent = "✦";
     byId("processModalDescription").textContent = description || "Aguarde enquanto a Central executa a operação.";
     list.replaceChildren();
     (steps || []).forEach(function (step) {
@@ -1118,6 +1119,7 @@
       var page = active ? active.id.replace("page-", "") : "inicio";
       var requests = [];
       if (page === "inicio" || page === "comunicados") requests.push(loadAnnouncements(false));
+      if (page === "inicio") requests.push(loadPersonalActivity());
       if (page === "inicio" || page === "tickets") requests.push(loadTicketSummary(activeLinePeriod, true));
       if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
       if (page === "auditoria") requests.push(loadAudit(true));
