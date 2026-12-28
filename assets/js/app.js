@@ -114,6 +114,9 @@
   var staffApiConnected = false;
   var staffUserId = null;
   var staffIsAdmin = false;
+  var staffIsAuthority = false;
+  var staffIsBotCreator = false;
+  var staffIsSampaCreator = false;
   var ticketSummaryCache = {};
   var teamDirectoryCache = null;
 
@@ -373,7 +376,7 @@
     var avatar = byId("sidebarAvatar");
     var accountName = byId("accountMenuName");
     if (sidebarName) sidebarName.textContent = connected ? (userProfile && userProfile.displayName || displayName) : "Visitante";
-    if (sidebarStatus) sidebarStatus.textContent = connected ? (userProfile && userProfile.team || (staffIsAdmin ? "Equipe administrativa" : "Equipe Staff")) : "Acesso à Central";
+    if (sidebarStatus) sidebarStatus.textContent = connected ? (userProfile && userProfile.team || (staffIsAuthority ? "Autoridade máxima" : (staffIsAdmin ? "Equipe Administrativa" : "Equipe Staff"))) : "Acesso à Central";
     if (avatar) {
       avatar.replaceChildren();
       if (connected && userProfile && userProfile.avatar) {
@@ -415,6 +418,9 @@
         staffSessionToken = null;
         staffApiConnected = false;
         staffIsAdmin = false;
+        staffIsAuthority = false;
+        staffIsBotCreator = false;
+        staffIsSampaCreator = false;
         var shell = document.querySelector(".app-shell");
         var gate = byId("accessGate");
         if (shell) shell.hidden = true;
@@ -1040,6 +1046,9 @@
       var profile = await staffApiRequest("/api/v1/auth/me");
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
       staffIsAdmin = Boolean(profile.permissions && profile.permissions.admin);
+      staffIsAuthority = Boolean(profile.permissions && profile.permissions.authority);
+      staffIsBotCreator = Boolean(profile.permissions && profile.permissions.botCreator);
+      staffIsSampaCreator = Boolean(profile.permissions && profile.permissions.sampaCreator);
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
