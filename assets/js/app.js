@@ -1363,9 +1363,12 @@
       renderControlTickets(data[0].tickets||[]);
       renderControlSessions(data[1].sessions||[]);
       renderControlWhitelists(data[2].whitelists||[]);
-      renderControlAudit(data[3].events||[]);\n      renderAnnouncementAdminStates(data[4].states||[]);
-      if(staffIsAuthority)renderWatchMode(data[4]||{});
-      renderControlDiagnostics();
+      renderControlAudit(data[3].events||[]);
+      renderAnnouncementAdminStates(data[4].states||[]);
+      if(staffIsAuthority) {
+        renderWatchMode(data[5]||{});
+        renderRuntimeControl(data[6]||{});
+      }
       controlFeedback("Dados atualizados.",false);
     }catch(error){controlFeedback("Não foi possível carregar todos os controles: "+error.message,true);}
   }
@@ -1466,15 +1469,62 @@
     try{await staffApiRequest("/api/v1/control/announcements",{method:"POST",body:{action:"refresh"}});await loadAnnouncements(true);controlFeedback("Comunicados atualizados.",false);}
     catch(error){controlFeedback("Falha ao atualizar comunicados: "+error.message,true);}
   });
-  function renderControlDiagnostics(){
-    var box=byId("controlDiagnostics");if(!box)return;box.replaceChildren();
-    [
-      ["Sessão autenticada",staffApiConnected?"Conectada":"Desconectada"],
-      ["Identidade",staffIsBotCreator?"Criador do bot":staffIsSampaCreator?"Criador da Sampa":staffIsAuthority?"Autoridade máxima":"Equipe Administrativa"],
-      ["API",API_BASE_URL||"Não configurada"],
-      ["Servidor Discord", "Consulta disponível no backend"]
-    ].forEach(function(item){box.appendChild(controlRow(item[0],item[1]));});
+  var latestRuntimeControl = null;
+  function renderRuntimeControl(data){
+    latestRuntimeControl=data;
+    var runtime=data.runtime||{},state=data.control||{};
+    var box=byId("controlDiagnostics");
+    if(box){
+      box.replaceChildren();
+      [
+        ["Processo",Math.floor(runtime.uptimeSeconds||0)+" segundos ativo"],
+        ["Node.js",runtime.nodeVersion||"Indisponível"],
+        ["Memória",runtime.memory?Math.round(runtime.memory.rss/1048576)+" MB RSS":"Indisponível"],
+        ["Discord",runtime.discordReady?"Conectado":"Desconectado"],
+        ["Latência",Number.isFinite(runtime.discordPing)?runtime.discordPing+" ms":"Indisponível"],
+        ["MongoDB",runtime.databaseConnected?"Conectado":"Desconectado"],
+        ["Manutenção",state.maintenance?"Ativada":"Desativada"]
+      ].forEach(function(item){box.appendChild(controlRow(item[0],item[1]));});
+    }
+    var maintenance=byId("maintenanceToggle");
+    if(maintenance){maintenance.textContent=state.maintenance?"Desativar manutenção":"Ativar manutenção";maintenance.onclick=async function(){
+      try{await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"maintenance",enabled:!state.maintenance}});controlFeedback("Estado de manutenção atualizado.",false);loadControlDashboard();}
+      catch(error){controlFeedback("Falha ao alterar manutenção: "+error.message,true);}
+    };}
+    var modules=byId("runtimeModules");
+    if(modules){
+      modules.replaceChildren();
+      Object.keys(state.modules||{}).forEach(function(name){
+        var label=({tickets:"Tickets",whitelist:"Whitelist",presence:"Presença",staffPortalApi:"API do site"})[name]||name;
+        var enabled=state.modules[name]!==false;
+        var actions=[];
+        if(name!=="staffPortalApi")actions.push({label:enabled?"Desativar":"Ativar",onClick:async function(){
+          try{await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"module",module:name,enabled:!enabled}});controlFeedback("Módulo atualizado.",false);loadControlDashboard();}
+          catch(error){controlFeedback("Falha ao alterar módulo: "+error.message,true);}
+        }});
+        actions.push({label:"Reiniciar",onClick:async function(){
+          if(!window.confirm("Reiniciar o módulo "+label+"?"))return;
+          try{await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"restart-module",module:name}});controlFeedback("Reinicialização solicitada para "+label+".",false);}
+          catch(error){controlFeedback("Falha ao reiniciar módulo: "+error.message,true);}
+        }});
+        modules.appendChild(controlRow(label,enabled?"Ativo":"Desativado",actions));
+      });
+    }
   }
+  async function requestProcessAction(action){
+    var reason=window.prompt("Justificativa obrigatória para esta ação:");
+    if(!reason||!reason.trim())return;
+    var label=action==="shutdown"?"desligar":"reiniciar";
+    if(!window.confirm("Tem certeza de que deseja "+label+" o Assistente Sampa?"))return;
+    try{
+      await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason:reason.trim()}});
+      controlFeedback("Solicitação enviada. O processo será encerrado e a hospedagem decidirá se deve reiniciá-lo.",false);
+    }catch(error){controlFeedback("Falha ao solicitar ação: "+error.message,true);}
+  }
+  var restartBotButton=byId("restartBotButton");
+  var shutdownBotButton=byId("shutdownBotButton");
+  if(restartBotButton)restartBotButton.addEventListener("click",function(){requestProcessAction("restart");});
+  if(shutdownBotButton)shutdownBotButton.addEventListener("click",function(){requestProcessAction("shutdown");});
   var refreshControlButton=byId("refreshControlButton");
   if(refreshControlButton)refreshControlButton.addEventListener("click",loadControlDashboard);
   var controlIdSearchButton=byId("controlIdSearchButton");
