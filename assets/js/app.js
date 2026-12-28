@@ -366,7 +366,7 @@
     ], item.color);
   }
 
-  function setPortalConnectionState(connected, username) {
+  function setPortalConnectionState(connected, username, userProfile) {
     staffApiConnected = connected;
     var button = byId("discordLoginButton");
     var displayName = username || "Discord";
@@ -374,9 +374,20 @@
     var sidebarStatus = byId("sidebarProfileStatus");
     var avatar = byId("sidebarAvatar");
     var accountName = byId("accountMenuName");
-    if (sidebarName) sidebarName.textContent = connected ? displayName : "Visitante";
-    if (sidebarStatus) sidebarStatus.textContent = connected ? "Equipe conectada" : "Acesso à Central";
-    if (avatar) avatar.textContent = connected ? displayName.trim().charAt(0).toUpperCase() : "S";
+    if (sidebarName) sidebarName.textContent = connected ? (userProfile && userProfile.displayName || displayName) : "Visitante";
+    if (sidebarStatus) sidebarStatus.textContent = connected ? (userProfile && userProfile.team || (staffIsAdmin ? "Equipe administrativa" : "Equipe Staff")) : "Acesso à Central";
+    if (avatar) {
+      avatar.replaceChildren();
+      if (connected && userProfile && userProfile.avatar) {
+        var avatarImage = document.createElement("img");
+        avatarImage.src = userProfile.avatar;
+        avatarImage.alt = "Avatar de " + displayName;
+        avatarImage.referrerPolicy = "no-referrer";
+        avatar.appendChild(avatarImage);
+      } else {
+        avatar.textContent = connected ? displayName.trim().charAt(0).toUpperCase() : "S";
+      }
+    }
     if (accountName) accountName.textContent = displayName;
     var connectionTitle = byId("connectionTitle");
     var connectionDescription = byId("connectionDescription");
@@ -1056,7 +1067,7 @@
       staffIsAdmin = Boolean(profile.permissions && profile.permissions.admin);
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
-      setPortalConnectionState(true, profile.user && profile.user.username);
+      setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
       if (appShell) appShell.hidden = false;
       await loadTicketSummary("daily", true);
