@@ -1420,7 +1420,7 @@
       emptyTrack.setAttribute("cy", "90");
       emptyTrack.setAttribute("r", "76");
       emptyTrack.setAttribute("fill", "none");
-      emptyTrack.setAttribute("stroke", "#3b3d45");
+      emptyTrack.setAttribute("stroke", getComputedStyle(chart).getPropertyValue("--border").trim() || "#3b3d45");
       emptyTrack.setAttribute("stroke-width", "22");
       ring.appendChild(emptyTrack);
     }
