@@ -1358,7 +1358,7 @@
         staffApiRequest("/api/v1/control/audit"),
         staffApiRequest("/api/v1/control/announcements")
       ];
-      if(staffIsAuthority)requests.push(staffApiRequest("/api/v1/control/watch"));
+      if(staffIsAuthority){requests.push(staffApiRequest("/api/v1/control/watch"));requests.push(staffApiRequest("/api/v1/control/runtime"));}
       var data=await Promise.all(requests);
       renderControlTickets(data[0].tickets||[]);
       renderControlSessions(data[1].sessions||[]);
