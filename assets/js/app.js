@@ -1195,7 +1195,7 @@
       if (accessGate) accessGate.hidden = true;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
-      await Promise.allSettled([loadTicketSummary("daily", true), loadAnnouncements(false)]);
+      await Promise.allSettled([loadTicketSummary("daily", true), loadAnnouncements(false), loadPersonalActivity()]);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
@@ -1490,6 +1490,34 @@
     });
     return row;
   }
+  async function loadPersonalActivity() {
+    var box = byId("personalActivityFeed");
+    if (!box || !staffApiConnected) return;
+    try {
+      var data = await staffApiRequest("/api/v1/me/activity");
+      box.replaceChildren();
+      if (!data.activities || !data.activities.length) {
+        var empty = document.createElement("div"); empty.className = "empty-state compact";
+        var title = document.createElement("strong"); title.textContent = "Nenhuma atividade recente";
+        var desc = document.createElement("p"); desc.textContent = "Seus atendimentos e participações aparecerão aqui quando forem registrados.";
+        empty.append(title, desc); box.appendChild(empty); return;
+      }
+      data.activities.forEach(function (activity) {
+        var item = document.createElement("article"); item.className = "personal-activity-item";
+        var main = document.createElement("div"); main.className = "personal-activity-main";
+        var title = document.createElement("strong"); title.textContent = "Ticket #" + activity.ticketNumber + " · " + (activity.category || "Atendimento");
+        var detail = document.createElement("small"); detail.textContent = activity.role + " · " + activity.status;
+        main.append(title, detail);
+        var time = document.createElement("time");
+        time.textContent = activity.updatedAt ? new Date(activity.updatedAt).toLocaleDateString("pt-BR") : "";
+        item.append(main, time); box.appendChild(item);
+      });
+    } catch (error) {
+      box.textContent = "Não foi possível carregar sua atividade agora.";
+      console.error("[Central da Staff] Falha ao carregar atividade pessoal:", error.message);
+    }
+  }
+
   async function loadControlDashboard(page) {
     page = page || (document.querySelector(".page.active")?.id || "").replace("page-", "");
     if (page.indexOf("admin-") === 0 && !staffIsAdmin) return;
