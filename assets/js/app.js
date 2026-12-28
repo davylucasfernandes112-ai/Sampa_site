@@ -4,6 +4,42 @@
   function byId(id) { return document.getElementById(id); }
   function all(selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); }
 
+  function initializeAppearanceSettings() {
+    var root = document.documentElement;
+    var savedTheme = localStorage.getItem("sampaTheme");
+    var theme = savedTheme === "light" ? "light" : "dark";
+    var reduceMotion = localStorage.getItem("sampaReduceMotion") === "true";
+    function applyTheme(nextTheme) {
+      theme = nextTheme === "light" ? "light" : "dark";
+      root.setAttribute("data-theme", theme);
+      localStorage.setItem("sampaTheme", theme);
+      all("[data-theme-choice]").forEach(function (button) {
+        var active = button.getAttribute("data-theme-choice") === theme;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+    function applyMotion(value) {
+      reduceMotion = Boolean(value);
+      root.classList.toggle("reduce-motion", reduceMotion);
+      localStorage.setItem("sampaReduceMotion", String(reduceMotion));
+      var toggle = byId("reduceMotionToggle");
+      if (toggle) toggle.checked = reduceMotion;
+    }
+    applyTheme(theme);
+    applyMotion(reduceMotion);
+    all("[data-theme-choice]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        applyTheme(button.getAttribute("data-theme-choice"));
+      });
+    });
+    var motionToggle = byId("reduceMotionToggle");
+    if (motionToggle) motionToggle.addEventListener("change", function () {
+      applyMotion(motionToggle.checked);
+    });
+  }
+  initializeAppearanceSettings();
+
   var pageNames = {
     inicio: "Meu Painel",
     tickets: "Central de Tickets",
@@ -1328,7 +1364,10 @@
   });
 
   var welcomeCard = document.querySelector("#page-inicio .welcome-card");
-  if (welcomeCard) window.setTimeout(function () { welcomeCard.classList.add("welcome-dismissed"); }, 10000);
+  if (welcomeCard) window.setTimeout(function () {
+    welcomeCard.classList.add("welcome-dismissed");
+    window.setTimeout(function () { welcomeCard.hidden = true; }, 950);
+  }, 10000);
 
   var dateNode = byId("todayDate");
   if (dateNode) {
