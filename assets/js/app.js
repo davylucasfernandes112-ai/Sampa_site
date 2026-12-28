@@ -137,7 +137,7 @@
         byId("processModalDescription").textContent = message || "A solicitação foi aceita, mas o estado final ainda não foi confirmado."; 
         byId("processModalResult").hidden = false;
         byId("processModalResult").classList.remove("is-error");
-        byId("processModalResult").textContent = "Aguardando confirmação da hospedagem.";
+        byId("processModalResult").textContent = "Aguardando confirmação da operação.";
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
         close.addEventListener("click", function () { byId("processModal").hidden = true; });
@@ -672,7 +672,13 @@
         throw error;
       }
       if (processUi) processUi.update(2);
-      if (processUi) processUi.finish("Ação concluída com sucesso.");
+      if (processUi) {
+        if (response.status === 202) {
+          processUi.pending(payload.message || "A solicitação foi aceita, mas a execução ainda não foi confirmada.");
+        } else {
+          processUi.finish("Ação concluída com sucesso.");
+        }
+      }
       return payload;
     } catch (error) {
       if (processUi) processUi.fail(error.message);
