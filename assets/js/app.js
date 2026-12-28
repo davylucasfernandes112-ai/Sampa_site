@@ -1096,7 +1096,7 @@
       var container = byId(containerId);
       if (!container) return;
       container.replaceChildren();
-      if (!ranking || !ranking.length) {
+      if (!Array.isArray(ranking) || !ranking.length) {
         var empty = document.createElement("div");
         empty.className = "ranking-empty";
         empty.textContent = "Ainda não há atendimentos concluídos neste período.";
@@ -1175,47 +1175,68 @@
   function applyTicketSummary(data, chart, requestedPeriod) {
     if (!data || !data.period) return;
     var targetPeriod = requestedPeriod === "weekly" ? "weekly" : requestedPeriod === "daily" ? "daily" : data.period;
-
-    var summary = data.summary || {};
-    var personal = data.personal || {};
+    var summary = data.summary && typeof data.summary === "object" ? data.summary : {};
+    var personal = data.personal && typeof data.personal === "object" ? data.personal : {};
+    function safeCount(value) {
+      var number = Number(value);
+      return Number.isFinite(number) && number >= 0 ? Math.floor(number) : 0;
+    }
     function setMetric(id, value) {
       var node = byId(id);
       if (node) node.textContent = String(value);
     }
-    setMetric("personalClosedCount", personal.attendedTickets || 0);
-    setMetric("personalRankPosition", personal.position ? "#" + personal.position : "Sem posição");
-    setMetric("personalParticipationCount", personal.participations || 0);
-    setMetric("ticketOpenCount", summary.currentlyOpen || 0);
-    setMetric("ticketClosedCount", summary.closed || 0);
-    setMetric("ticketInProgressCount", summary.inProgress || 0);
-    setMetric("ticketTotalCount", summary.totalRegistered || 0);
+    setMetric("personalClosedCount", safeCount(personal.attendedTickets));
+    var position = Number(personal.position);
+    setMetric("personalRankPosition", Number.isInteger(position) && position > 0 ? "#" + position : "Sem posição");
+    setMetric("personalParticipationCount", safeCount(personal.participations));
+    setMetric("ticketOpenCount", safeCount(summary.currentlyOpen));
+    setMetric("ticketClosedCount", safeCount(summary.closed));
+    setMetric("ticketInProgressCount", safeCount(summary.inProgress));
+    setMetric("ticketTotalCount", safeCount(summary.totalRegistered));
+
+    var timeline = Array.isArray(data.timeline) ? data.timeline.filter(function (item) {
+      return item && typeof item === "object";
+    }) : [];
     if (!chart || chart === "line") {
       lineData[targetPeriod] = {
-        labels: (data.timeline || []).map(function (item) { return item.label; }),
-        dateLabels: (data.timeline || []).map(function (item) { return item.dateLabel || item.label; }),
-        values: (data.timeline || []).map(function (item) { return item.opened; })
+        labels: timeline.map(function (item, index) { return String(item.label || "Período " + (index + 1)); }),
+        dateLabels: timeline.map(function (item, index) { return String(item.dateLabel || item.label || "Período " + (index + 1)); }),
+        values: timeline.map(function (item) { return safeCount(item.opened); })
       };
       drawLineChart(targetPeriod);
       var lineNote = byId("lineChartFootnote");
-      if (lineNote) lineNote.textContent = "Dados reais sincronizados com o Assistente Sampa.";
+      if (lineNote) lineNote.textContent = timeline.length
+        ? "Dados reais sincronizados com o Assistente Sampa."
+        : "Não há dados de evolução disponíveis para este período.";
     }
     var colors = {
       "denuncia-cidadao": "#ed3348",
       "denuncia-staff": "#9270db",
       pagamentos: "#f59e45",
       suporte: "#36b9d6",
-      parcerias: "#9270db",
+      parcerias: "#42c6a0",
       outros: "#737781"
     };
+    var categories = Array.isArray(data.categories) ? data.categories.filter(function (item) {
+      return item && typeof item === "object";
+    }) : [];
     if (!chart || chart === "donut") {
-      categoryData[targetPeriod] = (data.categories || []).map(function (item) {
-        return { name: item.name, value: item.value, color: colors[item.key] || "#737781" };
+      categoryData[targetPeriod] = categories.map(function (item) {
+        return {
+          name: String(item.name || "Categoria sem nome"),
+          value: safeCount(item.value),
+          color: colors[String(item.key || "")] || "#737781"
+        };
       });
       drawDonut(targetPeriod);
       var donutNote = byId("donutChartFootnote");
-      if (donutNote) donutNote.textContent = "Toque em uma categoria para abrir seus detalhes. Você pode manter várias janelas abertas.";
+      if (donutNote) donutNote.textContent = categories.length
+        ? "Toque em uma categoria para consultar os detalhes."
+        : "Não há distribuição por categoria disponível para este período.";
     }
-    renderTicketRanking(data.ranking || []);
+    renderTicketRanking(Array.isArray(data.ranking) ? data.ranking.filter(function (entry) {
+      return entry && typeof entry === "object";
+    }) : []);
   }
 
 
@@ -1693,6 +1714,7 @@
   }
   function renderControlTickets(rows){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
+    rows=Array.isArray(rows)?rows.filter(function(ticket){return ticket&&typeof ticket==="object";}):[];
     var active=rows.filter(function(ticket){return ["waiting","attending","inactive","waiting_user"].includes(ticket.status)&&ticket.channelId;});
     if(!active.length){box.textContent="Nenhum ticket aberto no momento.";return;}
     active.forEach(function(ticket){
@@ -1726,9 +1748,10 @@
   }
   function renderControlSessions(rows){
     var box=byId("controlSessions");if(!box)return;box.replaceChildren();
+    rows=Array.isArray(rows)?rows.filter(function(session){return session&&typeof session==="object";}):[];
     if(!rows.length){box.textContent="Nenhuma sessão ativa.";return;}
     rows.forEach(function(session){
-      box.appendChild(controlRow(session.username||session.userId, "Discord: "+session.userId+" · Expira: "+new Date(session.expiresAt).toLocaleString("pt-BR"),[{
+      box.appendChild(controlRow(session.username||session.userId, "Discord: "+session.userId+" · Expira: "+formatAuditDate(session.expiresAt),[{
         label:"Revogar",onClick:async function(){
           if(!await confirmActionModal("Revogar sessão","Todas as sessões ativas de "+(session.username||session.userId)+" serão encerradas.","Revogar"))return;
           try{await staffApiRequest("/api/v1/control/sessions/revoke",{method:"POST",body:{userId:session.userId,reason:"Revogação pelo Controle do Bot"}});loadControlDashboard();}
@@ -1739,6 +1762,7 @@
   }
   function renderControlWhitelists(rows){
     var box=byId("controlWhitelists");if(!box)return;box.replaceChildren();
+    rows=Array.isArray(rows)?rows.filter(function(item){return item&&typeof item==="object";}):[];
     if(!rows.length){box.textContent="Nenhuma whitelist aguardando avaliação humana.";return;}
     rows.forEach(function(item){
       box.appendChild(controlRow(item.username||item.userId,item.reviewReason||"Aguardando revisão humana",[{
@@ -1759,9 +1783,10 @@
   }
   function renderControlAudit(rows){
     var box=byId("controlAudit");if(!box)return;box.replaceChildren();
+    rows=Array.isArray(rows)?rows.filter(function(item){return item&&typeof item==="object";}):[];
     if(!rows.length){box.textContent="Nenhuma operação registrada.";return;}
     rows.slice(0,60).forEach(function(item){
-      box.appendChild(controlRow(item.action||"Operação",new Date(item.createdAt).toLocaleString("pt-BR")+" · "+(item.actorName||item.actorId)+" · "+item.status));
+      box.appendChild(controlRow(item.action||"Operação",formatAuditDate(item.createdAt)+" · "+(item.actorName||item.actorId)+" · "+item.status));
     });
   }
   function renderWatchMode(state){
