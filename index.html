@@ -12,7 +12,16 @@
   <link rel="stylesheet" href="assets/css/style.css?v=staff-eval-suggestions1">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="access-gate" id="accessGate" aria-live="polite">
+    <div class="access-gate-card">
+      <span class="access-gate-mark">S</span>
+      <p class="eyebrow">CENTRAL DA STAFF</p>
+      <h1 id="accessGateTitle">Acesso restrito</h1>
+      <p id="accessGateMessage">Entre com sua conta Discord para confirmar seu cargo na equipe.</p>
+      <button class="primary-action" id="accessGateLogin" type="button">Entrar com Discord</button>
+    </div>
+  </section>
+  <div class="app-shell" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <a class="brand" href="#inicio" aria-label="Central da Staff, início">
         <span class="brand-mark">S</span>
