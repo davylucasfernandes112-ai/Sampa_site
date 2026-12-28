@@ -50,8 +50,9 @@
           <div class="notification-wrap">
             <button class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button>
             <div class="notification-popover" id="notificationPopover" hidden>
-              <div class="popover-heading"><strong>Notificações</strong><span class="tag">BETA</span></div>
-              <div class="notification-empty"><strong>Nenhuma notificação por enquanto</strong><p>Este espaço receberá os avisos da equipe quando o módulo de notificações for habilitado.</p></div>
+              <div class="popover-heading"><strong>Notificações</strong><span class="tag" id="notificationCount">0 avisos</span></div>
+              <div class="notification-feed" id="notificationFeed"><div class="notification-empty"><strong>Carregando avisos</strong><p>Buscando os comunicados mais recentes da equipe.</p></div></div>
+              <a class="announcement-link notification-all-link" href="#comunicados" id="notificationAllLink">Ver todos os comunicados</a>
             </div>
           </div>
         </div>
@@ -74,13 +75,13 @@
             <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Tickets atendidos sob sua responsabilidade</small></article>
             <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/></svg></span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
             <article class="stat-card"><div class="stat-top"><span>Participações</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="personalParticipationCount">--</strong><small>Colaborações em tickets</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Novidades</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span></div><strong>--</strong><small>Comunicados da Staff</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Novidades</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span></div><strong id="announcementCount">--</strong><small>Comunicados da Staff</small></article>
           </div>
 
           <div class="dashboard-grid">
             <article class="panel-card">
-              <div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Resumos inteligentes dos canais autorizados.</p></div><span class="tag">EM DESENVOLVIMENTO</span></div>
-              <div class="empty-state"><span class="empty-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><strong>Nenhum comunicado conectado</strong><p>Quando a integração estiver pronta, os avisos importantes aparecerão aqui, com resumo e link para a mensagem original.</p></div>
+              <div class="panel-heading"><div><div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Avisos publicados no canal oficial da equipe.</p></div><button class="period-button" type="button" id="dashboardAnnouncementsRefresh">Atualizar</button></div>
+              <div class="announcement-feed dashboard-announcement-feed" id="dashboardAnnouncementFeed"><div class="empty-state compact"><strong>Carregando comunicados</strong><p>Consultando as publicações recentes da equipe.</p></div></div>
             </article>
             <article class="panel-card">
               <div class="panel-heading"><div><h2>Minha atividade</h2><p class="muted">Seu histórico na equipe.</p></div></div>
