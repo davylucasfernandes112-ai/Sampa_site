@@ -428,6 +428,8 @@
   }
 
   var activeLinePeriod = "daily";
+  var lineAnimationFrame = null;
+  var lineCurrentPoints = null;
 
   function drawLineChart(period) {
     var data = lineData[period] || lineData.daily;
@@ -460,15 +462,47 @@
     var linePath = points.map(function (point, index) {
       return (index === 0 ? "M " : "L ") + point.x.toFixed(2) + " " + point.y.toFixed(2);
     }).join(" ");
-    line.setAttribute("d", linePath);
     line.setAttribute("fill", "none");
     line.setAttribute("stroke", "#ed3348");
     line.setAttribute("stroke-width", "3");
     line.setAttribute("stroke-linecap", "round");
     line.setAttribute("stroke-linejoin", "round");
-
-    area.setAttribute("d", linePath + " L " + right + " " + bottom + " L " + left + " " + bottom + " Z");
     area.setAttribute("fill", "url(#areaFill)");
+
+    if (lineAnimationFrame) window.cancelAnimationFrame(lineAnimationFrame);
+    var previousPoints = lineCurrentPoints;
+    var canAnimate = previousPoints && previousPoints.length && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) && !document.documentElement.classList.contains("reduce-motion");
+    function renderLine(progress) {
+      var pathPoints = points.map(function (point, index) {
+        var from = canAnimate ? previousPoints[Math.min(previousPoints.length - 1, Math.round(index / Math.max(points.length - 1, 1) * (previousPoints.length - 1)))] : point;
+        return {
+          x: from.x + (point.x - from.x) * progress,
+          y: from.y + (point.y - from.y) * progress
+        };
+      });
+      var animatedPath = pathPoints.map(function (point, index) {
+        return (index === 0 ? "M " : "L ") + point.x.toFixed(2) + " " + point.y.toFixed(2);
+      }).join(" ");
+      line.setAttribute("d", animatedPath);
+      area.setAttribute("d", animatedPath + " L " + right + " " + bottom + " L " + left + " " + bottom + " Z");
+    }
+    if (!canAnimate) {
+      renderLine(1);
+      lineAnimationFrame = null;
+    } else {
+      var animationStartedAt = null;
+      function animateLine(timestamp) {
+        if (animationStartedAt === null) animationStartedAt = timestamp;
+        var progress = Math.min((timestamp - animationStartedAt) / 380, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        renderLine(eased);
+        if (progress < 1) lineAnimationFrame = window.requestAnimationFrame(animateLine);
+        else lineAnimationFrame = null;
+      }
+      renderLine(0);
+      lineAnimationFrame = window.requestAnimationFrame(animateLine);
+    }
+    lineCurrentPoints = points.map(function (point) { return { x: point.x, y: point.y }; });
 
     pointsGroup.replaceChildren();
     labelsGroup.replaceChildren();
@@ -1089,17 +1123,23 @@
       });
     });
   }
+  var ticketSummaryRequestIds = { line: 0, donut: 0, all: 0 };
   async function loadTicketSummary(period, force, chart) {
     if (!staffApiConnected) return;
+    var requestKey = chart === "line" || chart === "donut" ? chart : "all";
+    var requestId = ++ticketSummaryRequestIds[requestKey];
     if (!force && ticketSummaryCache[period]) {
-      applyTicketSummary(ticketSummaryCache[period], chart);
+      applyTicketSummary(ticketSummaryCache[period], chart, period);
       return;
     }
     try {
       var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
+      if (requestId !== ticketSummaryRequestIds[requestKey]) return;
+      if (!data || !data.period) throw new Error("A API retornou um resumo sem período.");
       ticketSummaryCache[period] = data;
-      applyTicketSummary(data, chart);
+      applyTicketSummary(data, chart, period);
     } catch (error) {
+      if (requestId !== ticketSummaryRequestIds[requestKey]) return;
       console.error("[Central da Staff] Falha ao carregar estatísticas de tickets:", error.message);
       if (error.status === 401) {
         localStorage.removeItem("sampaStaffSession");
@@ -1109,8 +1149,9 @@
     }
   }
 
-  function applyTicketSummary(data, chart) {
+  function applyTicketSummary(data, chart, requestedPeriod) {
     if (!data || !data.period) return;
+    var targetPeriod = requestedPeriod === "weekly" ? "weekly" : requestedPeriod === "daily" ? "daily" : data.period;
 
     var summary = data.summary || {};
     var personal = data.personal || {};
@@ -1126,12 +1167,12 @@
     setMetric("ticketInProgressCount", summary.inProgress || 0);
     setMetric("ticketTotalCount", summary.totalRegistered || 0);
     if (!chart || chart === "line") {
-      lineData[data.period] = {
+      lineData[targetPeriod] = {
         labels: (data.timeline || []).map(function (item) { return item.label; }),
         dateLabels: (data.timeline || []).map(function (item) { return item.dateLabel || item.label; }),
         values: (data.timeline || []).map(function (item) { return item.opened; })
       };
-      drawLineChart(data.period);
+      drawLineChart(targetPeriod);
       var lineNote = byId("lineChartFootnote");
       if (lineNote) lineNote.textContent = "Dados reais sincronizados com o Assistente Sampa.";
     }
@@ -1144,10 +1185,10 @@
       outros: "#737781"
     };
     if (!chart || chart === "donut") {
-      categoryData[data.period] = (data.categories || []).map(function (item) {
+      categoryData[targetPeriod] = (data.categories || []).map(function (item) {
         return { name: item.name, value: item.value, color: colors[item.key] || "#737781" };
       });
-      drawDonut(data.period);
+      drawDonut(targetPeriod);
       var donutNote = byId("donutChartFootnote");
       if (donutNote) donutNote.textContent = "Toque em uma categoria para abrir seus detalhes. Você pode manter várias janelas abertas.";
     }
@@ -1518,10 +1559,15 @@
         item.classList.toggle("active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      if (staffApiConnected) loadTicketSummary(period, true, chart);
-      else {
-        if (chart === "line") drawLineChart(period);
-        if (chart === "donut") drawDonut(period);
+      if (chart === "line") {
+        activeLinePeriod = period;
+        if (staffApiConnected) loadTicketSummary(period, true, "line");
+        else drawLineChart(period);
+      }
+      if (chart === "donut") {
+        activeDonutPeriod = period;
+        if (staffApiConnected) loadTicketSummary(period, true, "donut");
+        else drawDonut(period);
       }
     });
   });
