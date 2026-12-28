@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-refresh-buttons1">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-eval-suggestions1">
 </head>
 <body>
   <div class="app-shell">
@@ -125,8 +125,40 @@
         <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
         <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Publicações do canal oficial da equipe, com resumos e acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
-        <section class="page placeholder-page" id="page-avaliacoes"><p class="eyebrow">ACOMPANHAMENTO</p><h1>Avaliações</h1><p class="muted">Feedbacks e acompanhamento individual da equipe.</p><div class="panel-card empty-state"><span class="empty-icon">☆</span><strong>Área preparada para a próxima etapa</strong><p>O acesso e a visibilidade das avaliações serão controlados por cargo.</p></div></section>
-        <section class="page placeholder-page" id="page-sugestoes"><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias e feedbacks para melhorar o Assistente Sampa.</p><div class="panel-card empty-state"><span class="empty-icon">✧</span><strong>Envio ainda não habilitado</strong><p>Quando conectado, as sugestões serão identificadas e encaminhadas por DM ao responsável pelo bot.</p></div></section>
+        <section class="page" id="page-avaliacoes">
+          <div class="page-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h1>Avaliações</h1><p class="muted">Feedbacks administrativos, histórico e evolução individual.</p></div></div>
+          <article class="panel-card" id="evaluationAdminPanel" hidden>
+            <div class="panel-heading"><div><h2>Registrar avaliação</h2><p class="muted">Disponível apenas para Administração.</p></div></div>
+            <form id="evaluationForm" class="portal-form">
+              <label for="evaluationTargetId">ID Discord do membro avaliado</label>
+              <input id="evaluationTargetId" name="targetUserId" inputmode="numeric" maxlength="20" placeholder="ID do membro da Staff" required>
+              <label for="evaluationFeedback">Feedback administrativo</label>
+              <textarea id="evaluationFeedback" name="feedback" maxlength="3000" rows="4" placeholder="Registre o feedback que ficará visível ao membro." required></textarea>
+              <label for="evaluationPrivateNote">Observação privada (somente Administração)</label>
+              <textarea id="evaluationPrivateNote" name="privateNote" maxlength="3000" rows="3" placeholder="Contexto interno, não visível ao membro avaliado."></textarea>
+              <div class="form-actions"><button class="primary-action" type="submit" id="evaluationSubmitButton">Salvar avaliação</button><small id="evaluationFormStatus" role="status"></small></div>
+            </form>
+          </article>
+          <div class="section-title"><div><h2 id="evaluationListTitle">Meu histórico</h2><p class="muted">Registros em ordem cronológica, com feedbacks e observações conforme sua permissão.</p></div></div>
+          <div id="evaluationList" class="record-list"><div class="panel-card empty-state"><strong>Entre com Discord para consultar suas avaliações.</strong></div></div>
+        </section>
+        <section class="page" id="page-sugestoes">
+          <div class="page-heading"><div><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias para melhorar o Assistente Sampa.</p></div></div>
+          <article class="panel-card">
+            <div class="panel-heading"><div><h2>Enviar sugestão</h2><p class="muted">Sua identidade Discord será anexada automaticamente.</p></div></div>
+            <form id="suggestionForm" class="portal-form">
+              <label for="suggestionTitle">Título</label>
+              <input id="suggestionTitle" name="title" maxlength="120" placeholder="Resuma sua ideia em uma frase" required>
+              <label for="suggestionDescription">Descrição</label>
+              <textarea id="suggestionDescription" name="description" maxlength="3000" rows="5" placeholder="Explique como a sugestão funcionaria e o que ela melhoraria." required></textarea>
+              <div class="form-actions"><button class="primary-action" type="submit" id="suggestionSubmitButton">Enviar sugestão</button><small id="suggestionFormStatus" role="status"></small></div>
+            </form>
+          </article>
+          <article class="panel-card" id="suggestionAdminPanel" hidden>
+            <div class="panel-heading"><div><h2>Todas as sugestões</h2><p class="muted">Visão administrativa dos envios recebidos.</p></div></div>
+            <div id="suggestionList" class="record-list"><div class="empty-state compact">Carregando sugestões...</div></div>
+          </article>
+        </section>
 
         <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Estrutura inicial</span></footer>
       </div>
@@ -134,6 +166,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-live-sync10s1" defer></script>
+  <script src="assets/js/app.js?v=staff-eval-suggestions1" defer></script>
 </body>
 </html>
