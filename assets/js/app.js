@@ -130,6 +130,19 @@
         close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
         window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, linkUrl ? 5000 : 2800);
       },
+      pending: function (message) {
+        if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
+        window.__sampaProcessCloseTimer = null;
+        byId("processModalIcon").textContent = "…";
+        byId("processModalDescription").textContent = message || "A solicitação foi aceita, mas o estado final ainda não foi confirmado."; 
+        byId("processModalResult").hidden = false;
+        byId("processModalResult").classList.remove("is-error");
+        byId("processModalResult").textContent = "Aguardando confirmação da hospedagem.";
+        actions.replaceChildren();
+        var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
+        close.addEventListener("click", function () { byId("processModal").hidden = true; });
+        actions.appendChild(close);
+      },
       fail: function (message) {
         byId("processModalIcon").textContent = "!";
         byId("processModalDescription").textContent = message || "Não foi possível concluir a operação.";
@@ -1875,16 +1888,34 @@
   async function requestProcessAction(action){
     var reason=await requestReasonModal(action==="shutdown"?"Desligar hospedagem":"Reiniciar hospedagem","Esta ação afeta a aplicação real. Informe uma justificativa para continuar.");
     if(!reason)return;
+    var ui=openProcessModal(action==="shutdown"?"Desligando hospedagem":"Reiniciando hospedagem","Aguardando a confirmação da hospedagem.",[
+      "Validando autorização",
+      "Enviando solicitação à Bot-Hosting",
+      "Aguardando confirmação do estado"
+    ]);
     try{
-      var result=await runProcess(action==="shutdown"?"Desligando hospedagem":"Reiniciando hospedagem",["Validando autorização","Enviando solicitação à Bot-Hosting","Aguardando atualização do estado"],function(){
-        return staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason}});
-      },"Solicitação processada.");
-      var hosting=result.hosting||{};
+      if(ui)ui.update(0);
+      window.__sampaProcessActive=true;
+      var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason}});
+      window.__sampaProcessActive=false;
+      if(ui)ui.update(2);
+      var hosting=result&&result.hosting&&typeof result.hosting==="object"?result.hosting:{};
       var state=hosting.state||"não informado";
       var details=[hosting.reason,hosting.hint].filter(Boolean).join(" · ");
-      var message=result.message||(hosting.confirmed?"Estado final confirmado pela hospedagem.":"Solicitação aceita, mas o estado final ainda não foi confirmado.");
-      byId("processModalDescription").textContent=message+" Estado: "+state+"."+(details?" "+details:"");
-    }catch(error){console.error("[Central da Staff] Falha na ação da hospedagem:",error.message);}
+      var message=(result&&result.message)||(hosting.confirmed?"Estado final confirmado pela hospedagem.":"Solicitação aceita, mas o estado final ainda não foi confirmado.");
+      message+=" Estado: "+state+"."+(details?" "+details:"");
+      if(hosting.confirmed===true){
+        if(ui)ui.finish(message);
+        else showActionToast(message,false);
+      }else if(ui){
+        ui.pending(message);
+      }
+    }catch(error){
+      window.__sampaProcessActive=false;
+      if(ui)ui.fail(error.message);
+      else showActionToast(error.message,true);
+      console.error("[Central da Staff] Falha na ação da hospedagem:",error.message);
+    }
   }
   var restartBotButton=byId("restartBotButton");
   var shutdownBotButton=byId("shutdownBotButton");
