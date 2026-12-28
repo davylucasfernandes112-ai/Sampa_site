@@ -629,3 +629,11 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 
 .process-modal-result.is-error{border-color:rgba(232,73,91,.32);background:rgba(232,73,91,.09);color:#ff7180;}
 :root[data-theme="light"] .process-modal-result.is-error{color:#bd293f;background:rgba(217,40,66,.07);}
+
+/* Navegação com superfície discreta em todos os itens, sem perder hierarquia. */
+.sidebar .nav-link{background:rgba(255,255,255,.018);border:1px solid transparent;}
+.sidebar .nav-link:hover{background:rgba(255,255,255,.055);border-color:var(--border);}
+.sidebar .nav-link.active{background:var(--red-soft);border-color:rgba(237,51,72,.2);}
+:root[data-theme="light"] .sidebar .nav-link{background:rgba(32,33,39,.025);}
+:root[data-theme="light"] .sidebar .nav-link:hover{background:#f0f1f4;border-color:#dfe1e6;}
+:root[data-theme="light"] .sidebar .nav-link.active{background:rgba(217,40,66,.1);border-color:rgba(217,40,66,.22);}
