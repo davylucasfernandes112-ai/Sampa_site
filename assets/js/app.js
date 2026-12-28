@@ -11,7 +11,8 @@
     rankings: "Rankings",
     equipe: "Equipe",
     comunicados: "Comunicados",
-    sugestoes: "Sugestões para o bot",\n    controle: "Controle do Bot"
+    sugestoes: "Sugestões para o bot",
+    controle: "Controle do Bot"
   };
 
   function closeMobileMenu() {
@@ -40,7 +41,8 @@
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
-    if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();\n    if (page === "controle" && staffApiConnected && staffIsAdmin) loadControlDashboard();
+    if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
+    if (page === "controle" && staffApiConnected && staffIsAdmin) loadControlDashboard();
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
@@ -1050,7 +1052,13 @@
       staffIsBotCreator = Boolean(profile.permissions && profile.permissions.botCreator);
       staffIsSampaCreator = Boolean(profile.permissions && profile.permissions.sampaCreator);
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
-      if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;\n      var controlNavLink = byId("controlNavLink");\n      var adminControlSection = byId("adminControlSection");\n      var creatorControlSection = byId("creatorControlSection");\n      if (controlNavLink) controlNavLink.hidden = !staffIsAdmin;\n      if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;\n      if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
+      if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
+      var controlNavLink = byId("controlNavLink");
+      var adminControlSection = byId("adminControlSection");
+      var creatorControlSection = byId("creatorControlSection");
+      if (controlNavLink) controlNavLink.hidden = !staffIsAdmin;
+      if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;
+      if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
       if (appShell) appShell.hidden = false;
@@ -1569,7 +1577,8 @@
       });
     }catch(error){box.textContent="Falha na pesquisa: "+error.message;}
   });
-\n  drawLineChart("daily");
+
+  drawLineChart("daily");
   drawDonut("daily");
   var initialPage = window.location.hash.slice(1);
   openPage(pageNames[initialPage] ? initialPage : "inicio", false);
