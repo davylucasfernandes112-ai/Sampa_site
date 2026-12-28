@@ -1507,23 +1507,35 @@
   }
   function renderControlTickets(rows){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
-    if(!rows.length){box.textContent="Nenhum ticket registrado.";return;}
-    rows.forEach(function(ticket){
-      var closed=ticket.status==="closed";
+    var active=rows.filter(function(ticket){return ["waiting","attending","inactive","waiting_user"].includes(ticket.status)&&ticket.channelId;});
+    if(!active.length){box.textContent="Nenhum ticket aberto no momento.";return;}
+    active.forEach(function(ticket){
       var label="#"+ticket.ticketNumber+" · "+ticket.username;
-      var detail=(ticket.categoryLabel||"Sem categoria")+" · "+ticket.status;
-      box.appendChild(controlRow(label,detail,[{
-        label:closed?"Reabrir":"Forçar fechamento",
-        
-        onClick:async function(){
-          var reason=window.prompt("Informe o motivo da ação administrativa:");if(!reason||!reason.trim())return;
-          if(!window.confirm((closed?"Reabrir":"Forçar fechamento")+" o ticket #"+ticket.ticketNumber+"?"))return;
-          try{
-            await staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:closed?"reopen":"close",reason:reason.trim()}});
-            controlFeedback("Ação executada no ticket #"+ticket.ticketNumber+".",false);loadControlDashboard();
-          }catch(error){controlFeedback("Falha no ticket: "+error.message,true);}
-        }
-      }]));
+      var detail=(ticket.categoryLabel||"Sem categoria")+" · "+(ticket.assignedTo?"Atendente: "+ticket.assignedTo:"Sem atendente");
+      var actions=[];
+      if(!ticket.assignedTo)actions.push({label:"Assumir",onClick:async function(){
+        try{
+          var result=await runProcess("Assumindo ticket #"+ticket.ticketNumber,["Verificando disponibilidade","Registrando responsável","Atualizando permissões do canal","Enviando confirmação no Discord"],function(){
+            return staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"assume"}});
+          },"Ticket assumido com sucesso.",function(data){
+            var item=data&&data.result||{};
+            return item.guildId&&item.channelId?"https://discord.com/channels/"+item.guildId+"/"+item.channelId:null;
+          });
+          loadControlDashboard("admin-tickets");
+        }catch(error){console.error("[Central da Staff] Falha ao assumir ticket:",error.message);}
+      }});
+      actions.push({label:"Fechar",onClick:async function(){
+        var reason=await requestReasonModal("Fechar ticket #"+ticket.ticketNumber,"Informe o motivo do fechamento administrativo.");
+        if(!reason)return;
+        try{
+          await runProcess("Fechando ticket #"+ticket.ticketNumber,["Validando ticket aberto","Gerando e salvando transcrição","Arquivando o canal","Finalizando o registro"],function(){
+            return staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"close",reason:reason}});
+          },"Ticket fechado e transcrição preservada.");
+          window.setTimeout(function(){byId("processModal").hidden=true;},1800);
+          loadControlDashboard("admin-tickets");
+        }catch(error){console.error("[Central da Staff] Falha ao fechar ticket:",error.message);}
+      }});
+      box.appendChild(controlRow(label,detail,actions));
     });
   }
   function renderControlSessions(rows){
@@ -1546,11 +1558,15 @@
       box.appendChild(controlRow(item.username||item.userId,item.reviewReason||"Aguardando revisão humana",[{
         label:item.reprocessInProgress?"Processando...":"Forçar reenvio para IA",disabled:item.reprocessInProgress,
         onClick:async function(){
-          if(!window.confirm("Reenviar a whitelist de "+(item.username||item.userId)+" para análise da IA?"))return;
           try{
-            var result=await staffApiRequest("/api/v1/control/whitelists/reprocess",{method:"POST",body:{attemptId:item.id}});
-            controlFeedback(result.result.needsHumanReview?"A IA solicitou nova avaliação humana.":"Reprocessamento concluído: "+result.result.status+".",false);loadControlDashboard();
-          }catch(error){controlFeedback("Falha no reprocessamento: "+error.message,true);}
+            var result=await runProcess("Reprocessando whitelist",["Recuperando whitelist","Buscando respostas discursivas","Reenviando para a IA","Aguardando resposta","Processando resultado"],function(){
+              return staffApiRequest("/api/v1/control/whitelists/reprocess",{method:"POST",body:{attemptId:item.id}});
+            },"Reprocessamento concluído.");
+            var outcome=result.result.needsHumanReview?"A IA solicitou nova avaliação humana.":"Resultado: "+result.result.status+".";
+            byId("processModalDescription").textContent=outcome;
+            window.setTimeout(function(){byId("processModal").hidden=true;},2200);
+            loadControlDashboard("admin-whitelist");
+          }catch(error){console.error("[Central da Staff] Falha no reprocessamento:",error.message);}
         }
       }]));
     });
@@ -1671,7 +1687,7 @@
   if(restartBotButton)restartBotButton.addEventListener("click",function(){requestProcessAction("restart");});
   if(shutdownBotButton)shutdownBotButton.addEventListener("click",function(){requestProcessAction("shutdown");});
   var refreshControlButton=byId("refreshControlButton");
-  if(refreshControlButton)refreshControlButton.addEventListener("click",loadControlDashboard);
+  if(refreshControlButton)refreshControlButton.addEventListener("click",function(){loadControlDashboard("admin-tickets");});
   var controlIdSearchButton=byId("controlIdSearchButton");
   if(controlIdSearchButton)controlIdSearchButton.addEventListener("click",async function(){
     var q=byId("controlIdSearch")?.value||"";
