@@ -1492,7 +1492,7 @@
   }
 
   function controlFeedback(message, isError) {
-    var node=byId("controlFeedback"); if(!node)return;
+    var node=byId("controlFeedback") || document.querySelector(".page.active .control-feedback"); if(!node)return;
     node.textContent=message||""; node.classList.toggle("is-error",Boolean(isError));
   }
   function controlRow(title,subtitle,actions) {
@@ -1549,7 +1549,7 @@
     if (page === "authority-watch") jobs.push(staffApiRequest("/api/v1/control/watch").then(renderWatchMode));
     if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
     if (!jobs.length) return;
-    try { await Promise.all(jobs); } catch (error) { console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
+    try { await Promise.all(jobs); } catch (error) { controlFeedback("Não foi possível carregar esta área: " + error.message, true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
   }
   function renderControlTickets(rows){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
