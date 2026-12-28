@@ -158,3 +158,35 @@ button.period-button#dashboardAnnouncementsRefresh:focus-visible{
   outline:2px solid #ff8292;
   outline-offset:2px;
 }
+
+
+/* Identidade e consumo individual dos comunicados */
+.announcement-author{display:flex;align-items:center;gap:9px;min-width:0}
+.announcement-avatar{width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover;background:#303238;border:1px solid var(--border)}
+.announcement-avatar-small{width:25px;height:25px}
+.announcement-details{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.announcement-token-count{font-size:9px;color:#777d89;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.notification-item .announcement-author{margin-bottom:2px}
+.notification-item .announcement-token-count{justify-self:end}
+
+/* Formulários e registros administrativos */
+.portal-form{display:grid;gap:9px}
+.portal-form label{font-size:11px;color:#c9cbd2;font-weight:700;margin-top:5px}
+.portal-form input,.portal-form textarea{width:100%;box-sizing:border-box;background:#121315;border:1px solid var(--border);border-radius:9px;padding:11px 12px;color:var(--text);font:inherit;font-size:12px;resize:vertical}
+.portal-form input:focus,.portal-form textarea:focus{border-color:rgba(237,51,72,.65);outline:none;box-shadow:0 0 0 3px rgba(237,51,72,.1)}
+.form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.primary-action{border:1px solid rgba(255,105,125,.38);border-radius:8px;background:linear-gradient(135deg,#9f2637,#c83246);color:#fff;padding:10px 15px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.primary-action:hover{background:linear-gradient(135deg,#b52b40,#e13b53)}
+.primary-action:disabled{opacity:.6;cursor:wait}
+.form-actions small{font-size:10px;color:var(--muted)}
+.record-list{display:grid;gap:12px}
+.record-card{display:grid;gap:10px}
+.record-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.record-heading strong{font-size:13px;color:var(--text)}
+.record-heading time,.record-subtitle{font-size:10px;color:var(--muted)}
+.record-body{margin:0;color:#d1d2d8;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.private-note{padding:12px;border:1px solid rgba(213,155,69,.25);border-radius:9px;background:rgba(213,155,69,.07)}
+.private-note strong{font-size:10px;color:#e6bd78}
+.private-note p{margin:6px 0 0;color:#d6c7a8;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.suggestion-record{padding:15px;background:#202125;border:1px solid var(--border);border-radius:11px}
+[hidden]{display:none!important}
