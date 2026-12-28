@@ -488,41 +488,12 @@ button:active,.primary-action:active{transform:scale(.97)}
 @media(max-width:600px){.action-toast{top:calc(env(safe-area-inset-top,0px) + 9px);padding:11px 14px;font-size:12px;}}
 
 
-/* Ajuste de leitura do menu lateral: separação clara entre ações. */
-#adminNavCaption{
-  margin-top:24px;
-  margin-bottom:14px;
-}
-#authorityNavCaption{
-  margin-top:27px!important;
-  margin-bottom:14px;
-}
-#adminNavCaption ~ .nav-link,
-#authorityNavCaption ~ .nav-link{
-  min-height:46px;
-  margin:6px 0;
-  padding:13px 12px;
-  line-height:1.45;
-  border:1px solid transparent;
-}
-#adminNavCaption ~ .nav-link:hover,
-#authorityNavCaption ~ .nav-link:hover{
-  border-color:var(--border);
-}
-#adminNavCaption ~ .nav-link.active,
-#authorityNavCaption ~ .nav-link.active{
-  border-color:rgba(237,51,72,.18);
-}
+/* Espaço somente entre categorias; itens de cada grupo permanecem compactos. */
+#adminNavCaption{margin-top:24px;margin-bottom:11px;}
+#authorityNavCaption{margin-top:24px!important;margin-bottom:11px;}
 @media(max-width:760px){
-  #adminNavCaption{margin-top:27px;margin-bottom:16px;}
-  #authorityNavCaption{margin-top:31px!important;margin-bottom:16px;}
-  #adminNavCaption ~ .nav-link,
-  #authorityNavCaption ~ .nav-link{
-    min-height:50px;
-    margin:7px 0;
-    padding:14px 12px;
-    font-size:12px;
-  }
+  #adminNavCaption{margin-top:24px;margin-bottom:11px;}
+  #authorityNavCaption{margin-top:24px!important;margin-bottom:11px;}
 }
 /* O aviso do Meu Painel precisa permanecer no fluxo até a transição terminar. */
 #page-inicio .welcome-card{
