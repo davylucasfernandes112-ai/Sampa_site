@@ -60,6 +60,86 @@
     "authority-audit": "Histórico de operações"
   };
 
+  function openProcessModal(title, description, steps) {
+    var modal = byId("processModal"), list = byId("processSteps"), actions = byId("processModalActions");
+    if (!modal || !list) return null;
+    byId("processModalTitle").textContent = title;
+    byId("processModalDescription").textContent = description || "Aguarde enquanto a Central executa a operação.";
+    list.replaceChildren();
+    (steps || []).forEach(function (step) {
+      var item = document.createElement("li");
+      item.className = "process-step";
+      var icon = document.createElement("span"); icon.className = "process-step-icon"; icon.textContent = "○";
+      var label = document.createElement("span"); label.textContent = step;
+      item.append(icon, label); list.appendChild(item);
+    });
+    byId("processProgressBar").style.width = "0%";
+    byId("processModalResult").hidden = true;
+    actions.replaceChildren();
+    modal.hidden = false;
+    return {
+      update: function (index) {
+        Array.prototype.forEach.call(list.children, function (item, i) {
+          item.classList.toggle("is-done", i < index);
+          item.classList.toggle("is-active", i === index);
+          item.querySelector(".process-step-icon").textContent = i < index ? "✓" : i === index ? "⟳" : "○";
+        });
+        byId("processProgressBar").style.width = Math.round(index / Math.max(list.children.length, 1) * 100) + "%";
+        if (list.children[index]) byId("processModalDescription").textContent = list.children[index].lastElementChild.textContent;
+      },
+      finish: function (message, linkUrl) {
+        Array.prototype.forEach.call(list.children, function (item) { item.classList.add("is-done"); item.classList.remove("is-active"); item.querySelector(".process-step-icon").textContent = "✓"; });
+        byId("processProgressBar").style.width = "100%";
+        byId("processModalIcon").textContent = "✓";
+        byId("processModalDescription").textContent = message;
+        byId("processModalResult").hidden = false;
+        byId("processModalResult").textContent = "Operação concluída.";
+        actions.replaceChildren();
+        if (linkUrl) {
+          var link = document.createElement("a"); link.className = "primary-action"; link.href = linkUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir ticket no Discord"; actions.appendChild(link);
+        }
+        var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
+        close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
+      },
+      fail: function (message) {
+        byId("processModalIcon").textContent = "!";
+        byId("processModalDescription").textContent = message || "Não foi possível concluir a operação.";
+        byId("processModalResult").hidden = false;
+        byId("processModalResult").textContent = "A operação não foi concluída.";
+        actions.replaceChildren();
+        var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
+        close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
+      }
+    };
+  }
+  async function runProcess(title, steps, task, successMessage, linkBuilder) {
+    var ui = openProcessModal(title, "Preparando operação...", steps);
+    try {
+      for (var i = 0; i < steps.length; i++) {
+        if (ui) ui.update(i);
+        await new Promise(function (resolve) { window.setTimeout(resolve, 380); });
+      }
+      var result = await task();
+      if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
+      return result;
+    } catch (error) {
+      if (ui) ui.fail(error.message);
+      throw error;
+    }
+  }
+  function requestReasonModal(title, description) {
+    return new Promise(function (resolve) {
+      openProcessModal(title, description, []);
+      var actions = byId("processModalActions");
+      var field = document.createElement("textarea"); field.className = "process-reason-input"; field.rows = 3; field.maxLength = 1000; field.placeholder = "Informe o motivo...";
+      var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
+      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(null); });
+      var submit = document.createElement("button"); submit.type = "button"; submit.className = "primary-action"; submit.textContent = "Continuar";
+      submit.addEventListener("click", function () { if (!field.value.trim()) { field.focus(); return; } byId("processModal").hidden = true; resolve(field.value.trim()); });
+      actions.append(field, cancel, submit); field.focus();
+    });
+  }
+
   function closeMobileMenu() {
     var sidebar = byId("sidebar");
     var overlay = byId("sidebarOverlay");
@@ -1019,14 +1099,13 @@
     if (!staffApiConnected || realtimeSyncRunning || document.visibilityState === "hidden") return;
     realtimeSyncRunning = true;
     try {
-      var requests = [
-        loadAudit(true),
-        loadAnnouncements(false),
-        loadTicketSummary(activeLinePeriod, true)
-      ];
-      if (activeDonutPeriod !== activeLinePeriod) {
-        requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
-      }
+      var active = document.querySelector(".page.active");
+      var page = active ? active.id.replace("page-", "") : "inicio";
+      var requests = [];
+      if (page === "inicio" || page === "comunicados") requests.push(loadAnnouncements(false));
+      if (page === "inicio" || page === "tickets") requests.push(loadTicketSummary(activeLinePeriod, true));
+      if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
+      if (page === "auditoria") requests.push(loadAudit(true));
       await Promise.allSettled(requests);
     } finally {
       realtimeSyncRunning = false;
@@ -1034,7 +1113,7 @@
   }
   function startRealtimeSync() {
     if (realtimeSyncTimer) window.clearInterval(realtimeSyncTimer);
-    realtimeSyncTimer = window.setInterval(syncLiveModules, 10000);
+    realtimeSyncTimer = window.setInterval(syncLiveModules, 60000);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "visible") syncLiveModules();
     });
@@ -1054,7 +1133,9 @@
       if (accessGateMessage && message) accessGateMessage.textContent = message;
     }
     setPortalConnectionState(false);
-    showAccessGate("Acesso restrito", "Entre com sua conta Discord para confirmar seu cargo na equipe.");
+    showAccessGate("Verificando sessão", "Aguarde enquanto confirmamos seu acesso à Central da Staff.");
+    if (accessGateLogin) accessGateLogin.hidden = true;
+    if (byId("accessGateLoading")) byId("accessGateLoading").hidden = false;
     if (accessGateLogin) accessGateLogin.addEventListener("click", function () {
       if (API_BASE_URL) window.location.href = API_BASE_URL + "/auth/discord";
     });
@@ -1088,6 +1169,8 @@
 
     if (!staffSessionToken) {
       showAccessGate("Acesso restrito", "Entre com sua conta Discord para confirmar se você possui o cargo Equipe Staff.");
+      if (accessGateLogin) accessGateLogin.hidden = false;
+      if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       return;
     }
     try {
@@ -1105,8 +1188,11 @@
       if (controlNavLink) controlNavLink.hidden = !staffIsAdmin;
       if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;
       if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
+      all(".authority-nav-link").forEach(function (link) { link.hidden = !staffIsAuthority; });
+      if (byId("authorityNavCaption")) byId("authorityNavCaption").hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
+      if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
       await loadTicketSummary("daily", true);
       await loadAnnouncements(false);
