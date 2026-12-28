@@ -466,6 +466,34 @@
   ["auditSystem","auditResult"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
+  function appendAnnouncementContent(container, content) {
+    String(content || "").split(/\\r?\\n/).forEach(function (line) {
+      var value = line.trim();
+      if (!value) { container.appendChild(document.createElement("br")); return; }
+      if (value.startsWith("### ")) { var h = document.createElement("h3"); h.textContent = value.slice(4); container.appendChild(h); return; }
+      if (/^[-*]\\s+/.test(value)) {
+        var list = container.lastElementChild;
+        if (!list || list.tagName !== "UL") { list = document.createElement("ul"); container.appendChild(list); }
+        var li = document.createElement("li"); appendAnnouncementInline(li, value.replace(/^[-*]\\s+/, "")); list.appendChild(li); return;
+      }
+      var p = document.createElement("p"); p.style.margin = "0"; appendAnnouncementInline(p, value); container.appendChild(p);
+    });
+  }
+  function appendAnnouncementInline(parent, value) {
+    String(value).split(/(\\*\\*[^*]+\\*\\*)/g).forEach(function (part) {
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) { var strong = document.createElement("strong"); strong.textContent = part.slice(2,-2); parent.appendChild(strong); }
+      else parent.appendChild(document.createTextNode(part));
+    });
+  }
+  function brazilDateKey(value) {
+    var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));
+    var map = {}; parts.forEach(function (part) { map[part.type] = part.value; });
+    return map.year + "-" + map.month + "-" + map.day;
+  }
+  function readAnnouncementIds() {
+    try { return new Set(JSON.parse(localStorage.getItem("sampaReadAnnouncements:" + (staffUserId || "unknown")) || "[]")); }
+    catch (error) { return new Set(); }
+  }
   function createAnnouncementCard(item, compact) {
     var card = document.createElement("article");
     card.className = compact ? "announcement-card announcement-card-compact" : "panel-card announcement-card";
@@ -490,13 +518,13 @@
     top.appendChild(identity);
     top.appendChild(date);
     var summary = document.createElement("p");
-    summary.className = "announcement-summary";
-    summary.textContent = item.summary || item.content || "Sem conteúdo textual.";
+    summary.className = "announcement-rich-content";
+    appendAnnouncementContent(summary, item.content || "Sem conteúdo textual.");
     var details = document.createElement("div");
     details.className = "announcement-details";
     var mode = document.createElement("small");
     mode.className = "announcement-mode";
-    mode.textContent = item.summaryMode === "IA" ? "Resumo por IA" : "Prévia do comunicado";
+    mode.textContent = "Aviso oficial";
     var tokens = document.createElement("small");
     tokens.className = "announcement-token-count";
     tokens.textContent = Number.isInteger(item.tokensUsed) && item.tokensUsed > 0
@@ -511,6 +539,15 @@
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Abrir mensagem no Discord";
+    var mediaUrls = (item.attachments || []).map(function (file) { return {url:file.url, image:String(file.contentType || "").startsWith("image/")}; }).concat((item.embedImages || []).map(function (url) { return {url:url,image:true}; }));
+    if (mediaUrls.length) {
+      var media = document.createElement("div"); media.className = "announcement-attachments";
+      mediaUrls.forEach(function (file) {
+        if (file.image) { var image = document.createElement("img"); image.src = file.url; image.alt = "Imagem anexada ao comunicado"; image.loading = "lazy"; media.appendChild(image); }
+        else { var fileLink = document.createElement("a"); fileLink.href = file.url; fileLink.target = "_blank"; fileLink.rel = "noopener noreferrer"; fileLink.textContent = "Abrir anexo"; media.appendChild(fileLink); }
+      });
+      card.appendChild(media);
+    }
     card.appendChild(top);
     card.appendChild(summary);
     card.appendChild(details);
@@ -540,56 +577,33 @@
         dashboard.appendChild(noItems);
       } else items.slice(0, 3).forEach(function (item) { dashboard.appendChild(createAnnouncementCard(item, true)); });
     }
+    var readIds = readAnnouncementIds();
+    var todayKey = brazilDateKey(new Date());
+    var unreadToday = items.filter(function (item) { return brazilDateKey(item.createdAt) === todayKey && !readIds.has(item.id); });
     var notifications = byId("notificationFeed");
     if (notifications) {
       notifications.replaceChildren();
-      if (!items.length) {
-        var none = document.createElement("div");
-        none.className = "notification-empty";
-        none.textContent = "Nenhum comunicado recente.";
-        notifications.appendChild(none);
-      } else items.slice(0, 5).forEach(function (item) {
-        var entry = document.createElement("article");
-        entry.className = "notification-item";
-        var identity = document.createElement("div");
-        identity.className = "announcement-author";
-        var avatar = document.createElement("img");
-        avatar.className = "announcement-avatar announcement-avatar-small";
-        avatar.src = item.avatar || "";
-        avatar.alt = "";
-        avatar.loading = "lazy";
-        avatar.onerror = function () { avatar.hidden = true; };
-        var title = document.createElement("strong");
-        title.textContent = item.author || "Equipe Staff";
-        identity.appendChild(avatar);
-        identity.appendChild(title);
-        var date = document.createElement("time");
-        date.textContent = formatAuditDate(item.createdAt);
-        var summary = document.createElement("p");
-        summary.textContent = item.summary || item.content || "Novo comunicado publicado.";
-        var tokens = document.createElement("small");
-        tokens.className = "announcement-token-count";
-        tokens.textContent = Number.isInteger(item.tokensUsed) && item.tokensUsed > 0
-          ? new Intl.NumberFormat("pt-BR").format(item.tokensUsed)
-          : "N/D";
-        tokens.title = "Tokens consumidos pela IA neste resumo";
-        var link = document.createElement("a");
-        link.href = item.url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Abrir no Discord";
-        entry.appendChild(identity);
-        entry.appendChild(date);
-        entry.appendChild(summary);
-        entry.appendChild(tokens);
-        entry.appendChild(link);
-        notifications.appendChild(entry);
+      if (!unreadToday.length) {
+        var none = document.createElement("div"); none.className = "notification-empty"; none.textContent = "Nenhum comunicado não lido de hoje."; notifications.appendChild(none);
+      } else unreadToday.forEach(function (item) {
+        var entry = document.createElement("article"); entry.className = "notification-item";
+        var identity = document.createElement("div"); identity.className = "announcement-author";
+        var avatar = document.createElement("img"); avatar.className = "announcement-avatar announcement-avatar-small"; avatar.src = item.avatar || ""; avatar.alt = ""; avatar.loading = "lazy"; avatar.onerror = function () { avatar.hidden = true; };
+        var title = document.createElement("strong"); title.textContent = item.author || "Equipe Staff"; identity.appendChild(avatar); identity.appendChild(title);
+        var date = document.createElement("time"); date.textContent = formatAuditDate(item.createdAt);
+        var content = document.createElement("div"); content.className = "announcement-rich-content"; appendAnnouncementContent(content, item.content || "Novo comunicado publicado.");
+        var link = document.createElement("a"); link.href = item.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir no Discord";
+        var markRead = document.createElement("button"); markRead.type = "button"; markRead.className = "mark-read-button"; markRead.textContent = "Marcar como lido";
+        markRead.addEventListener("click", function () { readIds.add(item.id); localStorage.setItem("sampaReadAnnouncements:" + (staffUserId || "unknown"), JSON.stringify(Array.from(readIds).slice(-300))); renderAnnouncements(data); });
+        entry.appendChild(identity); entry.appendChild(date); entry.appendChild(content); entry.appendChild(link); entry.appendChild(markRead); notifications.appendChild(entry);
       });
     }
     var count = byId("announcementCount");
     if (count) count.textContent = String(data.total || items.length || 0);
     var notificationCount = byId("notificationCount");
-    if (notificationCount) notificationCount.textContent = String(items.length) + " avisos";
+    if (notificationCount) notificationCount.textContent = String(unreadToday.length) + " não lidos";
+    var notificationDot = document.querySelector("#notificationToggle i");
+    if (notificationDot) notificationDot.hidden = unreadToday.length === 0;
   }
   async function loadAnnouncements(force){
     if(!staffApiConnected)return;
