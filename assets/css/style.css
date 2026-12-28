@@ -190,3 +190,13 @@ button.period-button#dashboardAnnouncementsRefresh:focus-visible{
 .private-note p{margin:6px 0 0;color:#d6c7a8;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .suggestion-record{padding:15px;background:#202125;border:1px solid var(--border);border-radius:11px}
 [hidden]{display:none!important}
+
+
+/* Bloqueio visual inicial: o conteúdo do portal só aparece após /auth/me confirmar a Staff. */
+.access-gate{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 35%,rgba(237,51,72,.13),transparent 42%),#111214}
+.access-gate[hidden]{display:none!important}
+.access-gate-card{width:min(430px,100%);padding:32px;background:#1b1c20;border:1px solid var(--border);border-radius:16px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.38)}
+.access-gate-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 20px;border-radius:15px;background:linear-gradient(135deg,#9f2637,#c83246);color:#fff;font-size:27px;font-weight:800}
+.access-gate-card h1{font-size:23px;margin:8px 0}
+.access-gate-card>p:not(.eyebrow){font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0 22px}
+.app-shell[hidden]{display:none!important}
