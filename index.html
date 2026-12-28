@@ -16,9 +16,9 @@
     <div class="access-gate-card">
       <span class="access-gate-mark">S</span>
       <p class="eyebrow">CENTRAL DA STAFF</p>
-      <h1 id="accessGateTitle">Acesso restrito</h1>
-      <p id="accessGateMessage">Entre com sua conta Discord para confirmar seu cargo na equipe.</p>
-      <button class="primary-action" id="accessGateLogin" type="button">Entrar com Discord</button>
+      <h1 id="accessGateTitle">Verificando sessão</h1>
+      <p id="accessGateMessage">Aguarde enquanto confirmamos seu acesso à Central da Staff.</p>
+      <span class="access-loading" id="accessGateLoading" aria-hidden="true"></span><button class="primary-action" id="accessGateLogin" type="button" hidden>Entrar com Discord</button>
     </div>
   </section>
   <div class="app-shell" hidden>
@@ -186,6 +186,19 @@
         <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Estrutura inicial</span></footer>
       </div>
     </main>
+  </div>
+  <div class="process-modal" id="processModal" hidden>
+    <div class="process-modal-backdrop"></div>
+    <section class="process-modal-card" role="dialog" aria-modal="true" aria-labelledby="processModalTitle">
+      <div class="process-modal-icon" id="processModalIcon">✦</div>
+      <p class="eyebrow">CENTRAL DA STAFF</p>
+      <h2 id="processModalTitle">Processando</h2>
+      <p class="process-modal-description" id="processModalDescription">A operação está sendo preparada.</p>
+      <div class="process-progress-track"><span id="processProgressBar"></span></div>
+      <ol class="process-steps" id="processSteps"></ol>
+      <div class="process-modal-result" id="processModalResult" hidden></div>
+      <div class="process-modal-actions" id="processModalActions"></div>
+    </section>
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
