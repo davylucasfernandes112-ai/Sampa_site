@@ -136,3 +136,25 @@ button{font:inherit}
 .notification-item p{margin:0;color:#c5c6cc;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .notification-item a{color:#ff7182;font-size:11px;font-weight:700;text-decoration:none}
 .notification-all-link{display:inline-block;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);width:100%}
+
+/* Ações de atualização: manter contraste e aparência de botão em todas as páginas. */
+button.period-button[id^="refresh"],
+button.period-button#dashboardAnnouncementsRefresh{
+  background:linear-gradient(135deg,#9f2637,#c83246);
+  border:1px solid rgba(255,105,125,.38);
+  color:#fff;
+  padding:8px 13px;
+  border-radius:8px;
+  font-weight:700;
+  box-shadow:0 3px 10px rgba(0,0,0,.18);
+}
+button.period-button[id^="refresh"]:hover,
+button.period-button#dashboardAnnouncementsRefresh:hover{
+  background:linear-gradient(135deg,#b52b40,#e13b53);
+  border-color:rgba(255,135,150,.6);
+}
+button.period-button[id^="refresh"]:focus-visible,
+button.period-button#dashboardAnnouncementsRefresh:focus-visible{
+  outline:2px solid #ff8292;
+  outline-offset:2px;
+}
