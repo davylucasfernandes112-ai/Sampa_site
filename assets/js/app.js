@@ -1529,13 +1529,16 @@
       var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason:reason.trim()}});
       var hosting=result.hosting||{};
       var state=hosting.state||"não informado";
-      if(hosting.confirmed){
-        controlFeedback(action==="restart"
-          ?"Bot-Hosting confirmou a reinicialização. Estado: "+state+"."
-          :"Bot-Hosting confirmou a parada. Estado: "+state+".",false);
-      }else{
-        controlFeedback("Bot-Hosting aceitou a solicitação, mas ainda não confirmou o estado final ("+state+").",false);
-      }
+      var details=[hosting.reason,hosting.hint].filter(Boolean).join(" · ");
+      var message=result.message||(
+        hosting.confirmed
+          ? (action==="restart"?"Bot-Hosting confirmou a reinicialização.":"Bot-Hosting confirmou a parada.")
+          : "Bot-Hosting aceitou a solicitação, mas ainda não confirmou o estado final."
+      );
+      controlFeedback(
+        message+" Estado: "+state+"."+(details?" Diagnóstico: "+details:""),
+        false
+      );
     }catch(error){controlFeedback("Falha na ação da Bot-Hosting: "+error.message,true);}
   }
   var restartBotButton=byId("restartBotButton");
