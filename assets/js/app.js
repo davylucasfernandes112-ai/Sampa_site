@@ -401,6 +401,20 @@
     var response = await fetch(API_BASE_URL + path, requestOptions);
     var payload = await response.json().catch(function () { return {}; });
     if (!response.ok) {
+      if (response.status === 401 && staffSessionToken) {
+        localStorage.removeItem("sampaStaffSession");
+        staffSessionToken = null;
+        staffApiConnected = false;
+        staffIsAdmin = false;
+        var shell = document.querySelector(".app-shell");
+        var gate = byId("accessGate");
+        if (shell) shell.hidden = true;
+        if (gate) gate.hidden = false;
+        var gateTitle = byId("accessGateTitle");
+        var gateMessage = byId("accessGateMessage");
+        if (gateTitle) gateTitle.textContent = "Acesso não autorizado";
+        if (gateMessage) gateMessage.textContent = "Sua sessão expirou ou sua conta não possui mais o cargo necessário.";
+      }
       var error = new Error(payload.error || "API_REQUEST_FAILED");
       error.status = response.status;
       throw error;
