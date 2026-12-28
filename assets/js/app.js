@@ -60,8 +60,33 @@
     "authority-audit": "Histórico de operações"
   };
 
+  var toastTimer = null;
+  function showActionToast(message, isError) {
+    var toast = byId("actionToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "actionToast";
+      toast.className = "action-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    window.clearTimeout(toastTimer);
+    toast.classList.remove("is-success", "is-error", "is-visible");
+    toast.classList.add(isError ? "is-error" : "is-success");
+    var icon = document.createElement("span");
+    icon.className = "action-toast-icon";
+    icon.textContent = isError ? "!" : "✓";
+    var text = document.createElement("span");
+    text.textContent = message || (isError ? "Não foi possível concluir a ação." : "Ação concluída com sucesso.");
+    toast.replaceChildren(icon, text);
+    requestAnimationFrame(function () { toast.classList.add("is-visible"); });
+    toastTimer = window.setTimeout(function () { toast.classList.remove("is-visible"); }, 3600);
+  }
+
   function openProcessModal(title, description, steps) {
     var modal = byId("processModal"), list = byId("processSteps"), actions = byId("processModalActions");
+    if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
     if (!modal || !list) return null;
     byId("processModalTitle").textContent = title;
     byId("processModalIcon").textContent = "✦";
@@ -95,21 +120,25 @@
         byId("processModalDescription").textContent = message;
         byId("processModalResult").hidden = false;
         byId("processModalResult").textContent = "Operação concluída.";
+        showActionToast(message || "Ação concluída com sucesso.", false);
         actions.replaceChildren();
         if (linkUrl) {
           var link = document.createElement("a"); link.className = "primary-action"; link.href = linkUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir ticket no Discord"; actions.appendChild(link);
         }
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
         close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
+        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, 1400);
       },
       fail: function (message) {
         byId("processModalIcon").textContent = "!";
         byId("processModalDescription").textContent = message || "Não foi possível concluir a operação.";
         byId("processModalResult").hidden = false;
         byId("processModalResult").textContent = "A operação não foi concluída.";
+        showActionToast(message || "Não foi possível concluir a ação.", true);
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
         close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
+        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, 2200);
       }
     };
   }
@@ -125,9 +154,11 @@
       if (settled.error) throw settled.error;
       var result = settled.value;
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
+      else showActionToast(successMessage || "Ação concluída com sucesso.", false);
       return result;
     } catch (error) {
       if (ui) ui.fail(error.message);
+      else showActionToast(error.message, true);
       throw error;
     }
   }
@@ -1495,8 +1526,9 @@
   }
 
   function controlFeedback(message, isError) {
-    var node=byId("controlFeedback") || document.querySelector(".page.active .control-feedback"); if(!node)return;
-    node.textContent=message||""; node.classList.toggle("is-error",Boolean(isError));
+    var node=byId("controlFeedback") || document.querySelector(".page.active .control-feedback");
+    if (node) { node.textContent=message||""; node.classList.toggle("is-error",Boolean(isError)); }
+    if (message) showActionToast(message, Boolean(isError));
   }
   function controlRow(title,subtitle,actions) {
     var row=document.createElement("div"); row.className="control-row";
