@@ -115,11 +115,12 @@
   async function runProcess(title, steps, task, successMessage, linkBuilder) {
     var ui = openProcessModal(title, "Preparando operação...", steps);
     try {
+      var operation = Promise.resolve().then(task);
       for (var i = 0; i < steps.length; i++) {
         if (ui) ui.update(i);
-        await new Promise(function (resolve) { window.setTimeout(resolve, 380); });
+        await new Promise(function (resolve) { window.setTimeout(resolve, 520); });
       }
-      var result = await task();
+      var result = await operation;
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
       return result;
     } catch (error) {
@@ -1200,6 +1201,8 @@
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
+      if (activePage.indexOf("admin-") === 0 && staffIsAdmin) await loadControlDashboard(activePage);
+      if (activePage.indexOf("authority-") === 0 && staffIsAuthority) await loadControlDashboard(activePage);
       startRealtimeSync();
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
