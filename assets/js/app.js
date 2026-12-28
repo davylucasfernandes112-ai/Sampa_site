@@ -224,6 +224,7 @@
         drawLineChart(activeLinePeriod);
         drawDonut(activeDonutPeriod);
       });
+      if (staffApiConnected) prefetchTicketSummaryPeriods();
     }
 
     var popover = byId("notificationPopover");
@@ -1124,13 +1125,28 @@
     });
   }
   var ticketSummaryRequestIds = { line: 0, donut: 0, all: 0 };
+  var ticketSummaryPrefetchPromise = null;
+  function prefetchTicketSummaryPeriods() {
+    if (!staffApiConnected) return Promise.resolve();
+    if (ticketSummaryPrefetchPromise) return ticketSummaryPrefetchPromise;
+    ticketSummaryPrefetchPromise = Promise.all(["daily", "weekly"].map(async function (period) {
+      if (ticketSummaryCache[period]) return;
+      try {
+        var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
+        if (data && data.period) ticketSummaryCache[period] = data;
+      } catch (error) {
+        console.warn("[Central da Staff] Não foi possível antecipar o período " + period + ":", error.message);
+      }
+    })).finally(function () { ticketSummaryPrefetchPromise = null; });
+    return ticketSummaryPrefetchPromise;
+  }
   async function loadTicketSummary(period, force, chart) {
     if (!staffApiConnected) return;
     var requestKey = chart === "line" || chart === "donut" ? chart : "all";
     var requestId = ++ticketSummaryRequestIds[requestKey];
-    if (!force && ticketSummaryCache[period]) {
+    if (ticketSummaryCache[period]) {
       applyTicketSummary(ticketSummaryCache[period], chart, period);
-      return;
+      if (!force) return;
     }
     try {
       var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
