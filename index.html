@@ -45,6 +45,17 @@
       </div>
 
       <div class="sidebar-bottom">
+        <section class="sidebar-settings" aria-label="Configurações da Central">
+          <div class="sidebar-settings-heading"><span class="settings-gear" aria-hidden="true">⚙</span><div><strong>Configurações</strong><small>Personalize sua experiência</small></div></div>
+          <div class="theme-setting">
+            <span>Tema</span>
+            <div class="theme-options" role="group" aria-label="Escolher tema">
+              <button type="button" class="theme-option active" data-theme-choice="dark" aria-pressed="true">Escuro</button>
+              <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">Claro</button>
+            </div>
+          </div>
+          <label class="motion-setting" for="reduceMotionToggle"><span><strong>Reduzir animações</strong><small>Movimentos mais discretos</small></span><input id="reduceMotionToggle" type="checkbox"><i aria-hidden="true"></i></label>
+        </section>
         <div class="connection"><span class="status-dot"></span><span><strong id="connectionTitle">Versão beta</strong><small id="connectionDescription">Recursos em implantação</small></span></div>
         <div class="profile-placeholder"><span class="avatar" id="sidebarAvatar">S</span><span><strong id="sidebarProfileName">Visitante</strong><small id="sidebarProfileStatus">Acesso à Central</small></span></div>
       </div>
