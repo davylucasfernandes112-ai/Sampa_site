@@ -347,7 +347,6 @@ button:active,.primary-action:active{transform:scale(.97)}
 
 /* Meu Painel: recolhimento real do destaque e cards de métricas uniformes. */
 #page-inicio .welcome-card{min-height:0;}
-#page-inicio .welcome-card.welcome-dismissed{display:none!important;}
 #page-inicio .stats-grid{grid-auto-rows:1fr;align-items:stretch;}
 #page-inicio .stats-grid .stat-card{height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;}
 #page-inicio .stats-grid .stat-card>small{display:block;min-height:2.7em;max-width:100%;}
@@ -487,3 +486,63 @@ button:active,.primary-action:active{transform:scale(.97)}
 :root[data-theme="light"] .action-toast{background:#fff;color:#202127;box-shadow:0 16px 48px rgba(25,28,35,.16);}
 .reduce-motion .action-toast{transition:none;}
 @media(max-width:600px){.action-toast{top:calc(env(safe-area-inset-top,0px) + 9px);padding:11px 14px;font-size:12px;}}
+
+
+/* Ajuste de leitura do menu lateral: separação clara entre ações. */
+#adminNavCaption{
+  margin-top:24px;
+  margin-bottom:14px;
+}
+#authorityNavCaption{
+  margin-top:27px!important;
+  margin-bottom:14px;
+}
+#adminNavCaption ~ .nav-link,
+#authorityNavCaption ~ .nav-link{
+  min-height:46px;
+  margin:6px 0;
+  padding:13px 12px;
+  line-height:1.45;
+  border:1px solid transparent;
+}
+#adminNavCaption ~ .nav-link:hover,
+#authorityNavCaption ~ .nav-link:hover{
+  border-color:var(--border);
+}
+#adminNavCaption ~ .nav-link.active,
+#authorityNavCaption ~ .nav-link.active{
+  border-color:rgba(237,51,72,.18);
+}
+@media(max-width:760px){
+  #adminNavCaption{margin-top:27px;margin-bottom:16px;}
+  #authorityNavCaption{margin-top:31px!important;margin-bottom:16px;}
+  #adminNavCaption ~ .nav-link,
+  #authorityNavCaption ~ .nav-link{
+    min-height:50px;
+    margin:7px 0;
+    padding:14px 12px;
+    font-size:12px;
+  }
+}
+/* O aviso do Meu Painel precisa permanecer no fluxo até a transição terminar. */
+#page-inicio .welcome-card{
+  will-change:max-height,opacity,transform,margin,padding;
+  transition:max-height .72s cubic-bezier(.22,.8,.25,1),
+    opacity .58s ease,
+    transform .72s cubic-bezier(.22,.8,.25,1),
+    margin .72s ease,
+    padding .72s ease,
+    border-width .72s ease;
+}
+#page-inicio .welcome-card.welcome-dismissed{
+  pointer-events:none;
+}
+#page-inicio .welcome-card.welcome-dismissed ~ .section-title{
+  transition:transform .72s cubic-bezier(.22,.8,.25,1);
+}
+@media(prefers-reduced-motion:reduce){
+  #page-inicio .welcome-card,
+  #page-inicio .welcome-card.welcome-dismissed ~ .section-title{
+    transition:none!important;
+  }
+}
