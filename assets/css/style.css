@@ -445,3 +445,11 @@ button:active,.primary-action:active{transform:scale(.97)}
 :root[data-theme="light"] .access-gate-card{background:#fff;color:#202127;border-color:#dfe1e6;}
 :root[data-theme="light"] .access-gate-card h1{color:#202127;}
 :root.reduce-motion .access-loading,:root.reduce-motion .process-step.is-active .process-step-icon{animation:none!important;}
+
+
+.personal-activity-feed{display:grid;gap:9px;}
+.personal-activity-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);min-width:0;}
+.personal-activity-main{display:grid;gap:4px;min-width:0;}
+.personal-activity-item strong{font-size:11px;color:var(--text);overflow-wrap:anywhere;}
+.personal-activity-item small,.personal-activity-item time{font-size:10px;color:var(--muted);}
+.personal-activity-item time{white-space:nowrap;}
