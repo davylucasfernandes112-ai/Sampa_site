@@ -245,3 +245,54 @@ button:active,.primary-action:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Meu Painel: grade fixa 2x2, com expansão proporcional sem reordenar os cards. */
+#page-inicio .stats-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  grid-auto-flow:row;
+  aspect-ratio:1/1;
+  gap:14px;
+  align-items:stretch;
+}
+#page-inicio .stats-grid .dashboard-interactive-card{
+  min-width:0;
+  min-height:0;
+  height:100%;
+  aspect-ratio:auto;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:clamp(10px,2vw,18px);
+}
+#page-inicio .stats-grid.has-expanded-card{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#page-inicio .stats-grid.has-expanded-card:has(.dashboard-interactive-card.is-expanded:nth-child(1)){grid-template-columns:1.28fr .82fr;grid-template-rows:1.28fr .82fr}
+#page-inicio .stats-grid.has-expanded-card:has(.dashboard-interactive-card.is-expanded:nth-child(2)){grid-template-columns:.82fr 1.28fr;grid-template-rows:1.28fr .82fr}
+#page-inicio .stats-grid.has-expanded-card:has(.dashboard-interactive-card.is-expanded:nth-child(3)){grid-template-columns:1.28fr .82fr;grid-template-rows:.82fr 1.28fr}
+#page-inicio .stats-grid.has-expanded-card:has(.dashboard-interactive-card.is-expanded:nth-child(4)){grid-template-columns:.82fr 1.28fr;grid-template-rows:.82fr 1.28fr}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-expanded{
+  grid-column:auto;
+  grid-row:auto;
+  min-height:0;
+  padding:clamp(13px,2.5vw,23px);
+  transform:none;
+}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-expanded>strong{font-size:clamp(30px,4vw,48px);margin:10px 0 4px}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-shrunk{min-height:0;padding:9px;transform:none}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-shrunk .stat-top{font-size:9px}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-shrunk .stat-icon{font-size:12px}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-shrunk>strong{font-size:clamp(15px,2vw,20px);margin:5px 0 1px}
+#page-inicio .stats-grid.has-expanded-card .dashboard-interactive-card.is-shrunk>small{font-size:8px;line-height:1.25}
+.avatar{overflow:hidden;flex:0 0 34px}
+.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media(max-width:900px){
+  #page-inicio .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  #page-inicio .stats-grid.has-expanded-card{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  #page-inicio .stats-grid{gap:9px}
+  #page-inicio .stats-grid .dashboard-interactive-card{padding:10px}
+}
