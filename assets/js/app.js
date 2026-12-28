@@ -1141,7 +1141,8 @@
     });
     if (!API_BASE_URL) {
       showAccessGate("Serviço indisponível", "A autenticação não pode ser iniciada porque a API não está configurada.");
-      if (accessGateLogin) accessGateLogin.disabled = true;
+      if (accessGateLogin) { accessGateLogin.hidden = false; accessGateLogin.disabled = true; }
+      if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       return;
     }
 
