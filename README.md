@@ -1,34 +1,29 @@
 # Central da Staff | Sampa
 
-Estrutura visual inicial do portal interno da equipe Staff da Sampa.
+Portal interno da equipe Staff da Sampa, com autenticação Discord e integração com a API hospedada.
 
 ## Tecnologias
 - HTML sem framework
-- CSS responsivo
+- CSS responsivo com temas escuro e claro
 - JavaScript puro
-- Sem dependências de build
+- API do Assistente Sampa hospedada em Bot-Hosting
 - Publicação estática pelo GitHub Pages
 
 ## Estrutura
-- `index.html`: navegação e páginas-base
-- `assets/css/style.css`: identidade visual e layout responsivo
-- `assets/js/app.js`: navegação, notificações demonstrativas e gráficos interativos
+- `index.html`: estrutura, navegação e páginas do portal
+- `assets/css/style.css`: identidade visual, componentes, temas e responsividade
+- `assets/js/app.js`: autenticação, navegação, dados, gráficos e operações da Central
+- `assets/js/config.js`: URL pública da API (não contém credenciais)
 
-## Páginas preparadas
-- Meu Painel
-- Central de Tickets
-- Auditoria
-- Rankings
-- Equipe
-- Comunicados
-- Avaliações
-- Sugestões para o bot
-
-## Estado atual
-Esta versão é uma demonstração visual. Os gráficos usam valores fictícios para permitir testar a interação. Não existe conexão com Discord, Assistente Sampa, API ou banco de dados. As páginas de dados reais exibem estados vazios até a integração.
+## Áreas
+- Meu Painel, atividade pessoal e comunicados
+- Central de Tickets, estatísticas e rankings
+- Auditoria e diretório da equipe
+- Sugestões para o bot e avaliações
+- Funções administrativas e ferramentas de autoridade, conforme as permissões retornadas pela API
 
 ## Segurança
-Não coloque tokens, chaves, senhas, variáveis privadas ou credenciais neste repositório público. Login, autorização por cargos e operações administrativas deverão ser implementados no backend, nunca confiando em permissões enviadas pelo navegador.
+O navegador não é a fonte de autorização. Toda rota administrativa deve validar a sessão e as permissões no backend. Não armazene tokens, chaves, senhas ou credenciais neste repositório. A sessão atual é mantida no armazenamento local do navegador; proteja todos os pontos de entrada contra XSS e mantenha validação e autorização no servidor.
 
 ## Publicação
-O GitHub Pages publica a branch `Botsampa`, pasta `/(root)`.
+O GitHub Pages publica a branch `Botsampa`, pasta raiz. A URL da API é pública e não deve conter segredos.
