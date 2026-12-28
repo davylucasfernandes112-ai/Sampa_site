@@ -1188,14 +1188,14 @@
       if (controlNavLink) controlNavLink.hidden = !staffIsAdmin;
       if (adminControlSection) adminControlSection.hidden = !staffIsAdmin;
       if (creatorControlSection) creatorControlSection.hidden = !staffIsAuthority;
+      all(".admin-nav-link").forEach(function (link) { link.hidden = !staffIsAdmin; });
       all(".authority-nav-link").forEach(function (link) { link.hidden = !staffIsAuthority; });
       if (byId("authorityNavCaption")) byId("authorityNavCaption").hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
-      await loadTicketSummary("daily", true);
-      await loadAnnouncements(false);
+      await Promise.allSettled([loadTicketSummary("daily", true), loadAnnouncements(false)]);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
