@@ -517,3 +517,31 @@ button:active,.primary-action:active{transform:scale(.97)}
     transition:none!important;
   }
 }
+
+
+/* Revisão visual: navegação rolável e controles de gráficos responsivos. */
+.sidebar{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#45464d transparent;
+}
+.nav-group{flex:0 0 auto;}
+.sidebar-bottom{flex:0 0 auto;}
+@media(max-width:760px){
+  .sidebar{height:100dvh;padding-bottom:max(16px,env(safe-area-inset-bottom));}
+  .sidebar-bottom{margin-top:22px;}
+  #page-tickets .chart-card .panel-heading{
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+  #page-tickets .period-switch{max-width:100%;}
+  #page-tickets .period-button{min-height:34px;}
+  #page-tickets .donut-layout{min-width:0;}
+}
+@media(max-width:420px){
+  #page-tickets .donut-layout{flex-direction:column;align-items:center;}
+  #page-tickets .donut-legend{width:100%;min-width:0;}
+  #page-tickets .chart-card{padding:14px;}
+}
