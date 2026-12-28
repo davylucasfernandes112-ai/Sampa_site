@@ -1469,6 +1469,26 @@
               controlFeedback("Cadastro de ID atualizado.",false);controlIdSearchButton.click();
             }catch(error){controlFeedback("Falha ao alterar ID: "+error.message,true);}
           }
+        },{
+          label:"Vincular conta",onClick:async function(){
+            var altId=window.prompt("ID Discord da conta alternativa:");if(!altId)return;
+            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
+            if(!window.confirm("Vincular "+altId+" ao grupo de "+record.primaryDiscordId+"?"))return;
+            try{
+              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_link",primaryDiscordId:record.primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
+              controlFeedback("Conta vinculada. Consulte o histórico para conferir a operação.",false);controlIdSearchButton.click();
+            }catch(error){controlFeedback("Falha ao vincular conta: "+error.message,true);}
+          }
+        },{
+          label:"Desvincular conta",disabled:record.linkedAccountIds.length<2,onClick:async function(){
+            var altId=window.prompt("ID Discord da conta alternativa a desvincular:");if(!altId)return;
+            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
+            if(!window.confirm("Desvincular "+altId+" do grupo de "+record.primaryDiscordId+"?"))return;
+            try{
+              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_unlink",primaryDiscordId:record.primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
+              controlFeedback("Conta desvinculada.",false);controlIdSearchButton.click();
+            }catch(error){controlFeedback("Falha ao desvincular conta: "+error.message,true);}
+          }
         }]));
       });
     }catch(error){box.textContent="Falha na pesquisa: "+error.message;}
