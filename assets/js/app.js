@@ -1554,6 +1554,15 @@
             }catch(error){controlFeedback("Falha ao alterar ID: "+error.message,true);}
           }
         },{
+          label:"Excluir cadastro",onClick:async function(){
+            var reason=window.prompt("Motivo obrigatório para excluir o cadastro e liberar o ID:");if(!reason||!reason.trim())return;
+            if(!window.confirm("Excluir definitivamente o registro de ID "+record.playerId+" de "+record.discordId+"?"))return;
+            try{
+              await staffApiRequest("/api/v1/control/ids/delete",{method:"POST",body:{targetDiscordId:record.discordId,reason:reason.trim()}});
+              controlFeedback("Cadastro excluído e ID liberado.",false);controlIdSearchButton.click();
+            }catch(error){controlFeedback("Falha ao excluir cadastro: "+error.message,true);}
+          }
+        },{
           label:"Vincular conta",onClick:async function(){
             var altId=window.prompt("ID Discord da conta alternativa:");if(!altId)return;
             var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
