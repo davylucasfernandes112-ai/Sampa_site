@@ -949,8 +949,27 @@
 
   async function initializeStaffPortal() {
     var loginButton = byId("discordLoginButton");
+    var accessGate = byId("accessGate");
+    var accessGateTitle = byId("accessGateTitle");
+    var accessGateMessage = byId("accessGateMessage");
+    var accessGateLogin = byId("accessGateLogin");
+    var appShell = document.querySelector(".app-shell");
+    function showAccessGate(title, message) {
+      if (appShell) appShell.hidden = true;
+      if (accessGate) accessGate.hidden = false;
+      if (accessGateTitle && title) accessGateTitle.textContent = title;
+      if (accessGateMessage && message) accessGateMessage.textContent = message;
+    }
     setPortalConnectionState(false);
-    if (!API_BASE_URL) return;
+    showAccessGate("Acesso restrito", "Entre com sua conta Discord para confirmar seu cargo na equipe.");
+    if (accessGateLogin) accessGateLogin.addEventListener("click", function () {
+      if (API_BASE_URL) window.location.href = API_BASE_URL + "/auth/discord";
+    });
+    if (!API_BASE_URL) {
+      showAccessGate("Serviço indisponível", "A autenticação não pode ser iniciada porque a API não está configurada.");
+      if (accessGateLogin) accessGateLogin.disabled = true;
+      return;
+    }
 
     var fragment = new URLSearchParams(window.location.hash.slice(1));
     if (fragment.get("auth") === "exchange" && fragment.get("code")) {
@@ -970,10 +989,14 @@
       var authState = fragment.get("auth");
       history.replaceState(null, "", window.location.pathname + window.location.search);
       if (loginButton) loginButton.textContent = authState === "not_staff" ? "Acesso restrito" : "Falha no login";
+      showAccessGate(authState === "not_staff" ? "Acesso não autorizado" : "Falha na autenticação", authState === "not_staff" ? "Sua conta não possui o cargo exigido na equipe da Sampa." : "Não foi possível concluir a autenticação. Tente novamente.");
       return;
     }
 
-    if (!staffSessionToken) return;
+    if (!staffSessionToken) {
+      showAccessGate("Acesso restrito", "Entre com sua conta Discord para confirmar se você possui o cargo Equipe Staff.");
+      return;
+    }
     try {
       var profile = await staffApiRequest("/api/v1/auth/me");
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
@@ -981,6 +1004,8 @@
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
       setPortalConnectionState(true, profile.user && profile.user.username);
+      if (accessGate) accessGate.hidden = true;
+      if (appShell) appShell.hidden = false;
       await loadTicketSummary("daily", true);
       await loadAnnouncements(false);
       var activePage = window.location.hash.slice(1);
@@ -993,6 +1018,7 @@
       staffSessionToken = null;
       staffIsAdmin = false;
       setPortalConnectionState(false);
+      showAccessGate(error.status === 401 ? "Acesso não autorizado" : "Não foi possível validar o acesso", error.status === 401 ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário." : "O Discord não pôde confirmar suas permissões. Por segurança, o acesso permanece bloqueado.");
       console.error("[Central da Staff] Sessão não validada:", error.message);
     }
   }
