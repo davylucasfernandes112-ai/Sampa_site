@@ -429,15 +429,14 @@
       row.title=event.details||"";body.appendChild(row);
     });
   }
-  async function loadAudit() {
+  async function loadAudit(silent) {
     if(!staffApiConnected)return;
-    var body=byId("auditTableBody");if(body)body.textContent="Carregando registros...";
+    var body=byId("auditTableBody");if(body&&!silent&&!auditCache)body.textContent="Carregando registros...";
     try{
       var params=new URLSearchParams({system:(byId("auditSystem")||{}).value||"all",result:(byId("auditResult")||{}).value||"all",q:(byId("auditSearch")||{}).value||""});
       auditCache=await staffApiRequest("/api/v1/audit?"+params.toString());renderAudit(auditCache);
     }catch(error){console.error("[Central da Staff] Falha ao carregar auditoria:",error.message);if(body)body.textContent="Não foi possível carregar a auditoria agora.";}
   }
-  var refreshAuditButton=byId("refreshAuditButton");if(refreshAuditButton)refreshAuditButton.addEventListener("click",loadAudit);
   ["auditSystem","auditResult"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
@@ -469,8 +468,6 @@
     try{announcementCache=await staffApiRequest("/api/v1/announcements"+(force?"?refresh=1":""));renderAnnouncements(announcementCache);}
     catch(error){console.error("[Central da Staff] Falha ao carregar comunicados:",error.message);if(container)container.textContent="Não foi possível carregar os comunicados. Verifique as permissões do canal.";}
   }
-  var refreshAnnouncementsButton=byId("refreshAnnouncementsButton");if(refreshAnnouncementsButton)refreshAnnouncementsButton.addEventListener("click",function(){announcementCache=null;loadAnnouncements(true);});
-  var dashboardRefresh=byId("dashboardAnnouncementsRefresh");if(dashboardRefresh)dashboardRefresh.addEventListener("click",function(){announcementCache=null;loadAnnouncements(true);});
   var notificationAllLink=byId("notificationAllLink");if(notificationAllLink)notificationAllLink.addEventListener("click",function(event){event.preventDefault();openPage("comunicados");});
 
   function renderTeamDirectory(data) {
@@ -643,6 +640,33 @@
     renderTicketRanking(data.ranking || []);
   }
 
+  var realtimeSyncTimer = null;
+  var realtimeSyncRunning = false;
+  async function syncLiveModules() {
+    if (!staffApiConnected || realtimeSyncRunning || document.visibilityState === "hidden") return;
+    realtimeSyncRunning = true;
+    try {
+      var requests = [
+        loadAudit(true),
+        loadAnnouncements(false),
+        loadTicketSummary(activeLinePeriod, true)
+      ];
+      if (activeDonutPeriod !== activeLinePeriod) {
+        requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
+      }
+      await Promise.allSettled(requests);
+    } finally {
+      realtimeSyncRunning = false;
+    }
+  }
+  function startRealtimeSync() {
+    if (realtimeSyncTimer) window.clearInterval(realtimeSyncTimer);
+    realtimeSyncTimer = window.setInterval(syncLiveModules, 10000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") syncLiveModules();
+    });
+  }
+
   async function initializeStaffPortal() {
     var loginButton = byId("discordLoginButton");
     setPortalConnectionState(false);
@@ -678,6 +702,7 @@
       await loadAnnouncements(false);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
+      startRealtimeSync();
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
