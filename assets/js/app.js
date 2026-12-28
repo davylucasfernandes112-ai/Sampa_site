@@ -1389,7 +1389,7 @@
       var detail=(ticket.categoryLabel||"Sem categoria")+" · "+ticket.status;
       box.appendChild(controlRow(label,detail,[{
         label:closed?"Reabrir":"Forçar fechamento",
-        disabled:!closed&&!ticket.channelId,
+        disabled:!closed&&(!ticket.channelId||ticket.status==="closing"),
         onClick:async function(){
           var reason=window.prompt("Informe o motivo da ação administrativa:");if(!reason||!reason.trim())return;
           if(!window.confirm((closed?"Reabrir":"Forçar fechamento")+" o ticket #"+ticket.ticketNumber+"?"))return;
