@@ -545,3 +545,29 @@ button:active,.primary-action:active{transform:scale(.97)}
   #page-tickets .donut-legend{width:100%;min-width:0;}
   #page-tickets .chart-card{padding:14px;}
 }
+
+
+/* Contraste consistente dos detalhes dos gráficos no tema claro. */
+:root[data-theme="light"] .chart-modal-card{
+  background:#fff;
+  border-color:#dfe1e6;
+  box-shadow:0 18px 58px rgba(25,28,35,.2);
+}
+:root[data-theme="light"] .chart-modal-card h2{color:#202127;}
+:root[data-theme="light"] .chart-modal-subtitle,
+:root[data-theme="light"] .chart-modal-row span{color:#626671;}
+:root[data-theme="light"] .chart-modal-row{
+  background:#f5f6f8;
+  border-color:#e1e3e8;
+}
+:root[data-theme="light"] .chart-modal-row strong{color:#252730;}
+:root[data-theme="light"] .chart-modal-close{
+  background:#f0f1f4;
+  color:#30323a;
+  border-color:#dfe1e6;
+}
+:root[data-theme="light"] .donut-legend span,
+:root[data-theme="light"] .chart-legend,
+:root[data-theme="light"] .chart-footnote{color:#626671;}
+:root[data-theme="light"] .donut-legend b{color:#30323a;}
+:root[data-theme="light"] .grid-lines path{stroke:#dfe1e6;}
