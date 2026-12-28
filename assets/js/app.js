@@ -1491,6 +1491,7 @@
         ["Discord",runtime.discordReady?"Conectado":"Desconectado"],
         ["Latência",Number.isFinite(runtime.discordPing)?runtime.discordPing+" ms":"Indisponível"],
         ["MongoDB",runtime.databaseConnected?"Conectado":"Desconectado"],
+        ["API da hospedagem",runtime.hostingConfigured?"Configurada":"Pendente de configuração"],
         ["Manutenção",state.maintenance?"Ativada":"Desativada"]
       ].forEach(function(item){box.appendChild(controlRow(item[0],item[1]));});
     }
@@ -1523,11 +1524,19 @@
     var reason=window.prompt("Justificativa obrigatória para esta ação:");
     if(!reason||!reason.trim())return;
     var label=action==="shutdown"?"desligar":"reiniciar";
-    if(!window.confirm("Tem certeza de que deseja "+label+" o Assistente Sampa?"))return;
+    if(!window.confirm("Confirmar "+label+" a implantação real na Bot-Hosting?"))return;
     try{
-      await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason:reason.trim()}});
-      controlFeedback("Solicitação enviada. O processo será encerrado e a hospedagem decidirá se deve reiniciá-lo.",false);
-    }catch(error){controlFeedback("Falha ao solicitar ação: "+error.message,true);}
+      var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason:reason.trim()}});
+      var hosting=result.hosting||{};
+      var state=hosting.state||"não informado";
+      if(hosting.confirmed){
+        controlFeedback(action==="restart"
+          ?"Bot-Hosting confirmou a reinicialização. Estado: "+state+"."
+          :"Bot-Hosting confirmou a parada. Estado: "+state+".",false);
+      }else{
+        controlFeedback("Bot-Hosting aceitou a solicitação, mas ainda não confirmou o estado final ("+state+").",false);
+      }
+    }catch(error){controlFeedback("Falha na ação da Bot-Hosting: "+error.message,true);}
   }
   var restartBotButton=byId("restartBotButton");
   var shutdownBotButton=byId("shutdownBotButton");
