@@ -115,12 +115,14 @@
   async function runProcess(title, steps, task, successMessage, linkBuilder) {
     var ui = openProcessModal(title, "Preparando operação...", steps);
     try {
-      var operation = Promise.resolve().then(task);
+      var operation = Promise.resolve().then(task).then(function (value) { return { value: value }; }, function (error) { return { error: error }; });
       for (var i = 0; i < steps.length; i++) {
         if (ui) ui.update(i);
         await new Promise(function (resolve) { window.setTimeout(resolve, 520); });
       }
-      var result = await operation;
+      var settled = await operation;
+      if (settled.error) throw settled.error;
+      var result = settled.value;
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
       return result;
     } catch (error) {
