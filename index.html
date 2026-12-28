@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-card-square2x2-suggestion-wrap1">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-communications-layout3">
 </head>
 <body>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -40,7 +40,6 @@
         <span class="nav-caption">EQUIPE</span>
         <button class="nav-link" data-page="equipe"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipe</button>
         <button class="nav-link" data-page="comunicados"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Comunicados</button>
-        <button class="nav-link" data-page="avaliacoes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>Avaliações</button>
         <button class="nav-link" data-page="sugestoes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.9.7-1.3 1.5-1.5 2.5h-4c-.2-1-.6-1.8-1.5-2.5Z"/></svg>Sugestões para o bot</button>
       </div>
 
@@ -75,16 +74,16 @@
           </div>
 
           <div class="welcome-card">
-            <div><span class="welcome-kicker">CENTRAL DA STAFF</span><h2>Bem-vindo à sua central.</h2><p>Seu espaço para acompanhar atendimentos, comunicados, avaliações e novidades da equipe.</p></div>
+            <div><span class="welcome-kicker">CENTRAL DA STAFF</span><h2>Bem-vindo à sua central.</h2><p>Seu espaço para acompanhar atendimentos, comunicados e novidades da equipe.</p></div>
             <div class="welcome-symbol" aria-hidden="true">S<span>.</span></div>
           </div>
 
           <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Indicadores sincronizados com os registros do Assistente Sampa.</p></div></div>
           <div class="stats-grid">
-            <article class="stat-card dashboard-interactive-card" data-expandable-card role="button" tabindex="0" aria-pressed="false"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Tickets atendidos sob sua responsabilidade</small></article>
-            <article class="stat-card dashboard-interactive-card" data-expandable-card role="button" tabindex="0" aria-pressed="false"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/></svg></span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
-            <article class="stat-card dashboard-interactive-card" data-expandable-card role="button" tabindex="0" aria-pressed="false"><div class="stat-top"><span>Participações</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="personalParticipationCount">--</strong><small>Colaborações em tickets</small></article>
-            <article class="stat-card dashboard-interactive-card" data-expandable-card role="button" tabindex="0" aria-pressed="false"><div class="stat-top"><span>Novidades</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span></div><strong id="announcementCount">--</strong><small>Comunicados da Staff</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Tickets atendidos sob sua responsabilidade</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/></svg></span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Participações</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="personalParticipationCount">--</strong><small>Colaborações em tickets</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Novidades</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span></div><strong id="announcementCount">--</strong><small>Comunicados da Staff</small></article>
           </div>
 
           <div class="dashboard-grid">
@@ -126,31 +125,14 @@
         <section class="page" id="page-auditoria">
           <div class="page-heading"><div><p class="eyebrow">SEGURANÇA E RASTREABILIDADE</p><h1>Auditoria</h1><p class="muted">Eventos disponíveis dos sistemas de Tickets, Whitelist e IDs.</p></div></div>
           <div class="stats-grid three"><article class="stat-card"><div class="stat-top"><span>Registros</span></div><strong id="auditTotal">--</strong><small>Fontes integradas</small></article><article class="stat-card"><div class="stat-top"><span>Hoje</span></div><strong id="auditToday">--</strong><small>Eventos registrados hoje</small></article><article class="stat-card"><div class="stat-top"><span>Falhas/negados</span></div><strong id="auditFailures">--</strong><small>Eventos identificados</small></article></div>
-          <article class="panel-card"><div class="panel-heading"><div><h2>Registros de auditoria</h2><p class="muted">Os filtros consultam os registros reais disponíveis no bot.</p></div><span class="tag beta-tag">DADOS REAIS</span></div><div class="filter-row"><input id="auditSearch" type="search" placeholder="Pesquisar usuário ou operação..." aria-label="Pesquisar auditoria"><select id="auditSystem"><option value="all">Todos os sistemas</option><option value="tickets">Tickets</option><option value="whitelist">Whitelist</option><option value="ids">IDs</option></select><select id="auditResult"><option value="all">Todos os resultados</option><option value="failed">Falhas/negados</option><option value="ok">Demais resultados</option></select></div><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Usuário/Alvo</th><th>Sistema</th><th>Ação</th><th>Resultado</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="5" class="table-empty">Entre com sua conta Discord para carregar os registros.</td></tr></tbody></table></div><p class="muted audit-note">A auditoria ainda não representa todos os passos internos de cada sistema. Ações sem registro persistido não aparecem nesta lista.</p></article>
+          <article class="panel-card"><div class="panel-heading"><div><h2>Registros de auditoria</h2><p class="muted">Os filtros consultam os registros reais disponíveis no bot.</p></div></div><div class="filter-row"><input id="auditSearch" type="search" placeholder="Pesquisar usuário ou operação..." aria-label="Pesquisar auditoria"><select id="auditSystem"><option value="all">Todos os sistemas</option><option value="tickets">Tickets</option><option value="whitelist">Whitelist</option><option value="ids">IDs</option></select><select id="auditResult"><option value="all">Todos os resultados</option><option value="failed">Falhas/negados</option><option value="ok">Demais resultados</option></select></div><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Usuário/Alvo</th><th>Sistema</th><th>Ação</th><th>Resultado</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="5" class="table-empty">Entre com sua conta Discord para carregar os registros.</td></tr></tbody></table></div><p class="muted audit-note">A auditoria ainda não representa todos os passos internos de cada sistema. Ações sem registro persistido não aparecem nesta lista.</p></article>
         </section>
 
         <section class="page" id="page-rankings"><div class="page-heading"><div><p class="eyebrow">DESEMPENHO</p><h1>Rankings</h1><p class="muted">Atendimentos sob responsabilidade de cada membro e participações registradas.</p></div><span class="tag beta-tag">ÚLTIMOS 7 DIAS</span></div><article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Os números consideram o responsável registrado no ticket.</p></div></div><div id="fullRankingList" class="ranking-list"><div class="ranking-empty">Entre com sua conta Discord para carregar o ranking.</div></div></article></section>
 
         <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
-        <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Publicações do canal oficial da equipe, com resumos e acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
-        <section class="page" id="page-avaliacoes">
-          <div class="page-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h1>Avaliações</h1><p class="muted">Feedbacks administrativos, histórico e evolução individual.</p></div></div>
-          <article class="panel-card" id="evaluationAdminPanel" hidden>
-            <div class="panel-heading"><div><h2>Registrar avaliação</h2><p class="muted">Disponível apenas para Administração.</p></div></div>
-            <form id="evaluationForm" class="portal-form">
-              <label for="evaluationTargetId">ID Discord do membro avaliado</label>
-              <input id="evaluationTargetId" name="targetUserId" inputmode="numeric" maxlength="20" placeholder="ID do membro da Staff" required>
-              <label for="evaluationFeedback">Feedback administrativo</label>
-              <textarea id="evaluationFeedback" name="feedback" maxlength="3000" rows="4" placeholder="Registre o feedback que ficará visível ao membro." required></textarea>
-              <label for="evaluationPrivateNote">Observação privada (somente Administração)</label>
-              <textarea id="evaluationPrivateNote" name="privateNote" maxlength="3000" rows="3" placeholder="Contexto interno, não visível ao membro avaliado."></textarea>
-              <div class="form-actions"><button class="primary-action" type="submit" id="evaluationSubmitButton">Salvar avaliação</button><small id="evaluationFormStatus" role="status"></small></div>
-            </form>
-          </article>
-          <div class="section-title"><div><h2 id="evaluationListTitle">Meu histórico</h2><p class="muted">Registros em ordem cronológica, com feedbacks e observações conforme sua permissão.</p></div></div>
-          <div id="evaluationList" class="record-list"><div class="panel-card empty-state"><strong>Entre com Discord para consultar suas avaliações.</strong></div></div>
-        </section>
+        <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos oficiais publicados no canal da equipe, com acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
         <section class="page" id="page-sugestoes">
           <div class="page-heading"><div><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias para melhorar o Assistente Sampa.</p></div></div>
           <article class="panel-card">
@@ -175,6 +157,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-card-square2x2-suggestion-wrap1" defer></script>
+  <script src="assets/js/app.js?v=staff-communications-layout3" defer></script>
 </body>
 </html>
