@@ -934,6 +934,45 @@
     renderTicketRanking(data.ranking || []);
   }
 
+  function setExpandedDashboardCard(selectedCard) {
+    var grid = document.querySelector("#page-inicio .stats-grid");
+    if (!grid) return;
+    var cards = Array.from(grid.querySelectorAll("[data-expandable-card]"));
+    var selected = selectedCard && selectedCard.classList.contains("is-expanded") ? null : selectedCard;
+    grid.classList.toggle("has-expanded-card", Boolean(selected));
+    cards.forEach(function (card) {
+      var expanded = card === selected;
+      card.classList.toggle("is-expanded", expanded);
+      card.classList.toggle("is-shrunk", Boolean(selected) && !expanded);
+      card.setAttribute("aria-pressed", expanded ? "true" : "false");
+    });
+  }
+
+  var dashboardStatsGrid = document.querySelector("#page-inicio .stats-grid");
+  if (dashboardStatsGrid) {
+    dashboardStatsGrid.addEventListener("click", function (event) {
+      var card = event.target.closest("[data-expandable-card]");
+      if (card && dashboardStatsGrid.contains(card)) {
+        event.stopPropagation();
+        setExpandedDashboardCard(card);
+      }
+    });
+    dashboardStatsGrid.addEventListener("keydown", function (event) {
+      var card = event.target.closest("[data-expandable-card]");
+      if (!card) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setExpandedDashboardCard(card);
+      }
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (!dashboardStatsGrid.contains(event.target)) setExpandedDashboardCard(null);
+    }, true);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setExpandedDashboardCard(null);
+    });
+  }
+
   var realtimeSyncTimer = null;
   var realtimeSyncRunning = false;
   async function syncLiveModules() {
