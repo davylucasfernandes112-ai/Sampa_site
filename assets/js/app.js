@@ -467,20 +467,20 @@
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
   function appendAnnouncementContent(container, content) {
-    String(content || "").split(/\\r?\\n/).forEach(function (line) {
+    String(content || "").split(/\r?\n/).forEach(function (line) {
       var value = line.trim();
       if (!value) { container.appendChild(document.createElement("br")); return; }
       if (value.startsWith("### ")) { var h = document.createElement("h3"); h.textContent = value.slice(4); container.appendChild(h); return; }
-      if (/^[-*]\\s+/.test(value)) {
+      if (/^[-*]\s+/.test(value)) {
         var list = container.lastElementChild;
         if (!list || list.tagName !== "UL") { list = document.createElement("ul"); container.appendChild(list); }
-        var li = document.createElement("li"); appendAnnouncementInline(li, value.replace(/^[-*]\\s+/, "")); list.appendChild(li); return;
+        var li = document.createElement("li"); appendAnnouncementInline(li, value.replace(/^[-*]\s+/, "")); list.appendChild(li); return;
       }
       var p = document.createElement("p"); p.style.margin = "0"; appendAnnouncementInline(p, value); container.appendChild(p);
     });
   }
   function appendAnnouncementInline(parent, value) {
-    String(value).split(/(\\*\\*[^*]+\\*\\*)/g).forEach(function (part) {
+    String(value).split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
       if (part.startsWith("**") && part.endsWith("**") && part.length > 4) { var strong = document.createElement("strong"); strong.textContent = part.slice(2,-2); parent.appendChild(strong); }
       else parent.appendChild(document.createTextNode(part));
     });
