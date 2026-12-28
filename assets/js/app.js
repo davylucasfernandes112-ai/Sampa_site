@@ -584,7 +584,7 @@
     if (!API_BASE_URL) throw new Error("API_NOT_CONFIGURED");
     var requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
     var method = String(requestOptions.method || "GET").toUpperCase();
-    var autoProcess = method !== "GET" && !window.__sampaProcessActive && !/\\/auth\\/(exchange|logout)/.test(path);
+    var autoProcess = method !== "GET" && !window.__sampaProcessActive && !/\/auth\/(exchange|logout)/.test(path);
     var processUi = autoProcess ? openProcessModal("Processando ação", "A Central está executando sua solicitação.", ["Validando solicitação", "Executando ação", "Confirmando resultado"]) : null;
     if (staffSessionToken) requestOptions.headers.Authorization = "Bearer " + staffSessionToken;
     if (requestOptions.body && typeof requestOptions.body !== "string") {
