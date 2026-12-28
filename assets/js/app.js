@@ -1849,7 +1849,7 @@
       if(!Array.isArray(data.records) || !data.records.length){box.textContent="Nenhum cadastro encontrado.";return;}
       data.records.filter(function(record){return record&&typeof record==="object";}).forEach(function(record){
         var linkedAccountIds=Array.isArray(record.linkedAccountIds)?record.linkedAccountIds:[];
-        var primaryDiscordId=primaryDiscordId||record.discordId||"";
+        var primaryDiscordId=record.primaryDiscordId||record.discordId||"";
         box.appendChild(controlRow(record.displayName||record.username||record.discordId||"Cadastro sem nome","ID "+(record.playerId||"não informado")+" · Discord "+(record.discordId||"não informado")+" · Contas vinculadas: "+linkedAccountIds.length,[{
           label:"Alterar ID",onClick:async function(){
             var playerId=window.prompt("Novo ID numérico:",record.playerId);if(!playerId)return;
