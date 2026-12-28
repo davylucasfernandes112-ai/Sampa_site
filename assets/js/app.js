@@ -146,13 +146,14 @@
     };
   }
   async function runProcess(title, steps, task, successMessage, linkBuilder) {
-    var ui = openProcessModal(title, "Preparando operação...", steps);
+    var ui = openProcessModal(title, "Executando a solicitação e aguardando a confirmação da API.", [
+      "Aguardando a confirmação da operação"
+    ]);
     try {
       window.__sampaProcessActive = true;
       if (ui) ui.update(0);
       var result = await task();
       window.__sampaProcessActive = false;
-      if (ui) { for (var i = 0; i < steps.length; i++) ui.update(i); }
       if (ui) ui.finish(successMessage || "Operação concluída.", linkBuilder ? linkBuilder(result) : null);
       else showActionToast(successMessage || "Ação concluída com sucesso.", false);
       return result;
@@ -1846,8 +1847,10 @@
     try{
       var data=await staffApiRequest("/api/v1/control/ids?q="+encodeURIComponent(q));box.replaceChildren();
       if(!Array.isArray(data.records) || !data.records.length){box.textContent="Nenhum cadastro encontrado.";return;}
-      data.records.forEach(function(record){
-        box.appendChild(controlRow(record.displayName||record.username||record.discordId,"ID "+record.playerId+" · Discord "+record.discordId+" · Contas vinculadas: "+record.linkedAccountIds.length,[{
+      data.records.filter(function(record){return record&&typeof record==="object";}).forEach(function(record){
+        var linkedAccountIds=Array.isArray(record.linkedAccountIds)?record.linkedAccountIds:[];
+        var primaryDiscordId=primaryDiscordId||record.discordId||"";
+        box.appendChild(controlRow(record.displayName||record.username||record.discordId||"Cadastro sem nome","ID "+(record.playerId||"não informado")+" · Discord "+(record.discordId||"não informado")+" · Contas vinculadas: "+linkedAccountIds.length,[{
           label:"Alterar ID",onClick:async function(){
             var playerId=window.prompt("Novo ID numérico:",record.playerId);if(!playerId)return;
             var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
@@ -1870,19 +1873,19 @@
           label:"Vincular conta",onClick:async function(){
             var altId=window.prompt("ID Discord da conta alternativa:");if(!altId)return;
             var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Vincular "+altId+" ao grupo de "+record.primaryDiscordId+"?"))return;
+            if(!window.confirm("Vincular "+altId+" ao grupo de "+primaryDiscordId+"?"))return;
             try{
-              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_link",primaryDiscordId:record.primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
+              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_link",primaryDiscordId:primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
               controlFeedback("Conta vinculada. Consulte o histórico para conferir a operação.",false);controlIdSearchButton.click();
             }catch(error){controlFeedback("Falha ao vincular conta: "+error.message,true);}
           }
         },{
-          label:"Desvincular conta",disabled:record.linkedAccountIds.length<2,onClick:async function(){
+          label:"Desvincular conta",disabled:linkedAccountIds.length<2,onClick:async function(){
             var altId=window.prompt("ID Discord da conta alternativa a desvincular:");if(!altId)return;
             var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Desvincular "+altId+" do grupo de "+record.primaryDiscordId+"?"))return;
+            if(!window.confirm("Desvincular "+altId+" do grupo de "+primaryDiscordId+"?"))return;
             try{
-              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_unlink",primaryDiscordId:record.primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
+              await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_unlink",primaryDiscordId:primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
               controlFeedback("Conta desvinculada.",false);controlIdSearchButton.click();
             }catch(error){controlFeedback("Falha ao desvincular conta: "+error.message,true);}
           }
