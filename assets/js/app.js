@@ -41,6 +41,8 @@
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
+    if (page === "avaliacoes" && staffApiConnected) loadEvaluations();
+    if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page === "tickets") {
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
@@ -113,6 +115,7 @@
   var staffSessionToken = localStorage.getItem("sampaStaffSession");
   var staffApiConnected = false;
   var staffUserId = null;
+  var staffIsAdmin = false;
   var ticketSummaryCache = {};
   var teamDirectoryCache = null;
 
@@ -440,27 +443,130 @@
   ["auditSystem","auditResult"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
-  function createAnnouncementCard(item, compact){
-    var card=document.createElement("article");card.className=compact?"announcement-card announcement-card-compact":"panel-card announcement-card";
-    var top=document.createElement("div");top.className="announcement-meta";
-    var author=document.createElement("strong");author.textContent=item.author||"Membro da equipe";
-    var date=document.createElement("time");date.textContent=formatAuditDate(item.createdAt);
-    top.appendChild(author);top.appendChild(date);
-    var summary=document.createElement("p");summary.className="announcement-summary";summary.textContent=item.summary||item.content||"Sem conteúdo textual.";
-    var mode=document.createElement("small");mode.className="announcement-mode";mode.textContent=item.summaryMode==="IA"?"Resumo por IA":"Prévia do comunicado";
-    var link=document.createElement("a");link.className="announcement-link";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir mensagem no Discord";
-    card.appendChild(top);card.appendChild(summary);card.appendChild(mode);card.appendChild(link);return card;
+  function createAnnouncementCard(item, compact) {
+    var card = document.createElement("article");
+    card.className = compact ? "announcement-card announcement-card-compact" : "panel-card announcement-card";
+    var top = document.createElement("div");
+    top.className = "announcement-meta";
+    var identity = document.createElement("div");
+    identity.className = "announcement-author";
+    var avatar = document.createElement("img");
+    avatar.className = "announcement-avatar";
+    avatar.src = item.avatar || "";
+    avatar.alt = "";
+    avatar.loading = "lazy";
+    avatar.referrerPolicy = "no-referrer";
+    avatar.onerror = function () { avatar.hidden = true; };
+    var author = document.createElement("strong");
+    author.textContent = item.author || "Membro da equipe";
+    author.title = item.username ? "@" + item.username : "";
+    identity.appendChild(avatar);
+    identity.appendChild(author);
+    var date = document.createElement("time");
+    date.textContent = formatAuditDate(item.createdAt);
+    top.appendChild(identity);
+    top.appendChild(date);
+    var summary = document.createElement("p");
+    summary.className = "announcement-summary";
+    summary.textContent = item.summary || item.content || "Sem conteúdo textual.";
+    var details = document.createElement("div");
+    details.className = "announcement-details";
+    var mode = document.createElement("small");
+    mode.className = "announcement-mode";
+    mode.textContent = item.summaryMode === "IA" ? "Resumo por IA" : "Prévia do comunicado";
+    var tokens = document.createElement("small");
+    tokens.className = "announcement-token-count";
+    tokens.textContent = Number.isInteger(item.tokensUsed) && item.tokensUsed > 0
+      ? new Intl.NumberFormat("pt-BR").format(item.tokensUsed)
+      : "N/D";
+    tokens.title = "Tokens consumidos pela IA neste resumo";
+    details.appendChild(mode);
+    details.appendChild(tokens);
+    var link = document.createElement("a");
+    link.className = "announcement-link";
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Abrir mensagem no Discord";
+    card.appendChild(top);
+    card.appendChild(summary);
+    card.appendChild(details);
+    card.appendChild(link);
+    return card;
   }
-  function renderAnnouncements(data){
-    var items=Array.isArray(data.items)?data.items:[];
-    var container=byId("announcementFeed");
-    if(container){container.replaceChildren();if(!items.length){var empty=document.createElement("div");empty.className="panel-card empty-state";empty.textContent="Nenhum comunicado encontrado no canal autorizado.";container.appendChild(empty);}else items.forEach(function(item){container.appendChild(createAnnouncementCard(item,false));});}
-    var dashboard=byId("dashboardAnnouncementFeed");
-    if(dashboard){dashboard.replaceChildren();if(!items.length){var noItems=document.createElement("div");noItems.className="empty-state compact";noItems.textContent="Nenhum comunicado recente no canal oficial.";dashboard.appendChild(noItems);}else items.slice(0,3).forEach(function(item){dashboard.appendChild(createAnnouncementCard(item,true));});}
-    var notifications=byId("notificationFeed");
-    if(notifications){notifications.replaceChildren();if(!items.length){var none=document.createElement("div");none.className="notification-empty";none.textContent="Nenhum comunicado recente.";notifications.appendChild(none);}else items.slice(0,5).forEach(function(item){var entry=document.createElement("article");entry.className="notification-item";var title=document.createElement("strong");title.textContent=item.author||"Equipe Staff";var date=document.createElement("time");date.textContent=formatAuditDate(item.createdAt);var summary=document.createElement("p");summary.textContent=item.summary||item.content||"Novo comunicado publicado.";var link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir no Discord";entry.appendChild(title);entry.appendChild(date);entry.appendChild(summary);entry.appendChild(link);notifications.appendChild(entry);});}
-    var count=byId("announcementCount");if(count)count.textContent=String(data.total||items.length||0);
-    var notificationCount=byId("notificationCount");if(notificationCount)notificationCount.textContent=String(items.length)+" avisos";
+
+  function renderAnnouncements(data) {
+    var items = Array.isArray(data.items) ? data.items : [];
+    var container = byId("announcementFeed");
+    if (container) {
+      container.replaceChildren();
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "panel-card empty-state";
+        empty.textContent = "Nenhum comunicado encontrado no canal autorizado.";
+        container.appendChild(empty);
+      } else items.forEach(function (item) { container.appendChild(createAnnouncementCard(item, false)); });
+    }
+    var dashboard = byId("dashboardAnnouncementFeed");
+    if (dashboard) {
+      dashboard.replaceChildren();
+      if (!items.length) {
+        var noItems = document.createElement("div");
+        noItems.className = "empty-state compact";
+        noItems.textContent = "Nenhum comunicado recente no canal oficial.";
+        dashboard.appendChild(noItems);
+      } else items.slice(0, 3).forEach(function (item) { dashboard.appendChild(createAnnouncementCard(item, true)); });
+    }
+    var notifications = byId("notificationFeed");
+    if (notifications) {
+      notifications.replaceChildren();
+      if (!items.length) {
+        var none = document.createElement("div");
+        none.className = "notification-empty";
+        none.textContent = "Nenhum comunicado recente.";
+        notifications.appendChild(none);
+      } else items.slice(0, 5).forEach(function (item) {
+        var entry = document.createElement("article");
+        entry.className = "notification-item";
+        var identity = document.createElement("div");
+        identity.className = "announcement-author";
+        var avatar = document.createElement("img");
+        avatar.className = "announcement-avatar announcement-avatar-small";
+        avatar.src = item.avatar || "";
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        avatar.onerror = function () { avatar.hidden = true; };
+        var title = document.createElement("strong");
+        title.textContent = item.author || "Equipe Staff";
+        identity.appendChild(avatar);
+        identity.appendChild(title);
+        var date = document.createElement("time");
+        date.textContent = formatAuditDate(item.createdAt);
+        var summary = document.createElement("p");
+        summary.textContent = item.summary || item.content || "Novo comunicado publicado.";
+        var tokens = document.createElement("small");
+        tokens.className = "announcement-token-count";
+        tokens.textContent = Number.isInteger(item.tokensUsed) && item.tokensUsed > 0
+          ? new Intl.NumberFormat("pt-BR").format(item.tokensUsed)
+          : "N/D";
+        tokens.title = "Tokens consumidos pela IA neste resumo";
+        var link = document.createElement("a");
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Abrir no Discord";
+        entry.appendChild(identity);
+        entry.appendChild(date);
+        entry.appendChild(summary);
+        entry.appendChild(tokens);
+        entry.appendChild(link);
+        notifications.appendChild(entry);
+      });
+    }
+    var count = byId("announcementCount");
+    if (count) count.textContent = String(data.total || items.length || 0);
+    var notificationCount = byId("notificationCount");
+    if (notificationCount) notificationCount.textContent = String(items.length) + " avisos";
   }
   async function loadAnnouncements(force){
     if(!staffApiConnected)return;
@@ -468,6 +574,180 @@
     try{announcementCache=await staffApiRequest("/api/v1/announcements"+(force?"?refresh=1":""));renderAnnouncements(announcementCache);}
     catch(error){console.error("[Central da Staff] Falha ao carregar comunicados:",error.message);if(container)container.textContent="Não foi possível carregar os comunicados. Verifique as permissões do canal.";}
   }
+
+  function renderEvaluations(data) {
+    var container = byId("evaluationList");
+    var title = byId("evaluationListTitle");
+    if (title) title.textContent = staffIsAdmin ? "Histórico da equipe" : "Meu histórico";
+    if (!container) return;
+    container.replaceChildren();
+    var rows = Array.isArray(data.evaluations) ? data.evaluations : [];
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "panel-card empty-state";
+      empty.textContent = "Ainda não há avaliações registradas.";
+      container.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (row) {
+      var card = document.createElement("article");
+      card.className = "panel-card record-card";
+      var heading = document.createElement("div");
+      heading.className = "record-heading";
+      var member = document.createElement("strong");
+      member.textContent = staffIsAdmin ? (row.targetUsername || row.targetUserId) : "Feedback administrativo";
+      var date = document.createElement("time");
+      date.textContent = formatAuditDate(row.createdAt);
+      heading.appendChild(member);
+      heading.appendChild(date);
+      var evaluator = document.createElement("small");
+      evaluator.className = "record-subtitle";
+      evaluator.textContent = "Registrado por " + (row.evaluatorUsername || "Administração");
+      var feedback = document.createElement("p");
+      feedback.className = "record-body";
+      feedback.textContent = row.feedback;
+      card.appendChild(heading);
+      card.appendChild(evaluator);
+      card.appendChild(feedback);
+      if (staffIsAdmin && row.privateNote) {
+        var note = document.createElement("div");
+        note.className = "private-note";
+        var noteLabel = document.createElement("strong");
+        noteLabel.textContent = "Observação privada";
+        var noteText = document.createElement("p");
+        noteText.textContent = row.privateNote;
+        note.appendChild(noteLabel);
+        note.appendChild(noteText);
+        card.appendChild(note);
+      }
+      container.appendChild(card);
+    });
+  }
+
+  async function loadEvaluations() {
+    if (!staffApiConnected) return;
+    var container = byId("evaluationList");
+    if (container) container.textContent = "Carregando avaliações...";
+    try {
+      var data = await staffApiRequest("/api/v1/evaluations");
+      renderEvaluations(data);
+    } catch (error) {
+      if (container) container.textContent = "Não foi possível carregar as avaliações.";
+      console.error("[Central da Staff] Falha ao carregar avaliações:", error.message);
+    }
+  }
+
+  function renderSuggestions(data) {
+    var container = byId("suggestionList");
+    if (!container) return;
+    container.replaceChildren();
+    var rows = Array.isArray(data.suggestions) ? data.suggestions : [];
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-state compact";
+      empty.textContent = "Nenhuma sugestão recebida até agora.";
+      container.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (row) {
+      var card = document.createElement("article");
+      card.className = "record-card suggestion-record";
+      var heading = document.createElement("div");
+      heading.className = "record-heading";
+      var title = document.createElement("strong");
+      title.textContent = row.title;
+      var date = document.createElement("time");
+      date.textContent = formatAuditDate(row.createdAt);
+      heading.appendChild(title);
+      heading.appendChild(date);
+      var author = document.createElement("small");
+      author.className = "record-subtitle";
+      author.textContent = "Enviada por " + (row.authorUsername || row.authorUserId);
+      var description = document.createElement("p");
+      description.className = "record-body";
+      description.textContent = row.description;
+      var delivery = document.createElement("small");
+      delivery.className = "record-subtitle";
+      delivery.textContent = row.ownerNotified ? "DM encaminhada ao proprietário" : "Registrada; encaminhamento por DM não confirmado";
+      card.appendChild(heading);
+      card.appendChild(author);
+      card.appendChild(description);
+      card.appendChild(delivery);
+      container.appendChild(card);
+    });
+  }
+
+  async function loadSuggestions() {
+    if (!staffApiConnected || !staffIsAdmin) return;
+    var container = byId("suggestionList");
+    if (container) container.textContent = "Carregando sugestões...";
+    try {
+      renderSuggestions(await staffApiRequest("/api/v1/suggestions"));
+    } catch (error) {
+      if (container) container.textContent = "Não foi possível carregar as sugestões.";
+      console.error("[Central da Staff] Falha ao carregar sugestões:", error.message);
+    }
+  }
+
+  var evaluationAdminPanel = byId("evaluationAdminPanel");
+  if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
+  var suggestionAdminPanel = byId("suggestionAdminPanel");
+  if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
+  var evaluationForm = byId("evaluationForm");
+  if (evaluationForm) evaluationForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var button = byId("evaluationSubmitButton");
+    var status = byId("evaluationFormStatus");
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Salvando...";
+    try {
+      await staffApiRequest("/api/v1/evaluations", {
+        method: "POST",
+        body: {
+          targetUserId: byId("evaluationTargetId").value.trim(),
+          feedback: byId("evaluationFeedback").value.trim(),
+          privateNote: byId("evaluationPrivateNote").value.trim()
+        }
+      });
+      evaluationForm.reset();
+      if (status) status.textContent = "Avaliação registrada.";
+      await loadEvaluations();
+    } catch (error) {
+      if (status) status.textContent = error.message === "STAFF_MEMBER_NOT_FOUND"
+        ? "Membro não encontrado ou sem cargo Staff."
+        : "Não foi possível salvar. Verifique os dados e tente novamente.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  var suggestionForm = byId("suggestionForm");
+  if (suggestionForm) suggestionForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var button = byId("suggestionSubmitButton");
+    var status = byId("suggestionFormStatus");
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Enviando...";
+    try {
+      var result = await staffApiRequest("/api/v1/suggestions", {
+        method: "POST",
+        body: {
+          title: byId("suggestionTitle").value.trim(),
+          description: byId("suggestionDescription").value.trim()
+        }
+      });
+      suggestionForm.reset();
+      if (status) status.textContent = result.ownerNotified
+        ? "Sugestão registrada e encaminhada por DM."
+        : "Sugestão registrada. O encaminhamento por DM não foi confirmado.";
+      if (staffIsAdmin) await loadSuggestions();
+    } catch (error) {
+      if (status) status.textContent = "Não foi possível enviar a sugestão. Tente novamente.";
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
   var notificationAllLink=byId("notificationAllLink");if(notificationAllLink)notificationAllLink.addEventListener("click",function(event){event.preventDefault();openPage("comunicados");});
 
   function renderTeamDirectory(data) {
@@ -697,15 +977,21 @@
     try {
       var profile = await staffApiRequest("/api/v1/auth/me");
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
+      staffIsAdmin = Boolean(profile.permissions && profile.permissions.admin);
+      if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
+      if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
       setPortalConnectionState(true, profile.user && profile.user.username);
       await loadTicketSummary("daily", true);
       await loadAnnouncements(false);
       var activePage = window.location.hash.slice(1);
       if (activePage === "auditoria") await loadAudit();
+      if (activePage === "avaliacoes") await loadEvaluations();
+      if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
       startRealtimeSync();
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
+      staffIsAdmin = false;
       setPortalConnectionState(false);
       console.error("[Central da Staff] Sessão não validada:", error.message);
     }
