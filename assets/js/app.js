@@ -200,6 +200,8 @@
 
   function openPage(page, updateHash) {
     if (!pageNames[page]) page = "inicio";
+    if (staffApiConnected && page.indexOf("admin-") === 0 && !staffIsAdmin) page = "inicio";
+    if (staffApiConnected && page.indexOf("authority-") === 0 && !staffIsAuthority) page = "inicio";
     all(".page").forEach(function (element) {
       element.classList.toggle("active", element.id === "page-" + page);
     });
@@ -1320,6 +1322,10 @@
       if (appShell) appShell.hidden = false;
       await Promise.allSettled([loadTicketSummary("daily", true), loadAnnouncements(false), loadPersonalActivity()]);
       var activePage = window.location.hash.slice(1);
+      if ((activePage.indexOf("admin-") === 0 && !staffIsAdmin) || (activePage.indexOf("authority-") === 0 && !staffIsAuthority)) {
+        openPage("inicio");
+        activePage = "inicio";
+      }
       if (activePage === "auditoria") await loadAudit();
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
       if (activePage.indexOf("admin-") === 0 && staffIsAdmin) await loadControlDashboard(activePage);
