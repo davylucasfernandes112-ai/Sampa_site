@@ -1987,22 +1987,31 @@
       });
     }
   }
-  async function waitForRuntimeRecovery(ui, baselineUptime){
+  async function waitForRuntimeRecovery(ui, baselineProcessStartedAt, baselineUptime){
     var startedAt=Date.now();
     var observedInterruption=false;
-    if(ui)ui.pending("A hospedagem pode reiniciar a própria API durante esta operação. Aguardando o bot voltar e confirmar conexão com o Discord.");
+    if(ui)ui.pending("Reinicialização solicitada. Aguardando o bot voltar e confirmar conexão com o Discord.");
     while(Date.now()-startedAt<90000){
-      await new Promise(function(resolve){window.setTimeout(resolve,3000);});
+      await new Promise(function(resolve){window.setTimeout(resolve,2000);});
       try{
         var state=await staffApiRequest("/api/v1/control/runtime");
         var runtime=state&&state.runtime&&typeof state.runtime==="object"?state.runtime:{};
-        if(!runtime.discordReady){observedInterruption=true;runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");continue;}
+        if(!runtime.discordReady){
+          observedInterruption=true;
+          runtimeRestartStartedAt=Date.now();
+          setRuntimeBotStatus("Reiniciando","is-restarting");
+          continue;
+        }
+        var processStartedAt=Number(runtime.processStartedAt);
         var uptime=Number(runtime.uptimeSeconds);
-        var processRestarted=Number.isFinite(baselineUptime)&&Number.isFinite(uptime)&&uptime+5<baselineUptime;
+        var hasStartMarkers=Number.isFinite(baselineProcessStartedAt)&&Number.isFinite(processStartedAt);
+        var processRestarted=hasStartMarkers
+          ? processStartedAt!==baselineProcessStartedAt
+          : Number.isFinite(baselineUptime)&&Number.isFinite(uptime)&&uptime<baselineUptime;
         if(observedInterruption||processRestarted){
           runtimeRestartStartedAt=0;
           updateRuntimeIndicators(state,true);
-          if(ui)ui.finish("A hospedagem reiniciou e o bot voltou a ficar online.");
+          if(ui)ui.finish("Reinicialização concluída. O bot voltou a ficar online no Discord.");
           else showActionToast("O bot voltou a ficar online.",false);
           return true;
         }
@@ -2012,7 +2021,7 @@
         setRuntimeBotStatus("Reiniciando","is-restarting");
       }
     }
-    if(ui)ui.pending("A solicitação pode ter sido executada, mas a API ainda não voltou a confirmar que o bot está online. Atualize o painel daqui a pouco.");
+    if(ui)ui.pending("A hospedagem aceitou a solicitação, mas ainda não foi possível confirmar o retorno do bot. Atualize o painel e confira o status.");
     return false;
   }
   async function requestProcessAction(action){
@@ -2030,11 +2039,13 @@
       "Aguardando confirmação do estado"
     ]);
     var baselineUptime=null;
+    var baselineProcessStartedAt=null;
     try{
       if(ui)ui.update(0);
       if(action==="restart"){
         var before=await staffApiRequest("/api/v1/control/runtime");
         baselineUptime=Number(before&&before.runtime&&before.runtime.uptimeSeconds);
+        baselineProcessStartedAt=Number(before&&before.runtime&&before.runtime.processStartedAt);
       }
       window.__sampaProcessActive=true;
       if(ui)ui.update(1);
@@ -2046,7 +2057,7 @@
         runtimeRestartStartedAt=Date.now();
         setRuntimeBotStatus("Reiniciando","is-restarting");
         if(hosting.confirmed!==true){
-          await waitForRuntimeRecovery(ui,baselineUptime);
+          await waitForRuntimeRecovery(ui,baselineProcessStartedAt,baselineUptime);
           return;
         }
       }
@@ -2065,7 +2076,7 @@
       if(action==="restart"&&(!error.status||error.status>=500||error.status===429)&&!/BOT_HOSTING_NOT_CONFIGURED|Configure BOT_HOSTING_API_KEY/i.test(error.message||"")){
         runtimeRestartStartedAt=Date.now();
         setRuntimeBotStatus("Reiniciando","is-restarting");
-        var recovered=await waitForRuntimeRecovery(ui,baselineUptime);
+        var recovered=await waitForRuntimeRecovery(ui,baselineProcessStartedAt,baselineUptime);
         if(recovered)return;
         return;
       }
