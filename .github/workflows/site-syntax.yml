@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: 24
       - name: Check site JavaScript syntax
-        run: node --check assets/js/app.js
+        run: node --check assets/js/app.js && node --check assets/js/new-year.js
