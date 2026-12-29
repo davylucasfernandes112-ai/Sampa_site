@@ -744,7 +744,7 @@
         avatarImage.referrerPolicy = "no-referrer";
         avatar.appendChild(avatarImage);
       } else {
-        avatar.textContent = connected ? displayName.trim().charAt(0).toUpperCase() : "S";
+        avatar.textContent = connected ? displayName.trim().charAt(0).toUpperCase() : "";
       }
     }
     if (accountName) accountName.textContent = displayName;
