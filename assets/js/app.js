@@ -42,6 +42,7 @@
 
   var pageNames = {
     inicio: "Meu Painel",
+    perfil: "Meu perfil",
     tickets: "Central de Tickets",
     auditoria: "Auditoria",
     rankings: "Ranking geral",
@@ -62,6 +63,8 @@
   };
 
   var toastTimer = null;
+  var currentProfileId = "";
+  var currentProfileData = null;
   function showActionToast(message, isError) {
     var toast = byId("actionToast");
     if (!toast) {
@@ -243,6 +246,7 @@
     if (!pageNames[page]) page = "inicio";
     if (staffApiConnected && page.indexOf("admin-") === 0 && !staffIsAdmin) page = "inicio";
     if (staffApiConnected && page.indexOf("authority-") === 0 && !staffIsAuthority) page = "inicio";
+    if (page !== "inicio" && page !== "perfil") recordFrequentPage(page);
     all(".page").forEach(function (element) {
       element.classList.toggle("active", element.id === "page-" + page);
     });
@@ -284,6 +288,87 @@
     }
   }
 
+
+  var frequentPageLabels = {
+    tickets: "Central de Tickets", auditoria: "Auditoria", rankings: "Rankings",
+    calendario: "Calendário", equipe: "Equipe", comunicados: "Comunicados",
+    sugestoes: "Sugestões para o bot", "admin-tickets": "Gerenciamento de tickets",
+    "admin-sessions": "Revogar sessões", "admin-ids": "Gerenciamento de IDs",
+    "admin-whitelist": "Reprocessamento de whitelist", "admin-announcements": "Comunicados",
+    "authority-watch": "Modo Vigia", "authority-diagnostics": "Diagnóstico operacional",
+    "authority-runtime": "Processo e manutenção", "authority-modules": "Gerenciamento de módulos",
+    "authority-audit": "Histórico de operações"
+  };
+  function frequentStorageKey() { return "sampa.frequentPages." + (currentProfileId || "local"); }
+  function readFrequentPages() {
+    try {
+      var value = JSON.parse(window.localStorage.getItem(frequentStorageKey()) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch (_) { return {}; }
+  }
+  function renderFrequentPages() {
+    var list = byId("frequentPagesList");
+    if (!list) return;
+    var counts = readFrequentPages();
+    var entries = Object.keys(counts).filter(function (key) {
+      return key !== "inicio" && key !== "perfil" && pageNames[key] && Number(counts[key]) > 0;
+    }).sort(function (a,b) { return Number(counts[b]) - Number(counts[a]) || (frequentPageLabels[a] || pageNames[a]).localeCompare(frequentPageLabels[b] || pageNames[b]); }).slice(0,3);
+    list.replaceChildren();
+    if (!entries.length) {
+      var empty = document.createElement("div"); empty.className = "frequent-pages-empty";
+      empty.textContent = "Suas páginas acessadas aparecerão aqui."; list.appendChild(empty); return;
+    }
+    entries.forEach(function (page, index) {
+      var button = document.createElement("button"); button.type = "button"; button.className = "frequent-page-item";
+      var rank = document.createElement("span"); rank.className = "frequent-page-rank"; rank.textContent = String(index + 1).padStart(2,"0");
+      var name = document.createElement("strong"); name.textContent = frequentPageLabels[page] || pageNames[page];
+      var arrow = document.createElement("span"); arrow.className = "frequent-page-arrow"; arrow.textContent = "↗";
+      button.append(rank,name,arrow); button.addEventListener("click",function(){ closeFrequentPages(); openPage(page); }); list.appendChild(button);
+    });
+  }
+  function recordFrequentPage(page) {
+    if (!pageNames[page]) return;
+    try {
+      var counts = readFrequentPages(); counts[page] = Math.min(1000000, Number(counts[page] || 0) + 1);
+      window.localStorage.setItem(frequentStorageKey(), JSON.stringify(counts));
+      renderFrequentPages();
+    } catch (_) {}
+  }
+  function closeFrequentPages() {
+    var pop = byId("frequentPagesPopover"), toggle = byId("frequentPagesToggle");
+    if (pop) pop.hidden = true;
+    if (toggle) toggle.setAttribute("aria-expanded","false");
+  }
+  var frequentToggle = byId("frequentPagesToggle");
+  var frequentPopover = byId("frequentPagesPopover");
+  if (frequentToggle && frequentPopover) {
+    frequentToggle.addEventListener("click", function(event) {
+      event.stopPropagation(); frequentPopover.hidden = !frequentPopover.hidden;
+      frequentToggle.setAttribute("aria-expanded", String(!frequentPopover.hidden));
+      if (!frequentPopover.hidden) renderFrequentPages();
+    });
+    document.addEventListener("click", function(event) {
+      if (!event.target.closest(".frequent-pages-wrap")) closeFrequentPages();
+    });
+  }
+  var copyDiscordIdButton = byId("copyDiscordIdButton");
+  if (copyDiscordIdButton) copyDiscordIdButton.addEventListener("click", async function() {
+    var id = currentProfileId || (byId("profileDetailId") ? byId("profileDetailId").textContent.trim() : "");
+    if (!id || id === "--") { showActionToast("ID Discord indisponível.", true); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(id);
+      else {
+        var field = document.createElement("textarea"); field.value = id; field.style.position = "fixed"; field.style.opacity = "0";
+        document.body.appendChild(field); field.select(); var copied = document.execCommand("copy"); field.remove();
+        if (!copied) throw new Error("copy failed");
+      }
+      showActionToast("ID Discord copiado.");
+    } catch (_) { showActionToast("Não foi possível copiar o ID.", true); }
+  });
+  all("[data-page-link]").forEach(function(button) {
+    button.addEventListener("click", function() { openPage(button.getAttribute("data-page-link")); });
+  });
+
   all(".nav-link").forEach(function (button) {
     button.addEventListener("click", function () {
       openPage(button.getAttribute("data-page"));
@@ -323,6 +408,7 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       if (notificationPopover) notificationPopover.hidden = true;
+      closeFrequentPages();
       if (notificationToggle) notificationToggle.setAttribute("aria-expanded", "false");
       var openChartModals = all(".chart-modal-card:not(.is-closing)");
       if (openChartModals.length) closeChartModal(openChartModals[openChartModals.length - 1]);
@@ -2170,6 +2256,8 @@
     try {
       var data = await staffApiRequest("/api/v1/me/dashboard");
       var profile = data.profile && typeof data.profile === "object" ? data.profile : {};
+      currentProfileData = profile;
+      currentProfileId = String(profile.id || "");
       var metrics = data.metrics && typeof data.metrics === "object" ? data.metrics : {};
       var avatar = byId("personalAvatar");
       var displayName = byId("personalDisplayName");
@@ -2189,6 +2277,30 @@
           avatar.hidden = true;
         }
       }
+
+      var profileNameText = String(profile.displayName || profile.username || "Integrante da equipe");
+      var profileRoleText = String(profile.role || "Equipe Sampa");
+      var profileAvatarUrl = profile.avatar && /^https:\/\//i.test(profile.avatar) ? profile.avatar : "";
+      var detailName = byId("profileDetailName");
+      var detailRole = byId("profileDetailRole");
+      var detailAvatar = byId("profileDetailAvatar");
+      var detailId = byId("profileDetailId");
+      var detailJoined = byId("profileDetailJoined");
+      var detailPermission = byId("profileDetailPermission");
+      if (detailName) detailName.textContent = profileNameText;
+      if (detailRole) detailRole.textContent = profileRoleText;
+      if (detailAvatar) {
+        if (profileAvatarUrl) { detailAvatar.src = profileAvatarUrl; detailAvatar.hidden = false; }
+        else { detailAvatar.removeAttribute("src"); detailAvatar.hidden = true; }
+      }
+      if (detailId) detailId.textContent = String(profile.id || "--");
+      if (detailJoined) {
+        var detailDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
+        detailJoined.textContent = detailDate && !Number.isNaN(detailDate.getTime()) ? detailDate.toLocaleDateString("pt-BR") : "Não informado";
+      }
+      if (detailPermission) detailPermission.textContent = staffIsAuthority ? "Autoridade máxima" : (staffIsAdmin ? "Administração" : "Equipe Staff");
+      renderFrequentPages();
+
       if (joined) {
         var joinedDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
         joined.textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
