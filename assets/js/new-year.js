@@ -378,13 +378,14 @@
     render();
     if (timer) clearInterval(timer);
     timer = window.setInterval(render, 1000);
-    var observer = new MutationObserver(function () {
-      var wasVisible = creatorVisible;
-      creatorVisible = isLoggedIn();
-      render();
-      if (!wasVisible && creatorVisible && simMode === "real") render();
-    });
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    var appShell = document.querySelector(".app-shell");
+    if (appShell) {
+      var observer = new MutationObserver(function () {
+        creatorVisible = isLoggedIn();
+        render();
+      });
+      observer.observe(appShell, { attributes: true, attributeFilter: ["hidden"] });
+    }
     var motion = byId("reduceMotionToggle");
     if (motion) motion.addEventListener("change", render);
   }
