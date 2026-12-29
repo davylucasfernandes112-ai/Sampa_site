@@ -704,3 +704,10 @@ button:disabled{cursor:not-allowed;opacity:.55;}
  .process-modal-actions button{min-height:54px!important;}
 }
 :root[data-theme="light"] .runtime-metric{background:#f7f8fa;}
+
+
+/* Ícones vetoriais monocromáticos e aviso de integração ausente. */
+.runtime-action-icon{width:23px;height:23px;filter:none!important;color:currentColor;}
+.runtime-action-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.runtime-config-notice{margin:0 0 14px;padding:13px 15px;border:1px solid rgba(222,164,72,.35);border-radius:11px;background:rgba(222,164,72,.08);color:var(--text);font-size:12px;line-height:1.65;}
+.runtime-config-notice strong{display:block;margin-bottom:4px;}
