@@ -1987,6 +1987,34 @@
       });
     }
   }
+  async function waitForRuntimeRecovery(ui, baselineUptime){
+    var startedAt=Date.now();
+    var observedInterruption=false;
+    if(ui)ui.pending("A hospedagem pode reiniciar a própria API durante esta operação. Aguardando o bot voltar e confirmar conexão com o Discord.");
+    while(Date.now()-startedAt<90000){
+      await new Promise(function(resolve){window.setTimeout(resolve,3000);});
+      try{
+        var state=await staffApiRequest("/api/v1/control/runtime");
+        var runtime=state&&state.runtime&&typeof state.runtime==="object"?state.runtime:{};
+        if(!runtime.discordReady){observedInterruption=true;runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");continue;}
+        var uptime=Number(runtime.uptimeSeconds);
+        var processRestarted=Number.isFinite(baselineUptime)&&Number.isFinite(uptime)&&uptime+5<baselineUptime;
+        if(observedInterruption||processRestarted){
+          runtimeRestartStartedAt=0;
+          updateRuntimeIndicators(state,true);
+          if(ui)ui.finish("A hospedagem reiniciou e o bot voltou a ficar online.");
+          else showActionToast("O bot voltou a ficar online.",false);
+          return true;
+        }
+      }catch(error){
+        observedInterruption=true;
+        runtimeRestartStartedAt=Date.now();
+        setRuntimeBotStatus("Reiniciando","is-restarting");
+      }
+    }
+    if(ui)ui.pending("A solicitação pode ter sido executada, mas a API ainda não voltou a confirmar que o bot está online. Atualize o painel daqui a pouco.");
+    return false;
+  }
   async function requestProcessAction(action){
     var isShutdown=action==="shutdown";
     var reason=await requestReasonModal(
@@ -2001,15 +2029,27 @@
       "Enviando solicitação à Bot-Hosting",
       "Aguardando confirmação do estado"
     ]);
+    var baselineUptime=null;
     try{
       if(ui)ui.update(0);
+      if(action==="restart"){
+        var before=await staffApiRequest("/api/v1/control/runtime");
+        baselineUptime=Number(before&&before.runtime&&before.runtime.uptimeSeconds);
+      }
       window.__sampaProcessActive=true;
       if(ui)ui.update(1);
       var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason}});
       window.__sampaProcessActive=false;
       if(ui)ui.update(2);
       var hosting=result&&result.hosting&&typeof result.hosting==="object"?result.hosting:{};
-      if(action==="restart"&&result&&result.ok===true){runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");}
+      if(action==="restart"&&result&&result.ok===true){
+        runtimeRestartStartedAt=Date.now();
+        setRuntimeBotStatus("Reiniciando","is-restarting");
+        if(hosting.confirmed!==true){
+          await waitForRuntimeRecovery(ui,baselineUptime);
+          return;
+        }
+      }
       var state=hosting.state||"não informado";
       var details=[hosting.reason,hosting.hint].filter(Boolean).join(" · ");
       var message=(result&&result.message)||(hosting.confirmed?"Estado final confirmado pela hospedagem.":"Solicitação aceita, mas o estado final ainda não foi confirmado.");
@@ -2022,6 +2062,13 @@
       }
     }catch(error){
       window.__sampaProcessActive=false;
+      if(action==="restart"&&!error.status&&!/BOT_HOSTING_NOT_CONFIGURED|Configure BOT_HOSTING_API_KEY/i.test(error.message||"")){
+        runtimeRestartStartedAt=Date.now();
+        setRuntimeBotStatus("Reiniciando","is-restarting");
+        var recovered=await waitForRuntimeRecovery(ui,baselineUptime);
+        if(recovered)return;
+        return;
+      }
       if(action==="restart"){
         runtimeRestartStartedAt=0;
         pollRuntimeIndicators(true);
