@@ -1462,8 +1462,9 @@
       var description = document.createElement("p");
       description.textContent = String(event.description || "Sem descrição adicional.");
       var details = document.createElement("small");
+      var attendanceLabel = event.presenceEnabled ? " · " + (Number(event.attendanceCount) || 0) + " confirmações" : "";
       var recurrenceLabel = { daily: " · Repete diariamente", weekly: " · Repete semanalmente", monthly: " · Repete mensalmente" }[event.recurrence] || "";
-      details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel;
+      details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel;
       content.append(meta, title, description, details);
       var actions = document.createElement("div");
       actions.className = "calendar-event-actions";
@@ -1471,16 +1472,15 @@
         var attendance = document.createElement("button");
         attendance.type = "button";
         attendance.className = "period-button";
-        attendance.textContent = event.myAttendance === "attending" ? "Presença confirmada" : "Confirmar presença";
-        attendance.disabled = event.myAttendance === "attending";
+        attendance.textContent = event.myAttendance === "attending" ? "Cancelar presença" : "Confirmar presença";
         attendance.addEventListener("click", async function () {
           attendance.disabled = true;
           try {
             await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id) + "/attendance", {
-              method: "POST", body: { occurrenceStartAt: event.occurrenceStartAt, status: "attending" }
+              method: "POST", body: { occurrenceStartAt: event.occurrenceStartAt, status: event.myAttendance === "attending" ? "declined" : "attending" }
             });
             await loadCalendar(true);
-            showActionToast("Presença confirmada.", false);
+            showActionToast(event.myAttendance === "attending" ? "Presença cancelada." : "Presença confirmada.", false);
           } catch (error) {
             attendance.disabled = false;
             showActionToast("Não foi possível confirmar presença: " + error.message, true);
@@ -1499,7 +1499,7 @@
         cancel.className = "period-button calendar-danger-action";
         cancel.textContent = "Cancelar evento";
         cancel.addEventListener("click", async function () {
-          if (!window.confirm("Cancelar "" + event.title + ""? A série inteira será cancelada.")) return;
+          if (!window.confirm("Cancelar o evento \"" + event.title + "\"? A série inteira será cancelada.")) return;
           try {
             await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" });
             await loadCalendar(true);
