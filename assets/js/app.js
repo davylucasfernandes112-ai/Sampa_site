@@ -1489,7 +1489,8 @@
     var details = document.createElement("small");
     var attendanceLabel = event.presenceEnabled ? " · " + (Number(event.attendanceCount) || 0) + " confirmações" : "";
     var recurrenceLabel = { daily: " · Repete diariamente", weekly: " · Repete semanalmente", monthly: " · Repete mensalmente" }[event.recurrence] || "";
-    details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel;
+    var endLabel = event.endAt ? " · Até " + formatCalendarDate(event.endAt) : "";
+    details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel + endLabel;
     content.append(meta, title, description, details);
     var actions = document.createElement("div"); actions.className = "calendar-event-actions";
     if (event.presenceEnabled) {
@@ -1755,8 +1756,6 @@
       staffIsSampaCreator = Boolean(profile.permissions && profile.permissions.sampaCreator);
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
-      var calendarAdminPanel = byId("calendarAdminPanel");
-      if (calendarAdminPanel) calendarAdminPanel.hidden = !staffIsAdmin;
       var calendarCreateTab = byId("calendarCreateTab");
       if (calendarCreateTab) calendarCreateTab.hidden = !staffIsAdmin;
       var controlNavLink = byId("controlNavLink");
