@@ -869,3 +869,10 @@ button:disabled{cursor:not-allowed;opacity:.55;}
   .ranking-podium-card b{font-size:14px}
   .ranking-podium-card small{font-size:9px}
 }
+
+
+/* Ação destrutiva no histórico de sugestões, exibida somente à autoridade máxima. */
+.suggestion-record-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.suggestion-delete-button{border-color:rgba(220,75,88,.45);color:#ff9aa4;background:rgba(150,35,48,.16)}
+.suggestion-delete-button:hover:not(:disabled){border-color:rgba(235,85,98,.8);background:rgba(170,40,54,.28)}
+.suggestion-delete-button:disabled{opacity:.6;cursor:wait}
