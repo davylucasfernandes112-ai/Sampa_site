@@ -114,11 +114,17 @@
     if (layer) layer.classList.remove("newyear-celebrating");
   }
   function showGreeting(force) {
-    if (!greetingDialog) greetingDialog = createDialog(
-      "newyear-greeting-dialog", "Feliz 2027!", 
-      "Que este novo ano traga conquistas, união e novas histórias para toda a equipe Sampa.",
-      "Entrar na Central"
-    );
+    if (!greetingDialog) {
+      greetingDialog = createDialog(
+        "newyear-greeting-dialog", "Feliz 2027!",
+        "Que este novo ano traga conquistas, união e novas histórias para toda a equipe Sampa.",
+        "Entrar na Central"
+      );
+      var yearTransition = document.createElement("div");
+      yearTransition.className = "newyear-year-transition";
+      yearTransition.innerHTML = '<span>2026</span><i aria-hidden="true">→</i><strong>2027</strong>';
+      greetingDialog.querySelector(".newyear-dialog-card").insertBefore(yearTransition, greetingDialog.querySelector("h2"));
+    }
     if (!force && localStorage.getItem("sampa.newyear.greeting.seen") === "2027") return;
     greetingDialog.hidden = false;
     if (layer && !reduceMotion()) layer.classList.add("newyear-celebrating");
@@ -251,7 +257,13 @@
     byId("newyearReplay").addEventListener("click", function () { showGreeting(true); });
     byId("newyearConfetti").addEventListener("click", function () { launchConfetti(38); });
     byId("newyearFirework").addEventListener("click", function () { createBurst(Math.max(80, layer.clientWidth / 2), 180, 48); });
-    byId("newyearDisable").addEventListener("click", function () {\n      var disabled = localStorage.getItem("sampa.newyear.disabled") !== "1";\n      localStorage.setItem("sampa.newyear.disabled", disabled ? "1" : "0");\n      byId("newyearDisable").textContent = disabled ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";\n      render();\n    });\n    byId("newyearDiscreet").addEventListener("click", function () {
+    byId("newyearDisable").addEventListener("click", function () {
+      var disabled = localStorage.getItem("sampa.newyear.disabled") !== "1";
+      localStorage.setItem("sampa.newyear.disabled", disabled ? "1" : "0");
+      byId("newyearDisable").textContent = disabled ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";
+      render();
+    });
+    byId("newyearDiscreet").addEventListener("click", function () {
       var enabled = localStorage.getItem("sampa.newyear.discreet") !== "1";
       localStorage.setItem("sampa.newyear.discreet", enabled ? "1" : "0");
       byId("newyearDiscreet").textContent = enabled ? "Desativar modo discreto" : "Ativar modo discreto";
@@ -261,6 +273,7 @@
       simMode = "real";
       simNow = null;
       greetingShown = false;
+      setText(byId("newyearTestStatus"), "Modo real · aguardando cenário");
       render();
     });
   }
@@ -277,6 +290,8 @@
     };
     simNow = new Date(dates[name]);
     greetingShown = false;
+    var homeNav = document.querySelector('.nav-link[data-page="inicio"]');
+    if (homeNav) homeNav.click();
     render();
     var status = byId("newyearTestStatus");
     if (status) status.textContent = "Simulação: " + ({
