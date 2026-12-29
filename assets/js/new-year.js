@@ -221,6 +221,24 @@
     });
   }
 
+  function buildDiscreetSetting() {
+    var settings = document.querySelector(".sidebar-settings");
+    if (!settings || byId("newyearDiscreetToggle")) return;
+    var label = document.createElement("label");
+    label.className = "motion-setting newyear-discreet-setting";
+    label.id = "newyearDiscreetSetting";
+    label.hidden = true;
+    label.htmlFor = "newyearDiscreetToggle";
+    label.innerHTML = '<span><strong>Decoração discreta</strong><small>Desativa fogos e partículas</small></span><input id="newyearDiscreetToggle" type="checkbox"><i aria-hidden="true"></i>';
+    var motion = byId("reduceMotionToggle");
+    if (motion && motion.closest(".motion-setting")) motion.closest(".motion-setting").insertAdjacentElement("afterend", label);
+    else settings.appendChild(label);
+    byId("newyearDiscreetToggle").addEventListener("change", function (event) {
+      localStorage.setItem("sampa.newyear.discreet", event.target.checked ? "1" : "0");
+      render();
+    });
+  }
+
   function buildTestPanel() {
     var settings = document.querySelector(".sidebar-settings");
     if (!settings || byId("newyearTestOpen")) return;
@@ -329,7 +347,7 @@
     document.body.classList.toggle("sampa-newyear-discreet", localStorage.getItem("sampa.newyear.discreet") === "1");
     renderCountdown(now, active && logged);
     var open = byId("newyearTestOpen");
-    if (open) open.hidden = !logged;
+    if (open) open.hidden = !logged;\n    var discreetSetting = byId("newyearDiscreetSetting");\n    var discreetToggle = byId("newyearDiscreetToggle");\n    if (discreetSetting) discreetSetting.hidden = !(active && logged);\n    if (discreetToggle) discreetToggle.checked = localStorage.getItem("sampa.newyear.discreet") === "1";
     if (testDialog && !logged) testDialog.hidden = true;
     if (active && logged && now >= new Date("2027-01-01T00:00:00-03:00") && simMode === "real" && !greetingShown) {
       greetingShown = true;
@@ -348,6 +366,7 @@
   function boot() {
     ensureLayer();
     ensureCountdown();
+    buildDiscreetSetting();
     buildTestPanel();
     addBackgroundFireworks();
     addCursorSparkles();
