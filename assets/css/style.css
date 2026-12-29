@@ -823,3 +823,21 @@ button:disabled{cursor:not-allowed;opacity:.55;}
  .calendar-day-cell{min-height:57px}
  .calendar-day-event{font-size:7px}
 }
+
+/* Calendar tabs and interactive day selection */
+.calendar-tabs{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;width:max-content;max-width:100%;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.calendar-tab{min-height:40px;padding:9px 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:600 12px var(--font-body);cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.calendar-tab:hover{background:rgba(255,255,255,.055);color:var(--text)}
+.calendar-tab.active{background:var(--panel);border-color:var(--border);color:var(--text);box-shadow:0 2px 9px rgba(0,0,0,.12)}
+.calendar-tab-panel[hidden],.calendar-tabs [hidden]{display:none!important}
+.calendar-day-cell{appearance:none;width:100%;font:inherit;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease,transform .16s ease;}
+.calendar-day-cell:not(.is-empty):hover{border-color:rgba(198,166,107,.6);background:rgba(198,166,107,.06);transform:translateY(-1px)}
+.calendar-day-cell.is-selected{border-color:#C6A66B;background:rgba(198,166,107,.105);box-shadow:inset 0 0 0 1px rgba(198,166,107,.2)}
+.calendar-day-cell:focus-visible{outline:2px solid #C6A66B;outline-offset:2px}
+.calendar-day-marker{font-size:9px;font-weight:750;color:#d9bd82;line-height:1.25}
+.calendar-day-no-event{font-size:9px;color:var(--muted);opacity:.75}
+.calendar-selected-day-card{margin-top:16px}
+.calendar-selected-day-card .calendar-event-list{margin-top:12px}
+.calendar-selected-day-card .calendar-event-card{align-items:start}
+@media(max-width:600px){.calendar-tabs{width:100%}.calendar-tab{flex:1;padding-inline:9px}.calendar-day-cell{min-height:74px}.calendar-day-marker,.calendar-day-no-event{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.calendar-tab,.calendar-day-cell{transition:none!important}.calendar-day-cell:not(.is-empty):hover{transform:none}}
