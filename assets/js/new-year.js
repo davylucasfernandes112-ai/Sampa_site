@@ -341,7 +341,8 @@
     }
     var discreetButton = byId("newyearDiscreet");
     if (discreetButton) discreetButton.textContent = localStorage.getItem("sampa.newyear.discreet") === "1" ? "Desativar modo discreto" : "Ativar modo discreto";
-    var disableButton = byId("newyearDisable");\n    if (disableButton) disableButton.textContent = localStorage.getItem("sampa.newyear.disabled") === "1" ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";
+    var disableButton = byId("newyearDisable");
+    if (disableButton) disableButton.textContent = localStorage.getItem("sampa.newyear.disabled") === "1" ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";
   }
 
   function boot() {
