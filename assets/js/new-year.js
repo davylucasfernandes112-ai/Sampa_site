@@ -19,7 +19,6 @@
   var greetingDialog = null;
   var lastCursorAt = 0;
   var lastBurstAt = 0;
-  var creatorVisible = false;
   var greetingShown = false;
   var burstCount = 0;
   var timer = null;
@@ -44,7 +43,12 @@
   }
   function isLoggedIn() {
     var shell = document.querySelector(".app-shell");
-    return !!shell && !shell.hidden && isCreator();
+    return !!shell && !shell.hidden;
+  }
+  function greetingStorageKey() {
+    var profile = byId("personalUserId");
+    var userId = profile ? profile.textContent.replace(/\D/g, "") : "unknown";
+    return "sampa.newyear.greeting.seen.2027." + (userId || "unknown");
   }
   function reduceMotion() {
     var toggle = byId("reduceMotionToggle");
@@ -125,10 +129,10 @@
       yearTransition.innerHTML = '<span>2026</span><i aria-hidden="true">→</i><strong>2027</strong>';
       greetingDialog.querySelector(".newyear-dialog-card").insertBefore(yearTransition, greetingDialog.querySelector("h2"));
     }
-    if (!force && localStorage.getItem("sampa.newyear.greeting.seen") === "2027") return;
+    if (!force && localStorage.getItem(greetingStorageKey()) === "2027") return;
     greetingDialog.hidden = false;
     if (layer && !reduceMotion()) layer.classList.add("newyear-celebrating");
-    if (!force) localStorage.setItem("sampa.newyear.greeting.seen", "2027");
+    if (!force) localStorage.setItem(greetingStorageKey(), "2027");
     launchConfetti(34);
   }
 
@@ -348,15 +352,15 @@
     document.body.classList.toggle("sampa-newyear-discreet", localStorage.getItem("sampa.newyear.discreet") === "1");
     renderCountdown(now, active && logged);
     var open = byId("newyearTestOpen");
-    if (open) open.hidden = !logged;
+    if (open) open.hidden = !(logged && isCreator());
     var discreetSetting = byId("newyearDiscreetSetting");
     var discreetToggle = byId("newyearDiscreetToggle");
     if (discreetSetting) discreetSetting.hidden = !(active && logged);
     if (discreetToggle) discreetToggle.checked = localStorage.getItem("sampa.newyear.discreet") === "1";
-    if (testDialog && !logged) testDialog.hidden = true;
+    if (testDialog && !(logged && isCreator())) testDialog.hidden = true;
     if (active && logged && now >= new Date("2027-01-01T00:00:00-03:00") && simMode === "real" && !greetingShown) {
       greetingShown = true;
-      if (localStorage.getItem("sampa.newyear.greeting.seen") !== "2027") showGreeting(false);
+      if (localStorage.getItem(greetingStorageKey()) !== "2027") showGreeting(false);
     }
     if (!active) {
       if (greetingDialog) greetingDialog.hidden = true;
@@ -377,11 +381,12 @@
     addCursorSparkles();
     render();
     if (timer) clearInterval(timer);
-    timer = window.setInterval(render, 1000);
+    var now = effectiveNow();
+    var isCountdownDay = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 31;
+    timer = window.setInterval(render, isCountdownDay ? 1000 : 15000);
     var appShell = document.querySelector(".app-shell");
     if (appShell) {
       var observer = new MutationObserver(function () {
-        creatorVisible = isLoggedIn();
         render();
       });
       observer.observe(appShell, { attributes: true, attributeFilter: ["hidden"] });
