@@ -1310,7 +1310,7 @@
     } catch (error) {
       if (requestId !== globalRankingRequestId) return;
       console.error("[Central da Staff] Falha ao carregar ranking geral:", error.message);
-      if (podium) podium.textContent = "Não foi possível carregar o ranking agora.";
+      if (podium) podium.textContent = "Não foi possível carregar o ranking agora (" + error.message + ").";
     }
   }
   function renderGlobalRanking(data) {
@@ -1394,6 +1394,7 @@
 
   var calendarEvents = [];
   var calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  var calendarSelectedDate = new Date();
   var calendarReminderTimer = null;
   var calendarRequestId = 0;
   function formatCalendarDate(value) {
@@ -1448,133 +1449,79 @@
     var offset = (first.getDay() + 6) % 7;
     var days = new Date(year, month + 1, 0).getDate();
     var todayKey = calendarDateKey(new Date());
+    var selectedKey = calendarDateKey(calendarSelectedDate);
     var byDate = new Map();
-    calendarEvents.forEach(function (event) {
-      var key = calendarDateKey(event.startAt);
-      if (!byDate.has(key)) byDate.set(key, []);
-      byDate.get(key).push(event);
-    });
+    calendarEvents.forEach(function (event) { var key = calendarDateKey(event.startAt); if (!byDate.has(key)) byDate.set(key, []); byDate.get(key).push(event); });
     var cellCount = Math.ceil((offset + days) / 7) * 7;
     for (var index = 0; index < cellCount; index += 1) {
       var dayNumber = index - offset + 1;
-      var cell = document.createElement("div");
+      var cell = document.createElement("button");
+      cell.type = "button";
       cell.className = "calendar-day-cell";
-      if (dayNumber < 1 || dayNumber > days) {
-        cell.classList.add("is-empty");
-        grid.appendChild(cell);
-        continue;
-      }
+      if (dayNumber < 1 || dayNumber > days) { cell.classList.add("is-empty"); cell.disabled = true; grid.appendChild(cell); continue; }
       var date = new Date(year, month, dayNumber);
       var key = calendarDateKey(date);
-      if (key === todayKey) cell.classList.add("is-today");
-      var number = document.createElement("span");
-      number.className = "calendar-day-number";
-      number.textContent = String(dayNumber);
-      cell.appendChild(number);
       var items = byDate.get(key) || [];
-      items.slice(0, 3).forEach(function (event) {
-        var chip = document.createElement("span");
-        chip.className = "calendar-day-event";
-        chip.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(event.color || "") ? event.color : "#C83D54");
-        chip.textContent = String(event.title || "Evento");
-        chip.title = String(event.title || "Evento");
-        cell.appendChild(chip);
-      });
-      if (items.length > 3) {
-        var more = document.createElement("small");
-        more.className = "calendar-day-more";
-        more.textContent = "+" + (items.length - 3) + " eventos";
-        cell.appendChild(more);
-      }
+      if (key === todayKey) cell.classList.add("is-today");
+      if (key === selectedKey) cell.classList.add("is-selected");
+      cell.setAttribute("aria-label", new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(date) + (items.length ? ", " + items.length + (items.length === 1 ? " evento" : " eventos") : ", sem eventos"));
+      cell.setAttribute("aria-pressed", String(key === selectedKey));
+      var number = document.createElement("span"); number.className = "calendar-day-number"; number.textContent = String(dayNumber); cell.appendChild(number);
+      if (items.length) {
+        var marker = document.createElement("span"); marker.className = "calendar-day-marker"; marker.textContent = items.length + (items.length === 1 ? " evento" : " eventos"); cell.appendChild(marker);
+        items.slice(0, 2).forEach(function (item) { var chip = document.createElement("span"); chip.className = "calendar-day-event"; chip.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(item.color || "") ? item.color : "#C83D54"); chip.textContent = String(item.title || "Evento"); chip.title = String(item.title || "Evento"); cell.appendChild(chip); });
+        if (items.length > 2) { var more = document.createElement("small"); more.className = "calendar-day-more"; more.textContent = "+" + (items.length - 2); cell.appendChild(more); }
+      } else { var noEvent = document.createElement("span"); noEvent.className = "calendar-day-no-event"; noEvent.textContent = "Livre"; cell.appendChild(noEvent); }
+      cell.addEventListener("click", function (selectedDate) { return function () { calendarSelectedDate = selectedDate; renderCalendarMonthGrid(); renderCalendarEvents(); }; }(date));
       grid.appendChild(cell);
     }
   }
+  function createCalendarEventCard(event) {
+    var card = document.createElement("article"); card.className = "calendar-event-card";
+    card.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(event.color || "") ? event.color : "#C83D54");
+    var icon = document.createElement("span"); icon.className = "calendar-event-icon"; icon.textContent = String(event.icon || "•").slice(0, 3);
+    var content = document.createElement("div"); content.className = "calendar-event-content";
+    var meta = document.createElement("div"); meta.className = "calendar-event-meta";
+    var type = document.createElement("span"); type.textContent = String(event.type || "Evento");
+    var date = document.createElement("time"); date.textContent = formatCalendarDate(event.startAt); meta.append(type, date);
+    var title = document.createElement("h3"); title.textContent = String(event.title || "Evento sem título");
+    var description = document.createElement("p"); description.textContent = String(event.description || "Sem descrição adicional.");
+    var details = document.createElement("small");
+    var attendanceLabel = event.presenceEnabled ? " · " + (Number(event.attendanceCount) || 0) + " confirmações" : "";
+    var recurrenceLabel = { daily: " · Repete diariamente", weekly: " · Repete semanalmente", monthly: " · Repete mensalmente" }[event.recurrence] || "";
+    details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel;
+    content.append(meta, title, description, details);
+    var actions = document.createElement("div"); actions.className = "calendar-event-actions";
+    if (event.presenceEnabled) {
+      var attendance = document.createElement("button"); attendance.type = "button"; attendance.className = "period-button";
+      attendance.textContent = event.myAttendance === "attending" ? "Cancelar presença" : "Confirmar presença";
+      attendance.addEventListener("click", async function () {
+        attendance.disabled = true;
+        try { await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id) + "/attendance", { method: "POST", body: { occurrenceStartAt: event.occurrenceStartAt, status: event.myAttendance === "attending" ? "declined" : "attending" } }); await loadCalendar(true); showActionToast(event.myAttendance === "attending" ? "Presença cancelada." : "Presença confirmada.", false); }
+        catch (error) { attendance.disabled = false; showActionToast("Não foi possível atualizar presença: " + error.message, true); }
+      }); actions.appendChild(attendance);
+    }
+    if (staffIsAdmin) {
+      var edit = document.createElement("button"); edit.type = "button"; edit.className = "period-button"; edit.textContent = "Editar"; edit.addEventListener("click", function () { editCalendarEvent(event); });
+      var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button calendar-danger-action"; cancel.textContent = "Cancelar evento";
+      cancel.addEventListener("click", async function () { if (!window.confirm("Cancelar o evento \"" + event.title + "\"? A série inteira será cancelada.")) return; try { await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" }); await loadCalendar(true); showActionToast("Evento cancelado.", false); } catch (error) { showActionToast("Não foi possível cancelar: " + error.message, true); } });
+      actions.append(edit, cancel);
+    }
+    card.append(icon, content, actions); return card;
+  }
   function renderCalendarEvents() {
     renderCalendarMonthGrid();
-    var container = byId("calendarEventList");
+    var container = byId("calendarSelectedDayEvents");
+    var heading = byId("calendarSelectedDayHeading");
+    var summary = byId("calendarSelectedDaySummary");
     if (!container) return;
+    var key = calendarDateKey(calendarSelectedDate);
+    if (heading) heading.textContent = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long" }).format(calendarSelectedDate);
+    var selectedEvents = calendarEvents.filter(function (event) { return calendarDateKey(event.startAt) === key; }).sort(function (a, b) { return new Date(a.startAt) - new Date(b.startAt); });
+    if (summary) summary.textContent = selectedEvents.length ? selectedEvents.length + (selectedEvents.length === 1 ? " compromisso encontrado" : " compromissos encontrados") : "Nenhum evento cadastrado para esta data.";
     container.replaceChildren();
-    if (!calendarEvents.length) {
-      var empty = document.createElement("div");
-      empty.className = "empty-state compact";
-      var heading = document.createElement("strong");
-      heading.textContent = "Nenhum evento na agenda";
-      var detail = document.createElement("p");
-      detail.textContent = "Os próximos compromissos da equipe aparecerão aqui.";
-      empty.append(heading, detail);
-      container.appendChild(empty);
-      return;
-    }
-    calendarEvents.forEach(function (event) {
-      var card = document.createElement("article");
-      card.className = "calendar-event-card";
-      card.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(event.color || "") ? event.color : "#C83D54");
-      var icon = document.createElement("span");
-      icon.className = "calendar-event-icon";
-      icon.textContent = String(event.icon || "•").slice(0, 3);
-      var content = document.createElement("div");
-      content.className = "calendar-event-content";
-      var meta = document.createElement("div");
-      meta.className = "calendar-event-meta";
-      var type = document.createElement("span");
-      type.textContent = String(event.type || "Evento");
-      var date = document.createElement("time");
-      date.textContent = formatCalendarDate(event.startAt);
-      meta.append(type, date);
-      var title = document.createElement("h3");
-      title.textContent = String(event.title || "Evento sem título");
-      var description = document.createElement("p");
-      description.textContent = String(event.description || "Sem descrição adicional.");
-      var details = document.createElement("small");
-      var attendanceLabel = event.presenceEnabled ? " · " + (Number(event.attendanceCount) || 0) + " confirmações" : "";
-      var recurrenceLabel = { daily: " · Repete diariamente", weekly: " · Repete semanalmente", monthly: " · Repete mensalmente" }[event.recurrence] || "";
-      details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel;
-      content.append(meta, title, description, details);
-      var actions = document.createElement("div");
-      actions.className = "calendar-event-actions";
-      if (event.presenceEnabled) {
-        var attendance = document.createElement("button");
-        attendance.type = "button";
-        attendance.className = "period-button";
-        attendance.textContent = event.myAttendance === "attending" ? "Cancelar presença" : "Confirmar presença";
-        attendance.addEventListener("click", async function () {
-          attendance.disabled = true;
-          try {
-            await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id) + "/attendance", {
-              method: "POST", body: { occurrenceStartAt: event.occurrenceStartAt, status: event.myAttendance === "attending" ? "declined" : "attending" }
-            });
-            await loadCalendar(true);
-            showActionToast(event.myAttendance === "attending" ? "Presença cancelada." : "Presença confirmada.", false);
-          } catch (error) {
-            attendance.disabled = false;
-            showActionToast("Não foi possível confirmar presença: " + error.message, true);
-          }
-        });
-        actions.appendChild(attendance);
-      }
-      if (staffIsAdmin) {
-        var edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "period-button";
-        edit.textContent = "Editar";
-        edit.addEventListener("click", function () { editCalendarEvent(event); });
-        var cancel = document.createElement("button");
-        cancel.type = "button";
-        cancel.className = "period-button calendar-danger-action";
-        cancel.textContent = "Cancelar evento";
-        cancel.addEventListener("click", async function () {
-          if (!window.confirm("Cancelar o evento \"" + event.title + "\"? A série inteira será cancelada.")) return;
-          try {
-            await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" });
-            await loadCalendar(true);
-            showActionToast("Evento cancelado.", false);
-          } catch (error) { showActionToast("Não foi possível cancelar: " + error.message, true); }
-        });
-        actions.append(edit, cancel);
-      }
-      card.append(icon, content, actions);
-      container.appendChild(card);
-    });
+    if (!selectedEvents.length) { var empty = document.createElement("div"); empty.className = "empty-state compact"; var headingEmpty = document.createElement("strong"); headingEmpty.textContent = "Dia livre"; var detail = document.createElement("p"); detail.textContent = "Esta data não possui eventos cadastrados."; empty.append(headingEmpty, detail); container.appendChild(empty); return; }
+    selectedEvents.forEach(function (event) { container.appendChild(createCalendarEventCard(event)); });
   }
   async function loadCalendar(force) {
     if (!staffApiConnected) return;
