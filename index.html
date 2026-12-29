@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-professional03">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-runtime-ui01">
 </head>
 <body>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -181,7 +181,22 @@
         <section class="page" id="page-admin-announcements"><div class="page-heading"><div><p class="eyebrow">FUNÇÕES ADMINISTRATIVAS</p><h1>Comunicados</h1><p class="muted">Oculte ou restaure publicações sem apagar a mensagem original do Discord.</p></div><button class="period-button" id="refreshAnnouncementsAdmin" type="button">Atualizar feed</button></div><article class="panel-card"><div class="control-search"><input id="announcementMessageId" type="text" placeholder="ID da mensagem Discord"><button class="period-button" id="hideAnnouncementButton" type="button">Ocultar</button><button class="period-button" id="restoreAnnouncementButton" type="button">Restaurar</button></div><div id="announcementAdminStates" class="control-list"><p class="muted">Carregando estados...</p></div></article><p class="control-feedback" role="status"></p></section>
         <section class="page" id="page-authority-watch"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Modo Vigia</h1><p class="muted">Monitoramento de bots recém-adicionados e canal Anti-Cheat.</p></div></div><article class="panel-card watch-card"><div class="panel-heading"><div><h2>Proteção do servidor</h2><p class="muted">Com o modo ativo, bots adicionados ao servidor são banidos. Mensagens no canal Anti-Cheat acionam a expulsão do autor.</p></div><span class="tag" id="watchModeStatus">DESATIVADO</span></div><div class="form-actions"><button class="primary-action danger-action" id="watchModeToggle" type="button">Ativar Modo Vigia</button><span class="muted" id="watchModeChannel"></span></div></article><p class="control-feedback" role="status"></p></section>
         <section class="page" id="page-authority-diagnostics"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Diagnóstico operacional</h1><p class="muted">Estado real da aplicação, Discord, banco e recursos.</p></div></div><article class="panel-card"><div id="controlDiagnostics" class="control-list"><p class="muted">Carregando diagnóstico...</p></div></article><p class="control-feedback" role="status"></p></section>
-        <section class="page" id="page-authority-runtime"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Processo e manutenção</h1><p class="muted">Ações reais da implantação na Bot-Hosting.</p></div></div><article class="panel-card"><div class="form-actions"><button class="period-button" id="maintenanceToggle" type="button">Ativar manutenção</button><button class="period-button danger-action" id="restartBotButton" type="button">Reiniciar hospedagem</button><button class="period-button danger-action" id="shutdownBotButton" type="button">Desligar hospedagem</button></div><p class="muted">As ações de hospedagem exigem uma chave com permissão deployments:power. Para ligar novamente após desligar, use o painel da hospedagem.</p></article><p class="control-feedback" role="status"></p></section>
+        <section class="page" id="page-authority-runtime">
+          <div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Processo e manutenção</h1><p class="muted">Contato direto com a hospedagem. Evite desligar o bot sem um motivo bem formado.</p></div></div>
+          <article class="panel-card runtime-control-card">
+            <div class="runtime-overview" aria-live="polite">
+              <div class="runtime-metric"><span class="runtime-metric-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Latência do bot</span><strong id="runtimeLatencyValue">-- ms</strong><small>Atualização a cada 5 segundos</small></div>
+              <div class="runtime-metric"><span class="runtime-metric-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>Status do bot</span><strong id="runtimeBotStatus" class="runtime-status-value is-unknown">Verificando...</strong><small>Atualização a cada 15 segundos</small></div>
+            </div>
+            <div class="runtime-action-list">
+              <button class="runtime-action-button" id="maintenanceToggle" type="button"><span class="runtime-action-icon" aria-hidden="true">🛠️</span><span id="maintenanceToggleLabel">Ativar modo manutenção</span></button>
+              <button class="runtime-action-button is-danger" id="restartBotButton" type="button"><span class="runtime-action-icon" aria-hidden="true">🔄</span><span>Reiniciar bot</span></button>
+              <button class="runtime-action-button is-danger" id="shutdownBotButton" type="button"><span class="runtime-action-icon" aria-hidden="true">⏻</span><span>Desligar bot</span></button>
+            </div>
+            <p class="runtime-responsibility-note">Essas ações devem ser feitas com total responsabilidade. Desligar o bot deixará o site fora do ar, e o bot só poderá ser religado pela hospedagem.</p>
+          </article>
+          <p class="control-feedback" role="status"></p>
+        </section>
         <section class="page" id="page-authority-modules"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Gerenciamento de módulos</h1><p class="muted">Ative, desative ou reinicie módulos internos.</p></div></div><article class="panel-card"><div id="runtimeModules" class="control-list"></div></article><p class="control-feedback" role="status"></p></section>
         <section class="page" id="page-authority-audit"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Histórico de operações</h1><p class="muted">Ações administrativas executadas pela Central da Staff.</p></div></div><article class="panel-card"><div id="controlAudit" class="control-list"><p class="muted">Carregando histórico...</p></div></article><p class="muted">A retomada automática após desligamento depende da política do supervisor da hospedagem.</p></section>
         <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Área interna da equipe</span></footer>
@@ -203,6 +218,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-professional06" defer></script>
+  <script src="assets/js/app.js?v=staff-runtime-ui01" defer></script>
 </body>
 </html>
