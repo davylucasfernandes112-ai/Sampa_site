@@ -1324,7 +1324,9 @@
       podium.appendChild(empty);
       return;
     }
-    ranking.slice(0, 3).forEach(function (entry) {
+    var podiumEntries = ranking.slice(0, 3);
+    if (podiumEntries.length === 3) podiumEntries = [podiumEntries[1], podiumEntries[0], podiumEntries[2]];
+    podiumEntries.forEach(function (entry) {
       var card = document.createElement("article");
       card.className = "ranking-podium-card podium-place-" + entry.position;
       var avatar = document.createElement("img");
@@ -1517,7 +1519,7 @@
     calendarLoading = true;
     try {
       var now = new Date();
-      var from = new Date(now.getTime() - 30 * 86400000);
+      var from = now;
       var to = new Date(now.getTime() + 180 * 86400000);
       var data = await staffApiRequest("/api/v1/calendar?from=" + encodeURIComponent(from.toISOString()) + "&to=" + encodeURIComponent(to.toISOString()));
       calendarEvents = Array.isArray(data.events) ? data.events : [];
