@@ -92,31 +92,63 @@
       <div class="content">
         <section class="page active" id="page-inicio">
           <div class="page-heading">
-            <div><p class="eyebrow">VISÃO GERAL</p><h1>Meu Painel</h1><p class="muted">Tudo o que importa para sua rotina na equipe, em um só lugar.</p></div>
+            <div><p class="eyebrow">ESPAÇO PESSOAL</p><h1>Meu Painel</h1><p class="muted">Sua rotina, seus resultados e seus próximos atendimentos.</p></div>
             <div class="date-chip" id="todayDate">Central da Staff · Sampa</div>
           </div>
 
-          <div class="welcome-card">
-            <div><span class="welcome-kicker">CENTRAL DA STAFF</span><h2>Bem-vindo à sua central.</h2><p>Seu espaço para acompanhar atendimentos, comunicados e novidades da equipe.</p></div>
-            <div class="welcome-symbol" aria-hidden="true">S<span>.</span></div>
+          <article class="personal-hero-card">
+            <div class="personal-identity">
+              <img id="personalAvatar" class="personal-avatar" src="assets/img/avatar-placeholder.svg" alt="Avatar do integrante" loading="lazy">
+              <div class="personal-identity-copy">
+                <span class="welcome-kicker">CENTRAL DA STAFF</span>
+                <h2 id="personalDisplayName">Bem-vindo à sua central.</h2>
+                <p id="personalRoleLabel">Integrante da equipe</p>
+                <small id="personalJoinedAt">Sua trajetória na Sampa</small>
+              </div>
+            </div>
+            <div class="personal-hero-mark" aria-hidden="true">S<span>.</span></div>
+          </article>
+
+          <div class="section-title"><div><h2>Seu resumo</h2><p class="muted">Indicadores reais dos atendimentos registrados pelo Assistente Sampa.</p></div></div>
+          <div class="stats-grid personal-stats-grid">
+            <article class="stat-card personal-stat-card"><div class="stat-top"><span>Tickets concluídos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="m9 11 2 2 4-4"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Total sob sua responsabilidade</small></article>
+            <article class="stat-card personal-stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 21 4-3 4 3V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2z"/><path d="M9 9h6"/></svg></span></div><strong id="personalRankPosition">--</strong><small id="personalRankCaption">Ranking geral de atendimentos</small></article>
+            <article class="stat-card personal-stat-card"><div class="stat-top"><span>Últimos 30 dias</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></span></div><strong id="personalRecentCount">--</strong><small id="personalEvolutionLabel">Tickets concluídos no período</small></article>
+            <article class="stat-card personal-stat-card"><div class="stat-top"><span>Pendências</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><strong id="personalPendingCount">--</strong><small>Tickets sob sua responsabilidade</small></article>
           </div>
 
-          <div class="section-title"><div><h2>Resumo pessoal</h2><p class="muted">Indicadores sincronizados com os registros do Assistente Sampa.</p></div></div>
-          <div class="stats-grid">
-            <article class="stat-card"><div class="stat-top"><span>Meus atendimentos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Tickets atendidos sob sua responsabilidade</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/></svg></span></div><strong id="personalRankPosition">--</strong><small>Ranking de atendimentos</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Participações</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="personalParticipationCount">--</strong><small>Colaborações em tickets</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Novidades</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span></div><strong id="announcementCount">--</strong><small>Comunicados da Staff</small></article>
+          <div class="personal-dashboard-grid">
+            <article class="panel-card personal-pending-card">
+              <div class="panel-heading"><div><h2>Minhas pendências</h2><p class="muted">Tickets abertos que estão sob sua responsabilidade.</p></div><span class="panel-count" id="personalPendingBadge">0</span></div>
+              <div id="personalPendingTickets" class="personal-pending-list"><div class="empty-state compact"><strong>Carregando suas pendências</strong><p>Consultando os tickets atribuídos a você.</p></div></div>
+            </article>
+            <article class="panel-card personal-performance-card">
+              <div class="panel-heading"><div><h2>Desempenho</h2><p class="muted">Evolução dos seus atendimentos.</p></div></div>
+              <div class="personal-performance-value"><strong id="personalPerformanceValue">--</strong><span id="personalPerformanceTrend">comparação com os 30 dias anteriores</span></div>
+              <div class="personal-performance-track"><span id="personalPerformanceBar"></span></div>
+              <p class="personal-performance-note" id="personalPerformanceNote">Seus resultados serão atualizados conforme os tickets forem concluídos.</p>
+            </article>
+          </div>
+
+          <div class="personal-dashboard-grid personal-lower-grid">
+            <article class="panel-card">
+              <div class="panel-heading"><div><h2>Histórico recente</h2><p class="muted">Suas últimas atividades registradas.</p></div></div>
+              <div class="personal-activity-feed" id="personalActivityFeed"><div class="empty-state compact"><strong>Carregando histórico</strong><p>Buscando seus atendimentos e participações recentes.</p></div></div>
+            </article>
+            <article class="panel-card">
+              <div class="panel-heading"><div><h2>Conquistas</h2><p class="muted">Marcos alcançados na sua trajetória.</p></div></div>
+              <div id="personalAchievements" class="personal-achievements"><div class="empty-state compact"><strong>Carregando conquistas</strong><p>Verificando seus marcos de atendimento.</p></div></div>
+            </article>
           </div>
 
           <div class="dashboard-grid">
             <article class="panel-card">
-              <div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Avisos publicados no canal oficial da equipe.</p></div>
+              <div class="panel-heading"><div><h2>Últimos comunicados</h2><p class="muted">Avisos publicados no canal oficial da equipe.</p></div></div>
               <div class="announcement-feed dashboard-announcement-feed" id="dashboardAnnouncementFeed"><div class="empty-state compact"><strong>Carregando comunicados</strong><p>Consultando as publicações recentes da equipe.</p></div></div>
             </article>
             <article class="panel-card">
-              <div class="panel-heading"><div><h2>Minha atividade</h2><p class="muted">Seu histórico na equipe.</p></div></div>
-              <div class="personal-activity-feed" id="personalActivityFeed"><div class="empty-state compact"><strong>Carregando atividade</strong><p>Buscando seus atendimentos e participações recentes.</p></div></div>
+              <div class="panel-heading"><div><h2>Sugestões para o bot</h2><p class="muted">Compartilhe ideias para melhorar o Assistente Sampa.</p></div></div>
+              <a class="button-primary personal-suggestion-link" href="#sugestoes" data-page-link="sugestoes">Enviar uma sugestão</a>
             </article>
           </div>
         </section>
