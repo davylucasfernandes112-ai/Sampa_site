@@ -1722,30 +1722,137 @@
     return row;
   }
   async function loadPersonalActivity() {
-    var box = byId("personalActivityFeed");
-    if (!box || !staffApiConnected) return;
+    var activityBox = byId("personalActivityFeed");
+    if (!staffApiConnected) return;
     try {
-      var data = await staffApiRequest("/api/v1/me/activity");
-      box.replaceChildren();
-      if (!data.activities || !data.activities.length) {
-        var empty = document.createElement("div"); empty.className = "empty-state compact";
-        var title = document.createElement("strong"); title.textContent = "Nenhuma atividade recente";
-        var desc = document.createElement("p"); desc.textContent = "Seus atendimentos e participações aparecerão aqui quando forem registrados.";
-        empty.append(title, desc); box.appendChild(empty); return;
+      var data = await staffApiRequest("/api/v1/me/dashboard");
+      var profile = data.profile && typeof data.profile === "object" ? data.profile : {};
+      var metrics = data.metrics && typeof data.metrics === "object" ? data.metrics : {};
+      var avatar = byId("personalAvatar");
+      var displayName = byId("personalDisplayName");
+      var role = byId("personalRoleLabel");
+      var joined = byId("personalJoinedAt");
+      if (displayName) displayName.textContent = String(profile.displayName || profile.username || "Integrante da equipe");
+      if (role) role.textContent = String(profile.role || "Equipe Sampa");
+      if (avatar) {
+        if (profile.avatar && /^https:\/\//i.test(profile.avatar)) {
+          avatar.src = profile.avatar;
+          avatar.alt = "Avatar de " + String(profile.displayName || profile.username || "integrante");
+          avatar.hidden = false;
+        } else {
+          avatar.removeAttribute("src");
+          avatar.hidden = true;
+        }
       }
-      data.activities.forEach(function (activity) {
-        var item = document.createElement("article"); item.className = "personal-activity-item";
-        var main = document.createElement("div"); main.className = "personal-activity-main";
-        var title = document.createElement("strong"); title.textContent = "Ticket #" + activity.ticketNumber + " · " + (activity.category || "Atendimento");
-        var detail = document.createElement("small"); detail.textContent = activity.role + " · " + activity.status;
-        main.append(title, detail);
-        var time = document.createElement("time");
-        time.textContent = activity.updatedAt ? new Date(activity.updatedAt).toLocaleDateString("pt-BR") : "";
-        item.append(main, time); box.appendChild(item);
-      });
+      if (joined) {
+        var joinedDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
+        joined.textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
+          ? "Na equipe desde " + joinedDate.toLocaleDateString("pt-BR")
+          : "Sua trajetória na Sampa";
+      }
+      function count(value) {
+        var number = Number(value);
+        return Number.isFinite(number) && number >= 0 ? Math.floor(number) : 0;
+      }
+      function setText(id, value) {
+        var node = byId(id);
+        if (node) node.textContent = String(value);
+      }
+      var total = count(metrics.closedTotal);
+      var recent = count(metrics.closedLast30Days);
+      var previous = count(metrics.closedPrevious30Days);
+      setText("personalClosedCount", total);
+      setText("personalRecentCount", recent);
+      setText("personalPendingCount", count(metrics.pendingCount));
+      setText("personalPendingBadge", count(metrics.pendingCount));
+      var position = Number(metrics.rankPosition);
+      setText("personalRankPosition", Number.isInteger(position) && position > 0 ? "#" + position : "Sem posição");
+      setText("personalRankCaption", metrics.rankTotal ? "Entre " + count(metrics.rankTotal) + " integrantes com atendimentos" : "Ranking geral de atendimentos");
+      var difference = recent - previous;
+      var trend = byId("personalPerformanceTrend");
+      var bar = byId("personalPerformanceBar");
+      var note = byId("personalPerformanceNote");
+      var percent = previous > 0 ? Math.round((difference / previous) * 100) : (recent > 0 ? 100 : 0);
+      if (trend) trend.textContent = previous > 0
+        ? (difference > 0 ? "+" : "") + percent + "% em relação aos 30 dias anteriores"
+        : (recent > 0 ? "Atividade registrada neste período" : "Sem atendimentos no período");
+      setText("personalPerformanceValue", recent);
+      if (bar) bar.style.width = Math.max(0, Math.min(100, previous > 0 ? recent / Math.max(previous, recent, 1) * 100 : (recent > 0 ? 100 : 0))) + "%";
+      if (note) note.textContent = previous > 0
+        ? (difference > 0 ? "Você concluiu mais atendimentos que no período anterior." : difference < 0 ? "O volume ficou abaixo dos 30 dias anteriores." : "Seu volume permaneceu estável em relação ao período anterior.")
+        : "A comparação será mais representativa quando houver dados dos dois períodos.";
+      
+      var pendingBox = byId("personalPendingTickets");
+      if (pendingBox) {
+        pendingBox.replaceChildren();
+        var pending = Array.isArray(data.pendingTickets) ? data.pendingTickets : [];
+        if (!pending.length) {
+          var emptyPending = document.createElement("div");
+          emptyPending.className = "empty-state compact";
+          var emptyTitle = document.createElement("strong"); emptyTitle.textContent = "Nenhuma pendência atribuída";
+          var emptyDesc = document.createElement("p"); emptyDesc.textContent = "Quando um ticket estiver sob sua responsabilidade, ele aparecerá aqui.";
+          emptyPending.append(emptyTitle, emptyDesc); pendingBox.appendChild(emptyPending);
+        } else {
+          pending.forEach(function(ticket) {
+            var item = document.createElement("article"); item.className = "personal-pending-item";
+            var info = document.createElement("div"); info.className = "personal-pending-info";
+            var title = document.createElement("strong"); title.textContent = "Ticket #" + count(ticket.ticketNumber) + " · " + String(ticket.category || "Atendimento");
+            var detail = document.createElement("small"); detail.textContent = String(ticket.status || "Em andamento").replace(/_/g, " ") + " · Gravidade " + String(ticket.severity || "Não classificada");
+            info.append(title, detail);
+            var time = document.createElement("time");
+            var date = ticket.lastActivityAt || ticket.openedAt;
+            var parsed = date ? new Date(date) : null;
+            time.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString("pt-BR") : "";
+            item.append(info, time); pendingBox.appendChild(item);
+          });
+        }
+      }
+
+      if (activityBox) {
+        activityBox.replaceChildren();
+        var activities = Array.isArray(data.activities) ? data.activities : [];
+        if (!activities.length) {
+          var emptyActivity = document.createElement("div"); emptyActivity.className = "empty-state compact";
+          var activityTitle = document.createElement("strong"); activityTitle.textContent = "Seu histórico está começando";
+          var activityDesc = document.createElement("p"); activityDesc.textContent = "Atendimentos e participações aparecerão aqui quando forem registrados.";
+          emptyActivity.append(activityTitle, activityDesc); activityBox.appendChild(emptyActivity);
+        } else {
+          activities.forEach(function(activity) {
+            var item = document.createElement("article"); item.className = "personal-activity-item";
+            var main = document.createElement("div"); main.className = "personal-activity-main";
+            var title = document.createElement("strong"); title.textContent = "Ticket #" + count(activity.ticketNumber) + " · " + String(activity.category || "Atendimento");
+            var detail = document.createElement("small"); detail.textContent = String(activity.role || "Participação") + " · " + String(activity.status || "").replace(/_/g, " ");
+            main.append(title, detail);
+            var time = document.createElement("time");
+            var parsed = activity.updatedAt ? new Date(activity.updatedAt) : null;
+            time.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString("pt-BR") : "";
+            item.append(main, time); activityBox.appendChild(item);
+          });
+        }
+      }
+
+      var achievementsBox = byId("personalAchievements");
+      if (achievementsBox) {
+        achievementsBox.replaceChildren();
+        var achievements = Array.isArray(data.achievements) ? data.achievements : [];
+        var unlocked = achievements.filter(function(item) { return item && item.unlocked; }).length;
+        achievements.forEach(function(achievement) {
+          var item = document.createElement("article");
+          item.className = "personal-achievement" + (achievement.unlocked ? " is-unlocked" : " is-locked");
+          var icon = document.createElement("span"); icon.className = "personal-achievement-icon";
+          icon.textContent = achievement.unlocked ? "✓" : "·";
+          var copy = document.createElement("div");
+          var title = document.createElement("strong"); title.textContent = String(achievement.title || "Conquista");
+          var description = document.createElement("small"); description.textContent = String(achievement.description || "");
+          copy.append(title, description); item.append(icon, copy); achievementsBox.appendChild(item);
+        });
+        var summary = document.createElement("p"); summary.className = "personal-achievement-summary";
+        summary.textContent = unlocked + " de " + achievements.length + " marcos conquistados";
+        achievementsBox.appendChild(summary);
+      }
     } catch (error) {
-      box.textContent = "Não foi possível carregar sua atividade agora.";
-      console.error("[Central da Staff] Falha ao carregar atividade pessoal:", error.message);
+      if (activityBox) activityBox.textContent = "Não foi possível carregar seu painel pessoal agora.";
+      console.error("[Central da Staff] Falha ao carregar Meu Painel 2.0:", error.message);
     }
   }
 
