@@ -2024,6 +2024,33 @@
     if(ui)ui.pending("A hospedagem aceitou a solicitação, mas ainda não foi possível confirmar o retorno do bot. Atualize o painel e confira o status.");
     return false;
   }
+  async function waitForShutdownDisconnect(ui){
+    var startedAt=Date.now();
+    var observedDisconnect=false;
+    if(ui)ui.pending("A hospedagem recebeu o comando. Aguardando a API ficar indisponível como esperado no desligamento.");
+    while(Date.now()-startedAt<45000){
+      await new Promise(function(resolve){window.setTimeout(resolve,2000);});
+      try{
+        var response=await fetch(API_BASE_URL+"/api/v1/control/runtime",{
+          method:"GET",
+          headers:staffSessionToken?{Authorization:"Bearer "+staffSessionToken}:{},
+          cache:"no-store"
+        });
+        if(!response.ok){
+          if(response.status>=500)observedDisconnect=true;
+        }
+      }catch(error){
+        observedDisconnect=true;
+      }
+      if(observedDisconnect){
+        if(ui)ui.finish("A Bot-Hosting aceitou o desligamento e a API ficou indisponível, conforme esperado. Para ligar novamente, use o painel da hospedagem.");
+        else showActionToast("A solicitação de desligamento foi aceita e a API ficou indisponível.",false);
+        return true;
+      }
+    }
+    if(ui)ui.pending("A solicitação foi aceita pela API, mas a indisponibilidade ainda não foi observada. O bot não será religado automaticamente; confira o estado no painel da hospedagem.");
+    return false;
+  }
   async function requestProcessAction(action){
     var isShutdown=action==="shutdown";
     var reason=await requestReasonModal(
@@ -2053,6 +2080,10 @@
       window.__sampaProcessActive=false;
       if(ui)ui.update(2);
       var hosting=result&&result.hosting&&typeof result.hosting==="object"?result.hosting:{};
+      if(action==="shutdown"&&result&&result.ok===true){
+        await waitForShutdownDisconnect(ui);
+        return;
+      }
       if(action==="restart"&&result&&result.ok===true){
         runtimeRestartStartedAt=Date.now();
         setRuntimeBotStatus("Reiniciando","is-restarting");
