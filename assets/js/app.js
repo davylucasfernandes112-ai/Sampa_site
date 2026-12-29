@@ -2062,7 +2062,7 @@
       }
     }catch(error){
       window.__sampaProcessActive=false;
-      if(action==="restart"&&!error.status&&!/BOT_HOSTING_NOT_CONFIGURED|Configure BOT_HOSTING_API_KEY/i.test(error.message||"")){
+      if(action==="restart"&&(!error.status||error.status>=500||error.status===429)&&!/BOT_HOSTING_NOT_CONFIGURED|Configure BOT_HOSTING_API_KEY/i.test(error.message||"")){
         runtimeRestartStartedAt=Date.now();
         setRuntimeBotStatus("Reiniciando","is-restarting");
         var recovered=await waitForRuntimeRecovery(ui,baselineUptime);
