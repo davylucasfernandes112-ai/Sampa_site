@@ -222,6 +222,15 @@
               <div class="form-actions"><button class="primary-action" type="submit" id="calendarSaveButton">Publicar evento</button><button class="period-button" type="button" id="calendarCancelEditButton" hidden>Cancelar edição</button><small id="calendarFormStatus" role="status"></small></div>
             </form>
           </article>
+          <article class="panel-card calendar-month-card">
+            <div class="calendar-month-toolbar">
+              <button class="period-button" id="calendarMonthPrev" type="button" aria-label="Mês anterior">‹</button>
+              <h2 id="calendarMonthLabel">Calendário</h2>
+              <button class="period-button" id="calendarMonthNext" type="button" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+            <div id="calendarMonthGrid" class="calendar-month-grid" aria-label="Visão mensal dos eventos"></div>
+          </article>
           <article class="panel-card">
             <div class="panel-heading"><div><h2>Próximos eventos</h2><p class="muted">Agenda compartilhada com os integrantes da equipe.</p></div><button class="period-button" id="calendarNotificationsButton" type="button">Ativar notificações</button></div>
             <div id="calendarEventList" class="calendar-event-list"><div class="empty-state compact"><strong>Carregando calendário</strong><p>Consultando os próximos compromissos.</p></div></div>
