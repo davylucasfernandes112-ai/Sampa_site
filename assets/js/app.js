@@ -1290,9 +1290,11 @@
 
   var globalRankingPeriod = "weekly";
   var globalRankingCache = {};
+  var globalRankingRequestId = 0;
   async function loadGlobalRanking(force) {
     if (!staffApiConnected) return;
     var period = globalRankingPeriod;
+    var requestId = ++globalRankingRequestId;
     if (!force && globalRankingCache[period]) {
       renderGlobalRanking(globalRankingCache[period]);
       return;
@@ -1301,11 +1303,12 @@
     if (podium && !globalRankingCache[period]) podium.textContent = "Carregando classificação...";
     try {
       var data = await staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period));
-      if (period !== globalRankingPeriod) return;
+      if (requestId !== globalRankingRequestId || period !== globalRankingPeriod) return;
       if (!data || !Array.isArray(data.ranking)) throw new Error("A API retornou um ranking inválido.");
       globalRankingCache[period] = data;
       renderGlobalRanking(data);
     } catch (error) {
+      if (requestId !== globalRankingRequestId) return;
       console.error("[Central da Staff] Falha ao carregar ranking geral:", error.message);
       if (podium) podium.textContent = "Não foi possível carregar o ranking agora.";
     }
@@ -1392,7 +1395,7 @@
   var calendarEvents = [];
   var calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   var calendarReminderTimer = null;
-  var calendarLoading = false;
+  var calendarRequestId = 0;
   function formatCalendarDate(value) {
     var date = new Date(value);
     if (!Number.isFinite(date.getTime())) return "Data indisponível";
@@ -1574,20 +1577,22 @@
     });
   }
   async function loadCalendar(force) {
-    if (!staffApiConnected || calendarLoading) return;
-    calendarLoading = true;
+    if (!staffApiConnected) return;
+    var requestId = ++calendarRequestId;
     try {
       var from = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth(), 1);
       var to = new Date(from.getFullYear(), from.getMonth() + 7, 0, 23, 59, 59, 999);
       var data = await staffApiRequest("/api/v1/calendar?from=" + encodeURIComponent(from.toISOString()) + "&to=" + encodeURIComponent(to.toISOString()));
+      if (requestId !== calendarRequestId) return;
       calendarEvents = Array.isArray(data.events) ? data.events : [];
       renderCalendarEvents();
       startCalendarReminderChecks();
     } catch (error) {
+      if (requestId !== calendarRequestId) return;
       console.error("[Central da Staff] Falha ao carregar calendário:", error.message);
       var box = byId("calendarEventList");
       if (box) box.textContent = "Não foi possível carregar o calendário agora.";
-    } finally { calendarLoading = false; }
+    }
   }
   function editCalendarEvent(event) {
     var id = byId("calendarEventId");
