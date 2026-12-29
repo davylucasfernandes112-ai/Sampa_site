@@ -760,6 +760,24 @@
     button.setAttribute("aria-expanded", "false");
   }
 
+  async function staffApiRequestWithTimeout(path, options, timeoutMs) {
+    var controller = new AbortController();
+    var timeout = window.setTimeout(function () { controller.abort(); }, timeoutMs || 15000);
+    try {
+      var requestOptions = Object.assign({}, options || {}, { signal: controller.signal });
+      return await staffApiRequest(path, requestOptions);
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        var timeoutError = new Error("A API não respondeu dentro de 15 segundos. A tentativa foi interrompida para evitar que a tela fique carregando indefinidamente.");
+        timeoutError.code = "AUTH_REQUEST_TIMEOUT";
+        throw timeoutError;
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
   async function staffApiRequest(path, options) {
     if (!API_BASE_URL) throw new Error("API_NOT_CONFIGURED");
     var requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
@@ -1874,7 +1892,7 @@
     var fragment = new URLSearchParams(window.location.hash.slice(1));
     if (fragment.get("auth") === "exchange" && fragment.get("code")) {
       try {
-        var exchange = await staffApiRequest("/api/v1/auth/exchange", {
+        var exchange = await staffApiRequestWithTimeout("/api/v1/auth/exchange", {
           method: "POST",
           body: { code: fragment.get("code") }
         });
@@ -1900,7 +1918,7 @@
       return;
     }
     try {
-      var profile = await staffApiRequest("/api/v1/auth/me");
+      var profile = await staffApiRequestWithTimeout("/api/v1/auth/me", {}, 15000);
       staffUserId = profile.user && profile.user.id ? profile.user.id : null;
       staffIsAdmin = Boolean(profile.permissions && profile.permissions.admin);
       staffIsAuthority = Boolean(profile.permissions && profile.permissions.authority);
@@ -1945,7 +1963,7 @@
       staffSessionToken = null;
       staffIsAdmin = false;
       setPortalConnectionState(false);
-      showAccessGate(error.status === 401 ? "Acesso não autorizado" : "Não foi possível validar o acesso", error.status === 401 ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário." : "O Discord não pôde confirmar suas permissões. Por segurança, o acesso permanece bloqueado.");
+      showAccessGate(error.status === 401 ? "Acesso não autorizado" : (error.code === "AUTH_REQUEST_TIMEOUT" ? "A API demorou para responder" : "Não foi possível validar o acesso"), error.status === 401 ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário." : (error.code === "AUTH_REQUEST_TIMEOUT" ? error.message + " Confira se a API da hospedagem está online e tente entrar novamente." : "O Discord não pôde confirmar suas permissões. Por segurança, o acesso permanece bloqueado."));
       var retryLogin = byId("accessGateLogin");
       var retryLoading = byId("accessGateLoading");
       if (retryLogin) { retryLogin.hidden = false; retryLogin.disabled = !API_BASE_URL; }
