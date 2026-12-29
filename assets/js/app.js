@@ -148,7 +148,7 @@
         byId("processModalDescription").textContent = message || "Não foi possível concluir a operação.";
         byId("processModalResult").hidden = false;
         byId("processModalResult").classList.add("is-error");
-        byId("processModalResult").textContent = "A operação não foi concluída.";
+        byId("processModalResult").textContent = "Não foi possível confirmar a operação.";
         showActionToast(message || "Não foi possível concluir a ação.", true);
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
@@ -2004,6 +2004,7 @@
     try{
       if(ui)ui.update(0);
       window.__sampaProcessActive=true;
+      if(ui)ui.update(1);
       var result=await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action,reason}});
       window.__sampaProcessActive=false;
       if(ui)ui.update(2);
