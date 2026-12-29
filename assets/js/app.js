@@ -1340,7 +1340,8 @@
       else avatar.hidden = true;
       var medal = document.createElement("span");
       medal.className = "ranking-podium-medal";
-      medal.textContent = "#" + entry.position;
+      var podiumEmojis = { 1: "🥇", 2: "🥈", 3: "🥉" };
+      medal.textContent = (podiumEmojis[Number(entry.position)] || "🏅") + " " + entry.position + "º lugar";
       var name = document.createElement("strong");
       name.textContent = String(entry.username || "Membro da equipe");
       var count = document.createElement("b");
