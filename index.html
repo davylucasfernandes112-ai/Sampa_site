@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-tap-highlight13">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-profile-frequent16">
 </head>
 <body>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -79,6 +79,14 @@
         <div class="breadcrumb"><span>Central da Staff</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Meu Painel</strong></div>
         <div class="top-actions">
           <div class="account-menu-wrap"><button class="demo-pill" id="discordLoginButton" type="button" disabled aria-expanded="false">API indisponível</button><div class="account-popover" id="accountPopover" hidden><strong id="accountMenuName">Conta Discord</strong><small>Sessão da Central da Staff</small><button type="button" id="logoutButton">Encerrar sessão</button></div></div>
+          <div class="frequent-pages-wrap">
+            <button type="button" class="icon-button frequent-pages-toggle" id="frequentPagesToggle" aria-label="Abrir páginas frequentes" aria-expanded="false" title="Páginas frequentes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></button>
+            <div class="frequent-pages-popover" id="frequentPagesPopover" hidden>
+              <div class="popover-heading"><strong>Páginas frequentes</strong><span class="tag">SEU USO</span></div>
+              <p class="frequent-pages-caption">As três áreas que você mais acessa.</p>
+              <div class="frequent-pages-list" id="frequentPagesList"><div class="frequent-pages-empty">Suas páginas acessadas aparecerão aqui.</div></div>
+            </div>
+          </div>
           <div class="notification-wrap">
             <button type="button" class="icon-button notification-button" id="notificationToggle" aria-label="Abrir notificações" aria-expanded="false" title="Notificações"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button>
             <div class="notification-popover" id="notificationPopover" hidden>
@@ -108,6 +116,16 @@
               </div>
             </div>
             <div class="personal-hero-mark" aria-hidden="true">S<span>.</span></div>
+          </article>
+
+          <article class="panel-card quick-actions-card">
+            <div class="panel-heading"><div><h2>Ações rápidas</h2><p class="muted">Acesse diretamente as áreas mais úteis da Central.</p></div></div>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-button" data-page-link="tickets"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span><strong>Central de Tickets</strong><small>Acessar atendimentos</small></span></button>
+              <button type="button" class="quick-action-button" data-page-link="calendario"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><strong>Calendário</strong><small>Ver compromissos</small></span></button>
+              <button type="button" class="quick-action-button" data-page-link="comunicados"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><span><strong>Comunicados</strong><small>Consultar avisos</small></span></button>
+              <button type="button" class="quick-action-button" data-page-link="sugestoes"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.74c.65.45 1 1.03 1 1.76h6c0-.73.35-1.31 1-1.76A7 7 0 0 0 12 3Z"/><path d="M9 21h6M10 18h4"/></svg></span><span><strong>Sugestões</strong><small>Enviar uma ideia</small></span></button>
+            </div>
           </article>
 
           <div class="section-title"><div><h2>Seu resumo</h2><p class="muted">Indicadores reais dos atendimentos registrados pelo Assistente Sampa.</p></div></div>
@@ -152,6 +170,20 @@
               <a class="button-primary personal-suggestion-link" href="#sugestoes" data-page-link="sugestoes">Enviar uma sugestão</a>
             </article>
           </div>
+        </section>
+
+        <section class="page" id="page-perfil">
+          <div class="page-heading"><div><p class="eyebrow">CONTA E IDENTIFICAÇÃO</p><h1>Meu perfil</h1><p class="muted">Suas informações de identificação e acesso à Central da Staff.</p></div></div>
+          <article class="panel-card profile-detail-card">
+            <div class="profile-detail-identity"><img id="profileDetailAvatar" class="profile-detail-avatar" alt="Avatar do integrante"><div><h2 id="profileDetailName">Carregando perfil</h2><p id="profileDetailRole">Integrante da equipe</p><span class="profile-detail-status">Conta conectada pelo Discord</span></div></div>
+            <div class="profile-detail-grid">
+              <div><span>ID Discord</span><strong id="profileDetailId">--</strong><button type="button" class="profile-copy-id" id="copyDiscordIdButton">Copiar ID</button></div>
+              <div><span>Na equipe desde</span><strong id="profileDetailJoined">--</strong></div>
+              <div><span>Nível de acesso</span><strong id="profileDetailPermission">Equipe Staff</strong></div>
+              <div><span>Conta</span><strong>Discord autenticado</strong></div>
+            </div>
+            <p class="profile-detail-note">As permissões são definidas pelo acesso reconhecido pela Central da Staff.</p>
+          </article>
         </section>
 
         <section class="page" id="page-tickets">
@@ -307,6 +339,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-chart-prefetch15" defer></script>
+  <script src="assets/js/app.js?v=staff-profile-frequent16" defer></script>
 </body>
 </html>
