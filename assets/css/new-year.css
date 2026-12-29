@@ -57,3 +57,10 @@
 @media(max-width:720px){.newyear-countdown-card{align-items:flex-start;flex-direction:column;gap:13px;padding:15px}.newyear-countdown-time{width:100%;justify-content:space-between}.newyear-countdown-time>span{flex:1;min-width:0}.newyear-countdown-time b{font-size:18px}.newyear-dialog-card{padding:25px 19px}.newyear-test-panel{padding:17px}.newyear-test-scenarios,.newyear-test-controls{grid-template-columns:1fr}.newyear-test-footer{align-items:flex-start;flex-direction:column}.newyear-test-footer span{text-align:left}}
 @media(prefers-reduced-motion:reduce){.newyear-firework-burst i,.newyear-cursor-sparkle,.newyear-confetti{animation:none!important;display:none!important}.newyear-primary{transition:none!important}}
 \n.sampa-newyear-active #page-inicio .personal-hero-card .personal-identity{position:relative;z-index:1}\n
+.newyear-year-transition{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 10px;color:#a6a19a;font:700 clamp(20px,5vw,31px) "Space Grotesk",sans-serif;letter-spacing:-.05em}
+.newyear-year-transition span{opacity:.38;animation:newyear-old-year 850ms ease-out both}
+.newyear-year-transition i{font-style:normal;color:#c6a66b;font-size:.72em;animation:newyear-arrow-in 700ms ease-out both}
+.newyear-year-transition strong{color:#e3c77f;text-shadow:0 0 22px rgba(198,166,107,.24);animation:newyear-new-year 900ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes newyear-old-year{to{opacity:.14;transform:translateY(-5px)}}
+@keyframes newyear-arrow-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes newyear-new-year{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
