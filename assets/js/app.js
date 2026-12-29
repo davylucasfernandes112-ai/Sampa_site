@@ -202,6 +202,33 @@
     });
   }
 
+  function requestTextModal(title, description, placeholder, initialValue, inputMode) {
+    return new Promise(function (resolve) {
+      openProcessModal(title, description, []);
+      var actions = byId("processModalActions");
+      var field = document.createElement("input");
+      field.className = "process-reason-input";
+      field.type = "text";
+      field.inputMode = inputMode || "text";
+      field.maxLength = 100;
+      field.placeholder = placeholder || "Digite aqui...";
+      field.value = initialValue == null ? "" : String(initialValue);
+      var cancel = document.createElement("button");
+      cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
+      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(null); });
+      var submit = document.createElement("button");
+      submit.type = "button"; submit.className = "primary-action"; submit.textContent = "Continuar";
+      submit.addEventListener("click", function () {
+        var value = field.value.trim();
+        if (!value) { field.focus(); return; }
+        byId("processModal").hidden = true;
+        resolve(value);
+      });
+      actions.append(field, cancel, submit);
+      field.focus();
+    });
+  }
+
   function closeMobileMenu() {
     var sidebar = byId("sidebar");
     var overlay = byId("sidebarOverlay");
@@ -227,6 +254,8 @@
     var breadcrumb = byId("breadcrumbCurrent");
     if (breadcrumb) breadcrumb.textContent = pageNames[page];
     closeMobileMenu();
+    if(page==="authority-runtime"&&staffApiConnected)startRuntimePolling();
+    else stopRuntimePolling();
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
@@ -1282,7 +1311,10 @@
     if (realtimeSyncTimer) window.clearInterval(realtimeSyncTimer);
     realtimeSyncTimer = window.setInterval(syncLiveModules, 60000);
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") syncLiveModules();
+      if (document.visibilityState === "visible") {
+        syncLiveModules();
+        if((document.querySelector(".page.active")?.id||"")==="page-authority-runtime")pollRuntimeIndicators(true);
+      }
     });
   }
 
@@ -1375,6 +1407,7 @@
       if (activePage.indexOf("admin-") === 0 && staffIsAdmin) await loadControlDashboard(activePage);
       if (activePage.indexOf("authority-") === 0 && staffIsAuthority) await loadControlDashboard(activePage);
       startRealtimeSync();
+      if((document.querySelector(".page.active")?.id||"")==="page-authority-runtime")startRuntimePolling();
     } catch (error) {
       localStorage.removeItem("sampaStaffSession");
       staffSessionToken = null;
@@ -1832,7 +1865,7 @@
   }
   async function changeAnnouncementVisibility(action){
     var messageId=byId("announcementMessageId")?.value.trim()||"";
-    var reason=window.prompt("Informe o motivo da alteração:");if(!reason||!reason.trim())return;
+    var reason=await requestReasonModal("Justificar alteração","Informe o motivo para ocultar ou restaurar este comunicado.");if(!reason)return;
     try{
       await staffApiRequest("/api/v1/control/announcements",{method:"POST",body:{action,messageId,reason:reason.trim()}});
       controlFeedback(action==="hide"?"Comunicado ocultado da Central.":"Comunicado restaurado na Central.",false);
@@ -1849,6 +1882,48 @@
     catch(error){controlFeedback("Falha ao atualizar comunicados: "+error.message,true);}
   });
   var latestRuntimeControl = null;
+  var runtimePollTimer = null;
+  var runtimePollBusy = false;
+  var runtimeStatusLastUpdated = 0;
+  function setRuntimeBotStatus(label,className){
+    var status=byId("runtimeBotStatus");
+    if(!status)return;
+    status.textContent=label;
+    status.className="runtime-status-value "+(className||"is-unknown");
+  }
+  function updateRuntimeIndicators(data,updateStatus){
+    var runtime=data&&data.runtime&&typeof data.runtime==="object"?data.runtime:{};
+    var latency=byId("runtimeLatencyValue");
+    var ping=Number(runtime.discordPing);
+    if(latency)latency.textContent=runtime.discordReady&&Number.isFinite(ping)&&ping>=0?Math.round(ping)+" ms":"-- ms";
+    if(updateStatus){
+      runtimeStatusLastUpdated=Date.now();
+      setRuntimeBotStatus(runtime.discordReady?"Online":"Off-line",runtime.discordReady?"is-online":"is-offline");
+    }
+  }
+  async function pollRuntimeIndicators(forceStatus){
+    if(runtimePollBusy||!staffApiConnected||document.visibilityState==="hidden")return;
+    runtimePollBusy=true;
+    var updateStatus=Boolean(forceStatus)||!runtimeStatusLastUpdated||Date.now()-runtimeStatusLastUpdated>=15000;
+    try{
+      var data=await staffApiRequest("/api/v1/control/runtime");
+      updateRuntimeIndicators(data,updateStatus);
+    }catch(error){
+      var latency=byId("runtimeLatencyValue");
+      if(latency)latency.textContent="Indisponível";
+      if(updateStatus)setRuntimeBotStatus("Off-line","is-offline");
+    }finally{runtimePollBusy=false;}
+  }
+  function startRuntimePolling(){
+    stopRuntimePolling();
+    pollRuntimeIndicators(true);
+    runtimePollTimer=window.setInterval(function(){pollRuntimeIndicators(false);},5000);
+  }
+  function stopRuntimePolling(){
+    if(runtimePollTimer)window.clearInterval(runtimePollTimer);
+    runtimePollTimer=null;
+    runtimePollBusy=false;
+  }
   function renderRuntimeControl(data){
     latestRuntimeControl=data;
     var runtime=data.runtime||{},state=data.control||{};
@@ -1867,10 +1942,17 @@
       ].forEach(function(item){box.appendChild(controlRow(item[0],item[1]));});
     }
     var maintenance=byId("maintenanceToggle");
-    if(maintenance){maintenance.textContent=state.maintenance?"Desativar manutenção":"Ativar manutenção";maintenance.onclick=async function(){
-      try{await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"maintenance",enabled:!state.maintenance}});controlFeedback("Estado de manutenção atualizado.",false);loadControlDashboard();}
-      catch(error){controlFeedback("Falha ao alterar manutenção: "+error.message,true);}
-    };}
+    var maintenanceLabel=byId("maintenanceToggleLabel");
+    if(maintenance){
+      if(maintenanceLabel)maintenanceLabel.textContent=state.maintenance?"Desativar modo manutenção":"Ativar modo manutenção";
+      maintenance.onclick=async function(){
+        try{
+          await staffApiRequest("/api/v1/control/runtime",{method:"POST",body:{action:"maintenance",enabled:!state.maintenance}});
+          controlFeedback("Estado de manutenção atualizado.",false);
+          loadControlDashboard("authority-runtime");
+        }catch(error){controlFeedback("Falha ao alterar manutenção: "+error.message,true);}
+      };
+    }
     var modules=byId("runtimeModules");
     if(modules){
       modules.replaceChildren();
@@ -1892,9 +1974,16 @@
     }
   }
   async function requestProcessAction(action){
-    var reason=await requestReasonModal(action==="shutdown"?"Desligar hospedagem":"Reiniciar hospedagem","Esta ação afeta a aplicação real. Informe uma justificativa para continuar.");
+    var isShutdown=action==="shutdown";
+    var reason=await requestReasonModal(
+      isShutdown?"Desligar bot":"Reiniciar bot",
+      isShutdown
+        ?"Desligar o bot deixará o site fora do ar. O bot só poderá ser religado pelo painel da hospedagem. Informe uma justificativa para continuar."
+        :"Reiniciar o bot deixará o site temporariamente fora do ar. Aguarde de 15 a 30 segundos e recarregue a página. Informe uma justificativa para continuar."
+    );
     if(!reason)return;
-    var ui=openProcessModal(action==="shutdown"?"Desligando hospedagem":"Reiniciando hospedagem","Aguardando a confirmação da hospedagem.",[
+    if(action==="restart")setRuntimeBotStatus("Reiniciando","is-restarting");
+    var ui=openProcessModal(isShutdown?"Desligando bot":"Reiniciando bot","Aguardando a confirmação da hospedagem.",[
       "Validando autorização",
       "Enviando solicitação à Bot-Hosting",
       "Aguardando confirmação do estado"
@@ -1941,9 +2030,9 @@
         var primaryDiscordId=record.primaryDiscordId||record.discordId||"";
         box.appendChild(controlRow(record.displayName||record.username||record.discordId||"Cadastro sem nome","ID "+(record.playerId||"não informado")+" · Discord "+(record.discordId||"não informado")+" · Contas vinculadas: "+linkedAccountIds.length,[{
           label:"Alterar ID",onClick:async function(){
-            var playerId=window.prompt("Novo ID numérico:",record.playerId);if(!playerId)return;
-            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Salvar o ID "+playerId+" para "+record.discordId+"?"))return;
+            var playerId=await requestTextModal("Alterar ID","Informe o novo ID numérico do cadastro.","Novo ID numérico",record.playerId,"numeric");if(!playerId)return;
+            var reason=await requestReasonModal("Justificativa obrigatória","Explique o motivo desta alteração de cadastro.");if(!reason)return;
+            if(!await confirmActionModal("Confirmar alteração de ID","Salvar o ID "+playerId+" para a conta Discord "+record.discordId+"?","Salvar alteração"))return;
             try{
               await staffApiRequest("/api/v1/control/ids/manage",{method:"POST",body:{targetDiscordId:record.discordId,playerId,reason:reason.trim()}});
               controlFeedback("Cadastro de ID atualizado.",false);controlIdSearchButton.click();
@@ -1951,8 +2040,8 @@
           }
         },{
           label:"Excluir cadastro",onClick:async function(){
-            var reason=window.prompt("Motivo obrigatório para excluir o cadastro e liberar o ID:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Excluir definitivamente o registro de ID "+record.playerId+" de "+record.discordId+"?"))return;
+            var reason=await requestReasonModal("Excluir cadastro","Informe por que este cadastro deve ser excluído e o ID liberado.");if(!reason)return;
+            if(!await confirmActionModal("Excluir cadastro definitivamente","O registro de ID "+record.playerId+" da conta "+record.discordId+" será excluído. Esta ação não pode ser desfeita.","Excluir cadastro"))return;
             try{
               await staffApiRequest("/api/v1/control/ids/delete",{method:"POST",body:{targetDiscordId:record.discordId,reason:reason.trim()}});
               controlFeedback("Cadastro excluído e ID liberado.",false);controlIdSearchButton.click();
@@ -1960,9 +2049,9 @@
           }
         },{
           label:"Vincular conta",onClick:async function(){
-            var altId=window.prompt("ID Discord da conta alternativa:");if(!altId)return;
-            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Vincular "+altId+" ao grupo de "+primaryDiscordId+"?"))return;
+            var altId=await requestTextModal("Vincular conta alternativa","Informe o ID Discord da conta que será vinculada.","ID Discord da conta alternativa","","numeric");if(!altId)return;
+            var reason=await requestReasonModal("Justificativa obrigatória","Explique o motivo desta alteração de cadastro.");if(!reason)return;
+            if(!await confirmActionModal("Confirmar vínculo","Vincular a conta "+altId+" ao grupo de "+primaryDiscordId+"?","Vincular conta"))return;
             try{
               await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_link",primaryDiscordId:primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
               controlFeedback("Conta vinculada. Consulte o histórico para conferir a operação.",false);controlIdSearchButton.click();
@@ -1970,9 +2059,9 @@
           }
         },{
           label:"Desvincular conta",disabled:linkedAccountIds.length<2,onClick:async function(){
-            var altId=window.prompt("ID Discord da conta alternativa a desvincular:");if(!altId)return;
-            var reason=window.prompt("Motivo obrigatório:");if(!reason||!reason.trim())return;
-            if(!window.confirm("Desvincular "+altId+" do grupo de "+primaryDiscordId+"?"))return;
+            var altId=await requestTextModal("Desvincular conta alternativa","Informe o ID Discord da conta que será removida do grupo.","ID Discord da conta alternativa","","numeric");if(!altId)return;
+            var reason=await requestReasonModal("Justificativa obrigatória","Explique o motivo desta alteração de cadastro.");if(!reason)return;
+            if(!await confirmActionModal("Confirmar desvínculo","Desvincular a conta "+altId+" do grupo de "+primaryDiscordId+"?","Desvincular conta"))return;
             try{
               await staffApiRequest("/api/v1/control/ids/link",{method:"POST",body:{action:"alt_unlink",primaryDiscordId:primaryDiscordId,alternateDiscordIds:[altId],reason:reason.trim()}});
               controlFeedback("Conta desvinculada.",false);controlIdSearchButton.click();
