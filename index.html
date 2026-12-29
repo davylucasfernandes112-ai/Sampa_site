@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=staff-ranking-calendar04">
+  <link rel="stylesheet" href="assets/css/style.css?v=staff-ranking-calendar05">
 </head>
 <body>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -201,44 +201,47 @@
         </section>
 
         <section class="page" id="page-calendario">
-          <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Calendário</h1><p class="muted">Eventos, reuniões e compromissos importantes da equipe.</p></div><button class="period-button" id="calendarRefreshButton" type="button">Atualizar</button></div>
-          <article class="panel-card calendar-admin-card" id="calendarAdminPanel" hidden>
-            <div class="panel-heading"><div><h2 id="calendarFormHeading">Criar evento</h2><p class="muted">Disponível para Equipe Administrativa e Autoridade máxima.</p></div></div>
-            <form id="calendarEventForm" class="portal-form calendar-form">
-              <input type="hidden" id="calendarEventId">
-              <label for="calendarEventTitle">Título</label><input id="calendarEventTitle" maxlength="120" placeholder="Ex.: Reunião geral da equipe" required>
-              <label for="calendarEventDescription">Descrição</label><textarea id="calendarEventDescription" rows="3" maxlength="2000" placeholder="Detalhes e orientações do evento"></textarea>
-              <div class="calendar-form-grid">
-                <div><label for="calendarEventStart">Início</label><input id="calendarEventStart" type="datetime-local" required></div>
-                <div><label for="calendarEventEnd">Término (opcional)</label><input id="calendarEventEnd" type="datetime-local"></div>
-                <div><label for="calendarEventType">Tipo</label><input id="calendarEventType" maxlength="40" value="Evento" placeholder="Reunião, treinamento..."></div>
-                <div><label for="calendarEventIcon">Ícone</label><input id="calendarEventIcon" maxlength="16" value="calendar" placeholder="calendar"></div>
-                <div><label for="calendarEventColor">Cor</label><input id="calendarEventColor" type="color" value="#c83d54"></div>
-                <div><label for="calendarEventReminder">Lembrete</label><select id="calendarEventReminder"><option value="0">Sem lembrete</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option><option value="1440">1 dia antes</option></select></div>
-                <div><label for="calendarEventRecurrence">Recorrência</label><select id="calendarEventRecurrence"><option value="none">Não repetir</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option></select></div>
-                <div><label for="calendarEventUntil">Repetir até</label><input id="calendarEventUntil" type="date"></div>
-              </div>
-              <label class="calendar-check"><input id="calendarPresenceEnabled" type="checkbox"> Permitir confirmação de presença</label>
-              <div class="form-actions"><button class="primary-action" type="submit" id="calendarSaveButton">Publicar evento</button><button class="period-button" type="button" id="calendarCancelEditButton" hidden>Cancelar edição</button><small id="calendarFormStatus" role="status"></small></div>
-            </form>
-          </article>
-          <article class="panel-card calendar-month-card">
-            <div class="calendar-month-toolbar">
-              <button class="period-button" id="calendarMonthPrev" type="button" aria-label="Mês anterior">‹</button>
-              <h2 id="calendarMonthLabel">Calendário</h2>
-              <button class="period-button" id="calendarMonthNext" type="button" aria-label="Próximo mês">›</button>
-            </div>
-            <div class="calendar-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
-            <div id="calendarMonthGrid" class="calendar-month-grid" aria-label="Visão mensal dos eventos"></div>
-          </article>
-          <article class="panel-card">
-            <div class="panel-heading"><div><h2>Próximos eventos</h2><p class="muted">Agenda compartilhada com os integrantes da equipe.</p></div><button class="period-button" id="calendarNotificationsButton" type="button">Ativar notificações</button></div>
-            <div id="calendarEventList" class="calendar-event-list"><div class="empty-state compact"><strong>Carregando calendário</strong><p>Consultando os próximos compromissos.</p></div></div>
-            <p class="muted calendar-note">Os lembretes do navegador são exibidos enquanto a Central estiver aberta e as notificações estiverem permitidas.</p>
-          </article>
-        </section>
-
-        <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
+  <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Calendário</h1><p class="muted">Eventos, reuniões e compromissos importantes da equipe.</p></div><button class="period-button" id="calendarRefreshButton" type="button">Atualizar</button></div>
+  <div class="calendar-tabs" role="tablist" aria-label="Área do calendário">
+    <button class="calendar-tab active" id="calendarViewTab" type="button" role="tab" aria-selected="true" aria-controls="calendarViewPanel">Calendário</button>
+    <button class="calendar-tab" id="calendarCreateTab" type="button" role="tab" aria-selected="false" aria-controls="calendarAdminPanel" hidden>Criar evento</button>
+  </div>
+  <section class="calendar-tab-panel" id="calendarViewPanel" role="tabpanel" aria-labelledby="calendarViewTab">
+    <article class="panel-card calendar-month-card">
+      <div class="calendar-month-toolbar"><button class="period-button" id="calendarMonthPrev" type="button" aria-label="Mês anterior">‹</button><h2 id="calendarMonthLabel">Calendário</h2><button class="period-button" id="calendarMonthNext" type="button" aria-label="Próximo mês">›</button></div>
+      <div class="calendar-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+      <div id="calendarMonthGrid" class="calendar-month-grid" aria-label="Visão mensal dos eventos"></div>
+    </article>
+    <article class="panel-card calendar-selected-day-card">
+      <div class="panel-heading"><div><h2 id="calendarSelectedDayHeading">Eventos do dia</h2><p class="muted" id="calendarSelectedDaySummary">Selecione uma data para consultar os compromissos.</p></div><button class="period-button" id="calendarNotificationsButton" type="button">Ativar notificações</button></div>
+      <div id="calendarSelectedDayEvents" class="calendar-event-list"><div class="empty-state compact"><strong>Carregando calendário</strong><p>Consultando os compromissos.</p></div></div>
+      <p class="muted calendar-note">Os lembretes do navegador são exibidos enquanto a Central estiver aberta e as notificações estiverem permitidas.</p>
+    </article>
+  </section>
+  <section class="calendar-tab-panel" id="calendarAdminPanel" role="tabpanel" aria-labelledby="calendarCreateTab" hidden>
+    <article class="panel-card calendar-admin-card">
+      <div class="panel-heading"><div><h2 id="calendarFormHeading">Criar evento</h2><p class="muted">Disponível para Equipe Administrativa e Autoridade máxima.</p></div></div>
+      <form id="calendarEventForm" class="portal-form calendar-form">
+        <input type="hidden" id="calendarEventId">
+        <label for="calendarEventTitle">Título</label><input id="calendarEventTitle" maxlength="120" placeholder="Ex.: Reunião geral da equipe" required>
+        <label for="calendarEventDescription">Descrição</label><textarea id="calendarEventDescription" rows="3" maxlength="2000" placeholder="Detalhes e orientações do evento"></textarea>
+        <div class="calendar-form-grid">
+          <div><label for="calendarEventStart">Início</label><input id="calendarEventStart" type="datetime-local" required></div>
+          <div><label for="calendarEventEnd">Término (opcional)</label><input id="calendarEventEnd" type="datetime-local"></div>
+          <div><label for="calendarEventType">Tipo</label><input id="calendarEventType" maxlength="40" value="Evento" placeholder="Reunião, treinamento..."></div>
+          <div><label for="calendarEventIcon">Ícone</label><input id="calendarEventIcon" maxlength="16" value="calendar" placeholder="calendar"></div>
+          <div><label for="calendarEventColor">Cor</label><input id="calendarEventColor" type="color" value="#c83d54"></div>
+          <div><label for="calendarEventReminder">Lembrete</label><select id="calendarEventReminder"><option value="0">Sem lembrete</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option><option value="1440">1 dia antes</option></select></div>
+          <div><label for="calendarEventRecurrence">Recorrência</label><select id="calendarEventRecurrence"><option value="none">Não repetir</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option></select></div>
+          <div><label for="calendarEventUntil">Repetir até</label><input id="calendarEventUntil" type="date"></div>
+        </div>
+        <label class="calendar-check"><input id="calendarPresenceEnabled" type="checkbox"> Permitir confirmação de presença</label>
+        <div class="form-actions"><button class="primary-action" type="submit" id="calendarSaveButton">Publicar evento</button><button class="period-button" type="button" id="calendarCancelEditButton" hidden>Cancelar edição</button><small id="calendarFormStatus" role="status"></small></div>
+      </form>
+    </article>
+  </section>
+</section>
+<section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
         <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos oficiais publicados no canal da equipe, com acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
         <section class="page" id="page-sugestoes">
@@ -304,6 +307,6 @@
   </div>
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-ranking-calendar04" defer></script>
+  <script src="assets/js/app.js?v=staff-ranking-calendar05" defer></script>
 </body>
 </html>
