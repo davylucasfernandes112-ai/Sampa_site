@@ -633,7 +633,6 @@
       { label: "Participação no total", value: share + "%" },
       { label: "Total no período", value: String(total) },
       { label: "Período", value: periodLabel },
-      { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Aguardando conexão" }
     ], item.color);
   }
 
