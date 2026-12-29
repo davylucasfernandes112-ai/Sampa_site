@@ -273,8 +273,8 @@
       if (scenario) setScenario(scenario.dataset.sim);
     });
     byId("newyearReplay").addEventListener("click", function () { showGreeting(true); });
-    byId("newyearConfetti").addEventListener("click", function () { launchConfetti(38); });
-    byId("newyearFirework").addEventListener("click", function () { createBurst(Math.max(80, layer.clientWidth / 2), 180, 48); });
+    byId("newyearConfetti").addEventListener("click", function () { testDialog.hidden = true; launchConfetti(38); });
+    byId("newyearFirework").addEventListener("click", function () { testDialog.hidden = true; createBurst(Math.max(80, layer.clientWidth / 2), 180, 48); });
     byId("newyearDisable").addEventListener("click", function () {
       var disabled = localStorage.getItem("sampa.newyear.disabled") !== "1";
       localStorage.setItem("sampa.newyear.disabled", disabled ? "1" : "0");
@@ -308,6 +308,7 @@
     };
     simNow = new Date(dates[name]);
     greetingShown = false;
+    if (testDialog) testDialog.hidden = true;
     var homeNav = document.querySelector('.nav-link[data-page="inicio"]');
     if (homeNav) homeNav.click();
     render();
