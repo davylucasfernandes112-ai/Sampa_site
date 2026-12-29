@@ -52,7 +52,7 @@
       !!(toggle && toggle.checked);
   }
   function activeByDate(now) {
-    return CONFIG.enabled && now >= new Date(CONFIG.startsAt) && now < new Date(CONFIG.endsAt);
+    return CONFIG.enabled && localStorage.getItem("sampa.newyear.disabled") !== "1" && now >= new Date(CONFIG.startsAt) && now < new Date(CONFIG.endsAt);
   }
   function setText(node, value) { if (node) node.textContent = value; }
   function formatCountdown(ms) {
@@ -127,7 +127,7 @@
   }
 
   function launchConfetti(amount) {
-    if (!layer || reduceMotion() || !activeByDate(effectiveNow())) return;
+    if (!layer || reduceMotion() || !activeByDate(effectiveNow()) || localStorage.getItem("sampa.newyear.discreet") === "1") return;
     var count = Math.min(amount || 22, 42);
     for (var i = 0; i < count; i++) {
       var piece = document.createElement("i");
@@ -238,7 +238,7 @@
       '<button type="button" data-sim="minute">Faltando 1 minuto</button><button type="button" data-sim="ten">Últimos 10 segundos</button>' +
       '<button type="button" data-sim="midnight">Meia-noite · virada</button><button type="button" data-sim="after">Depois da virada</button>' +
       '<button type="button" data-sim="jan7">7 de janeiro</button><button type="button" data-sim="jan8">8 de janeiro · encerrado</button></div>' +
-      '<div class="newyear-test-controls"><button type="button" id="newyearReplay">Reproduzir boas-vindas</button><button type="button" id="newyearConfetti">Testar confetes</button><button type="button" id="newyearFirework">Testar fogos</button><button type="button" id="newyearDiscreet">Ativar modo discreto</button></div>' +
+      '<div class="newyear-test-controls"><button type="button" id="newyearReplay">Reproduzir boas-vindas</button><button type="button" id="newyearConfetti">Testar confetes</button><button type="button" id="newyearFirework">Testar fogos</button><button type="button" id="newyearDiscreet">Ativar modo discreto</button><button type="button" id="newyearDisable">Desativar decoração neste navegador</button></div>' +
       '<div class="newyear-test-footer"><button type="button" id="newyearRestore">Restaurar data real</button><span>Simulações somente neste navegador</span></div></section>';
     document.body.appendChild(testDialog);
     button.addEventListener("click", function () { testDialog.hidden = false; });
@@ -251,7 +251,7 @@
     byId("newyearReplay").addEventListener("click", function () { showGreeting(true); });
     byId("newyearConfetti").addEventListener("click", function () { launchConfetti(38); });
     byId("newyearFirework").addEventListener("click", function () { createBurst(Math.max(80, layer.clientWidth / 2), 180, 48); });
-    byId("newyearDiscreet").addEventListener("click", function () {
+    byId("newyearDisable").addEventListener("click", function () {\n      var disabled = localStorage.getItem("sampa.newyear.disabled") !== "1";\n      localStorage.setItem("sampa.newyear.disabled", disabled ? "1" : "0");\n      byId("newyearDisable").textContent = disabled ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";\n      render();\n    });\n    byId("newyearDiscreet").addEventListener("click", function () {
       var enabled = localStorage.getItem("sampa.newyear.discreet") !== "1";
       localStorage.setItem("sampa.newyear.discreet", enabled ? "1" : "0");
       byId("newyearDiscreet").textContent = enabled ? "Desativar modo discreto" : "Ativar modo discreto";
@@ -325,7 +325,7 @@
       if (layer) layer.classList.remove("newyear-celebrating");
     }
     var discreetButton = byId("newyearDiscreet");
-    if (discreetButton) discreetButton.textContent = localStorage.getItem("sampa.newyear.discreet") === "1" ? "Desativar modo discreto" : "Ativar modo discreto";
+    if (discreetButton) discreetButton.textContent = localStorage.getItem("sampa.newyear.discreet") === "1" ? "Desativar modo discreto" : "Ativar modo discreto";\n    var disableButton = byId("newyearDisable");\n    if (disableButton) disableButton.textContent = localStorage.getItem("sampa.newyear.disabled") === "1" ? "Reativar decoração neste navegador" : "Desativar decoração neste navegador";
   }
 
   function boot() {
@@ -336,7 +336,7 @@
     addCursorSparkles();
     render();
     if (timer) clearInterval(timer);
-    timer = window.setInterval(render, 250);
+    timer = window.setInterval(render, 1000);
     var observer = new MutationObserver(function () {
       var wasVisible = creatorVisible;
       creatorVisible = isLoggedIn();
