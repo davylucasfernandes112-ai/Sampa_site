@@ -1,0 +1,58 @@
+/* Sampa 2027: estilos isolados. Remover/desligar o módulo não altera os componentes-base. */
+.newyear-countdown-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:18px 0 20px;padding:18px 20px;overflow:hidden;border:1px solid rgba(198,166,107,.3);border-radius:15px;background:radial-gradient(ellipse at 90% 0,rgba(198,166,107,.12),transparent 55%),linear-gradient(115deg,rgba(198,166,107,.07),rgba(200,61,84,.035)),var(--panel);box-shadow:0 12px 34px rgba(0,0,0,.12)}
+.newyear-countdown-card[hidden]{display:none!important}
+.newyear-countdown-copy{display:grid;gap:6px;min-width:0}
+.newyear-eyebrow{color:#c6a66b;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.newyear-countdown-copy>strong{font:600 17px "Space Grotesk",sans-serif;color:var(--text)}
+.newyear-countdown-copy>small{font-size:10px;color:var(--muted)}
+.newyear-countdown-time{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.newyear-countdown-time>span{display:grid;justify-items:center;gap:3px;min-width:47px;padding:8px 7px;border:1px solid rgba(198,166,107,.22);border-radius:9px;background:rgba(0,0,0,.12)}
+.newyear-countdown-time b{font:700 20px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:#d8bd82}
+.newyear-countdown-time small{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sampa-newyear-active #page-inicio .personal-hero-card{position:relative;isolation:isolate;overflow:visible}
+.sampa-newyear-active #page-inicio .personal-hero-card:before{content:"2027";position:absolute;z-index:-1;left:22px;bottom:calc(100% - 21px);font:700 clamp(66px,11vw,118px)/.82 "Space Grotesk",sans-serif;letter-spacing:-.095em;color:rgba(198,166,107,.19);pointer-events:none;white-space:nowrap}
+.sampa-newyear-active .chart-card,.sampa-newyear-active .chart-panel{border-color:rgba(198,166,107,.2)}
+.sampa-newyear-active .chart-card canvas,.sampa-newyear-active .chart-panel canvas{filter:drop-shadow(0 0 5px rgba(198,166,107,.08))}
+.newyear-effects-layer{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none}
+.newyear-effects-layer[hidden]{display:none!important}
+.newyear-effects-layer>*{pointer-events:none}
+.newyear-firework-burst{position:absolute;width:1px;height:1px}
+.newyear-firework-burst i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#d9bd82;box-shadow:0 0 8px currentColor;animation:newyear-spark 720ms cubic-bezier(.12,.68,.25,1) both;animation-delay:var(--spark-delay);transform:translate(0,0)}
+.newyear-firework-burst i.is-gold{background:#e2c477;color:#e2c477}
+.newyear-firework-burst i.is-red{background:#c83d54;color:#c83d54}
+.newyear-firework-burst i.is-white{background:#f5eee0;color:#f5eee0}
+@keyframes newyear-spark{0%{opacity:0;transform:translate(0,0) scale(.45)}12%{opacity:1}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.15)}}
+.newyear-cursor-sparkle{position:absolute;width:4px;height:4px;border-radius:50%;background:#e5ca8a;box-shadow:0 0 9px 2px rgba(229,202,138,.7);animation:newyear-cursor-fade 620ms ease-out forwards}
+@keyframes newyear-cursor-fade{to{opacity:0;transform:translateY(-12px) scale(.2)}}
+.newyear-confetti{position:absolute;top:-14px;width:5px;height:9px;border-radius:1px;background:#d8bd82;animation:newyear-confetti-fall 2350ms ease-in forwards;animation-delay:var(--fall-delay)}
+.newyear-confetti:nth-child(3n){background:#c83d54}
+.newyear-confetti:nth-child(4n){background:#f2eee5}
+@keyframes newyear-confetti-fall{to{transform:translate3d(var(--fall-x),105vh,0) rotate(var(--fall-rotate));opacity:0}}
+.newyear-greeting-dialog,.newyear-test-dialog{position:fixed;z-index:1200;inset:0;display:grid;place-items:center;padding:18px}
+.newyear-greeting-dialog[hidden],.newyear-test-dialog[hidden]{display:none!important}
+.newyear-dialog-backdrop{position:absolute;inset:0;background:rgba(4,5,7,.78);backdrop-filter:blur(8px)}
+.newyear-dialog-card,.newyear-test-panel{position:relative;z-index:1;width:min(460px,100%);padding:30px;border:1px solid rgba(198,166,107,.34);border-radius:19px;background:linear-gradient(145deg,rgba(198,166,107,.1),transparent 44%),#17181b;box-shadow:0 28px 90px rgba(0,0,0,.5);text-align:center}
+.newyear-dialog-mark{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 15px;border:1px solid rgba(198,166,107,.38);border-radius:16px;color:#d9bd82;font-size:25px;background:rgba(198,166,107,.08)}
+.newyear-dialog-card h2{margin:9px 0 10px;color:#ead6a6;font:700 clamp(28px,6vw,38px) "Space Grotesk",sans-serif}
+.newyear-dialog-copy{margin:0 auto 23px;max-width:330px;color:#c3c0b8;font-size:13px;line-height:1.7}
+.newyear-primary{min-height:42px;padding:0 19px;border:1px solid rgba(198,166,107,.48);border-radius:9px;background:#c6a66b;color:#17181b;font-size:12px;font-weight:800;cursor:pointer}
+.newyear-test-open{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;margin-top:12px;padding:8px 10px;border:1px solid rgba(198,166,107,.24);border-radius:9px;background:rgba(198,166,107,.07);color:var(--text);font:600 10px "DM Sans",sans-serif;text-align:left;cursor:pointer}
+.newyear-test-open[hidden]{display:none!important}
+.newyear-test-open span{color:#c6a66b;font-size:15px}
+.newyear-test-panel{width:min(560px,100%);max-height:min(88vh,760px);overflow:auto;padding:22px;text-align:left}
+.newyear-test-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.newyear-test-heading h2{margin:5px 0 0;color:var(--text);font:700 23px "Space Grotesk",sans-serif}
+.newyear-test-close{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);font-size:22px;cursor:pointer}
+.newyear-test-description{margin:12px 0;color:var(--muted);font-size:11px;line-height:1.6}
+.newyear-test-status{padding:10px 12px;border:1px solid rgba(198,166,107,.25);border-radius:9px;background:rgba(198,166,107,.07);color:#d9bd82;font-size:11px;font-weight:700}
+.newyear-test-scenarios,.newyear-test-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.newyear-test-scenarios button,.newyear-test-controls button,.newyear-test-footer button{min-height:39px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);font:600 10px "DM Sans",sans-serif;cursor:pointer;text-align:left}
+.newyear-test-scenarios button:hover,.newyear-test-controls button:hover{border-color:rgba(198,166,107,.5);background:rgba(198,166,107,.08)}
+.newyear-test-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid var(--border)}
+.newyear-test-footer button{background:rgba(200,61,84,.1);border-color:rgba(200,61,84,.28);color:#e6a0aa}
+.newyear-test-footer span{font-size:9px;color:var(--muted);text-align:right}
+.sampa-newyear-discreet .newyear-effects-layer{display:none!important}
+.sampa-newyear-discreet #page-inicio .personal-hero-card:before{opacity:.55}
+.sampa-newyear-discreet .newyear-countdown-card{box-shadow:none}
+@media(max-width:720px){.newyear-countdown-card{align-items:flex-start;flex-direction:column;gap:13px;padding:15px}.newyear-countdown-time{width:100%;justify-content:space-between}.newyear-countdown-time>span{flex:1;min-width:0}.newyear-countdown-time b{font-size:18px}.newyear-dialog-card{padding:25px 19px}.newyear-test-panel{padding:17px}.newyear-test-scenarios,.newyear-test-controls{grid-template-columns:1fr}.newyear-test-footer{align-items:flex-start;flex-direction:column}.newyear-test-footer span{text-align:left}}
+@media(prefers-reduced-motion:reduce){.newyear-firework-burst i,.newyear-cursor-sparkle,.newyear-confetti{animation:none!important;display:none!important}.newyear-primary{transition:none!important}}
