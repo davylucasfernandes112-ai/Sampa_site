@@ -367,6 +367,9 @@
   });
   all("[data-page-link]").forEach(function(button) {
     button.addEventListener("click", function() { openPage(button.getAttribute("data-page-link")); });
+    button.addEventListener("keydown", function(event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPage(button.getAttribute("data-page-link")); }
+    });
   });
 
   all(".nav-link").forEach(function (button) {
