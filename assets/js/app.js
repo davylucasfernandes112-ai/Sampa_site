@@ -347,7 +347,8 @@
 
   var lineData = {
     daily: { labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"], values: [0, 0, 0, 0, 0, 0, 0] },
-    weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [0, 0, 0, 0, 0] }
+    weekly: { labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], values: [0, 0, 0, 0, 0] },
+    monthly: { labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"], values: Array(12).fill(0) }
   };
 
   var chartModalLayer = null;
@@ -569,7 +570,8 @@
       title.textContent = point.label + ": " + point.value + " tickets. Toque para ver detalhes.";
       circle.appendChild(title);
       function openPointDetails() {
-        showChartDetails("Tickets abertos", period === "daily" ? "Visão diária" : "Visão semanal", [
+        var periodLabel = period === "daily" ? "Visão diária" : period === "weekly" ? "Visão semanal" : "Visão mensal";
+        showChartDetails("Tickets abertos", periodLabel, [
           { label: "Período", value: point.dateLabel },
           { label: "Tickets abertos", value: String(point.value) }
         ], "#ed3348");
@@ -610,6 +612,14 @@
       { name: "Suporte", value: 0, color: "#36b9d6" },
       { name: "Parcerias", value: 0, color: "#42c6a0" },
       { name: "Outros", value: 0, color: "#737781" }
+    ],
+    monthly: [
+      { name: "Denúncia cidadão", value: 0, color: "#ed3348" },
+      { name: "Denúncia staff", value: 0, color: "#9270db" },
+      { name: "Pagamentos", value: 0, color: "#f59e45" },
+      { name: "Suporte", value: 0, color: "#36b9d6" },
+      { name: "Parcerias", value: 0, color: "#42c6a0" },
+      { name: "Outros", value: 0, color: "#737781" }
     ]
   };
   var selectedCategory = null;
@@ -617,11 +627,12 @@
   function openCategoryDetails(item, categories, period) {
     var total = categories.reduce(function (sum, entry) { return sum + entry.value; }, 0);
     var share = total ? (item.value / total * 100).toFixed(1).replace(".", ",") : "0";
-    showChartDetails(item.name, period === "daily" ? "Distribuição diária de tickets" : "Distribuição semanal de tickets", [
+    var periodLabel = period === "daily" ? "Diário" : period === "weekly" ? "Semanal" : "Mensal";
+    showChartDetails(item.name, "Distribuição " + periodLabel.toLocaleLowerCase("pt-BR") + " de tickets", [
       { label: "Tickets da categoria", value: String(item.value) },
       { label: "Participação no total", value: share + "%" },
       { label: "Total no período", value: String(total) },
-      { label: "Período", value: period === "daily" ? "Diário" : "Semanal" },
+      { label: "Período", value: periodLabel },
       { label: "Origem", value: staffApiConnected ? "Assistente Sampa" : "Aguardando conexão" }
     ], item.color);
   }
@@ -1220,7 +1231,7 @@
   function prefetchTicketSummaryPeriods() {
     if (!staffApiConnected) return Promise.resolve();
     if (ticketSummaryPrefetchPromise) return ticketSummaryPrefetchPromise;
-    ticketSummaryPrefetchPromise = Promise.all(["daily", "weekly"].map(async function (period) {
+    ticketSummaryPrefetchPromise = Promise.all(["daily", "weekly", "monthly"].map(async function (period) {
       if (ticketSummaryCache[period]) return;
       try {
         var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
@@ -1258,7 +1269,7 @@
 
   function applyTicketSummary(data, chart, requestedPeriod) {
     if (!data || !data.period) return;
-    var targetPeriod = requestedPeriod === "weekly" ? "weekly" : requestedPeriod === "daily" ? "daily" : data.period;
+    var targetPeriod = ["daily", "weekly", "monthly"].includes(requestedPeriod) ? requestedPeriod : data.period;
     var summary = data.summary && typeof data.summary === "object" ? data.summary : {};
     var personal = data.personal && typeof data.personal === "object" ? data.personal : {};
     function safeCount(value) {
