@@ -1390,6 +1390,7 @@
   });
 
   var calendarEvents = [];
+  var calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   var calendarReminderTimer = null;
   var calendarLoading = false;
   function formatCalendarDate(value) {
@@ -1428,7 +1429,65 @@
     calendarReminderCheck();
     calendarReminderTimer = window.setInterval(calendarReminderCheck, 30000);
   }
+  function calendarDateKey(value) {
+    var date = new Date(value);
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+  function renderCalendarMonthGrid() {
+    var grid = byId("calendarMonthGrid");
+    var label = byId("calendarMonthLabel");
+    if (!grid) return;
+    grid.replaceChildren();
+    var year = calendarMonthCursor.getFullYear();
+    var month = calendarMonthCursor.getMonth();
+    if (label) label.textContent = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(calendarMonthCursor);
+    var first = new Date(year, month, 1);
+    var offset = (first.getDay() + 6) % 7;
+    var days = new Date(year, month + 1, 0).getDate();
+    var todayKey = calendarDateKey(new Date());
+    var byDate = new Map();
+    calendarEvents.forEach(function (event) {
+      var key = calendarDateKey(event.startAt);
+      if (!byDate.has(key)) byDate.set(key, []);
+      byDate.get(key).push(event);
+    });
+    var cellCount = Math.ceil((offset + days) / 7) * 7;
+    for (var index = 0; index < cellCount; index += 1) {
+      var dayNumber = index - offset + 1;
+      var cell = document.createElement("div");
+      cell.className = "calendar-day-cell";
+      if (dayNumber < 1 || dayNumber > days) {
+        cell.classList.add("is-empty");
+        grid.appendChild(cell);
+        continue;
+      }
+      var date = new Date(year, month, dayNumber);
+      var key = calendarDateKey(date);
+      if (key === todayKey) cell.classList.add("is-today");
+      var number = document.createElement("span");
+      number.className = "calendar-day-number";
+      number.textContent = String(dayNumber);
+      cell.appendChild(number);
+      var items = byDate.get(key) || [];
+      items.slice(0, 3).forEach(function (event) {
+        var chip = document.createElement("span");
+        chip.className = "calendar-day-event";
+        chip.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(event.color || "") ? event.color : "#C83D54");
+        chip.textContent = String(event.title || "Evento");
+        chip.title = String(event.title || "Evento");
+        cell.appendChild(chip);
+      });
+      if (items.length > 3) {
+        var more = document.createElement("small");
+        more.className = "calendar-day-more";
+        more.textContent = "+" + (items.length - 3) + " eventos";
+        cell.appendChild(more);
+      }
+      grid.appendChild(cell);
+    }
+  }
   function renderCalendarEvents() {
+    renderCalendarMonthGrid();
     var container = byId("calendarEventList");
     if (!container) return;
     container.replaceChildren();
@@ -1518,9 +1577,8 @@
     if (!staffApiConnected || calendarLoading) return;
     calendarLoading = true;
     try {
-      var now = new Date();
-      var from = now;
-      var to = new Date(now.getTime() + 180 * 86400000);
+      var from = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth(), 1);
+      var to = new Date(from.getFullYear(), from.getMonth() + 7, 0, 23, 59, 59, 999);
       var data = await staffApiRequest("/api/v1/calendar?from=" + encodeURIComponent(from.toISOString()) + "&to=" + encodeURIComponent(to.toISOString()));
       calendarEvents = Array.isArray(data.events) ? data.events : [];
       renderCalendarEvents();
@@ -1606,6 +1664,16 @@
   });
   var calendarCancelEdit = byId("calendarCancelEditButton");
   if (calendarCancelEdit) calendarCancelEdit.addEventListener("click", resetCalendarForm);
+  var calendarMonthPrev = byId("calendarMonthPrev");
+  var calendarMonthNext = byId("calendarMonthNext");
+  if (calendarMonthPrev) calendarMonthPrev.addEventListener("click", function () {
+    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() - 1, 1);
+    loadCalendar(true);
+  });
+  if (calendarMonthNext) calendarMonthNext.addEventListener("click", function () {
+    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() + 1, 1);
+    loadCalendar(true);
+  });
   var calendarRefresh = byId("calendarRefreshButton");
   if (calendarRefresh) calendarRefresh.addEventListener("click", function () { loadCalendar(true); });
   var calendarNotifications = byId("calendarNotificationsButton");
