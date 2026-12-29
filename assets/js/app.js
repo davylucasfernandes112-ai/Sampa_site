@@ -1226,18 +1226,29 @@
     });
   }
   var ticketSummaryRequestIds = { line: 0, donut: 0, all: 0 };
+  var ticketSummaryInflight = {};
   var ticketSummaryPrefetchPromise = null;
+  function requestTicketSummary(period, force) {
+    if (!force && ticketSummaryCache[period]) return Promise.resolve(ticketSummaryCache[period]);
+    if (ticketSummaryInflight[period]) return ticketSummaryInflight[period];
+    var request = staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period))
+      .then(function (data) {
+        if (!data || !data.period) throw new Error("A API retornou um resumo sem período.");
+        ticketSummaryCache[period] = data;
+        return data;
+      })
+      .finally(function () { delete ticketSummaryInflight[period]; });
+    ticketSummaryInflight[period] = request;
+    return request;
+  }
   function prefetchTicketSummaryPeriods() {
     if (!staffApiConnected) return Promise.resolve();
     if (ticketSummaryPrefetchPromise) return ticketSummaryPrefetchPromise;
-    ticketSummaryPrefetchPromise = Promise.all(["daily", "weekly", "monthly"].map(async function (period) {
-      if (ticketSummaryCache[period]) return;
-      try {
-        var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
-        if (data && data.period) ticketSummaryCache[period] = data;
-      } catch (error) {
+    ticketSummaryPrefetchPromise = Promise.all(["daily", "weekly", "monthly"].map(function (period) {
+      return requestTicketSummary(period, false).catch(function (error) {
         console.warn("[Central da Staff] Não foi possível antecipar o período " + period + ":", error.message);
-      }
+        return null;
+      });
     })).finally(function () { ticketSummaryPrefetchPromise = null; });
     return ticketSummaryPrefetchPromise;
   }
@@ -1245,15 +1256,9 @@
     if (!staffApiConnected) return;
     var requestKey = chart === "line" || chart === "donut" ? chart : "all";
     var requestId = ++ticketSummaryRequestIds[requestKey];
-    if (ticketSummaryCache[period]) {
-      applyTicketSummary(ticketSummaryCache[period], chart, period);
-      if (!force) return;
-    }
     try {
-      var data = await staffApiRequest("/api/v1/tickets/summary?period=" + encodeURIComponent(period));
+      var data = await requestTicketSummary(period, Boolean(force));
       if (requestId !== ticketSummaryRequestIds[requestKey]) return;
-      if (!data || !data.period) throw new Error("A API retornou um resumo sem período.");
-      ticketSummaryCache[period] = data;
       applyTicketSummary(data, chart, period);
     } catch (error) {
       if (requestId !== ticketSummaryRequestIds[requestKey]) return;
@@ -1830,7 +1835,9 @@
       if (accessGate) accessGate.hidden = true;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
-      await Promise.allSettled([loadTicketSummary("daily", true), loadAnnouncements(false), loadPersonalActivity()]);
+      // Antecipar os três períodos após autenticação, compartilhando requisições em andamento.
+      prefetchTicketSummaryPeriods();
+      await Promise.allSettled([loadTicketSummary("daily", false), loadAnnouncements(false), loadPersonalActivity()]);
       var activePage = window.location.hash.slice(1);
       if ((activePage.indexOf("admin-") === 0 && !staffIsAdmin) || (activePage.indexOf("authority-") === 0 && !staffIsAuthority)) {
         openPage("inicio");
@@ -2114,12 +2121,12 @@
       });
       if (chart === "line") {
         activeLinePeriod = period;
-        if (staffApiConnected) loadTicketSummary(period, true, "line");
+        if (staffApiConnected) loadTicketSummary(period, false, "line");
         else drawLineChart(period);
       }
       if (chart === "donut") {
         activeDonutPeriod = period;
-        if (staffApiConnected) loadTicketSummary(period, true, "donut");
+        if (staffApiConnected) loadTicketSummary(period, false, "donut");
         else drawDonut(period);
       }
     });
