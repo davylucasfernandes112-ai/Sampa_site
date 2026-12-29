@@ -1539,7 +1539,21 @@
     if (staffIsAdmin) {
       var edit = document.createElement("button"); edit.type = "button"; edit.className = "period-button"; edit.textContent = "Editar"; edit.addEventListener("click", function () { editCalendarEvent(event); });
       var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button calendar-danger-action"; cancel.textContent = "Cancelar evento";
-      cancel.addEventListener("click", async function () { if (!window.confirm("Cancelar o evento \"" + event.title + "\"? A série inteira será cancelada.")) return; try { await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" }); await loadCalendar(true); showActionToast("Evento cancelado.", false); } catch (error) { showActionToast("Não foi possível cancelar: " + error.message, true); } });
+      cancel.addEventListener("click", async function () {
+        var confirmed = await confirmActionModal(
+          "Cancelar evento?",
+          "O evento “" + event.title + "” e toda a série recorrente serão cancelados. Esta ação não poderá ser desfeita.",
+          "Cancelar evento"
+        );
+        if (!confirmed) return;
+        try {
+          await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" });
+          await loadCalendar(true);
+          showActionToast("Evento cancelado.", false);
+        } catch (error) {
+          showActionToast("Não foi possível cancelar: " + error.message, true);
+        }
+      });
       actions.append(edit, cancel);
     }
     card.append(icon, content, actions); return card;
