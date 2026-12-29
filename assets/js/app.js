@@ -1537,8 +1537,8 @@
     } catch (error) {
       if (requestId !== calendarRequestId) return;
       console.error("[Central da Staff] Falha ao carregar calendário:", error.message);
-      var box = byId("calendarEventList");
-      if (box) box.textContent = "Não foi possível carregar o calendário agora.";
+      var box = byId("calendarSelectedDayEvents");
+      if (box) box.textContent = "Não foi possível carregar o calendário agora (" + error.message + ").";
     }
   }
   function editCalendarEvent(event) {
@@ -1559,6 +1559,7 @@
     byId("calendarFormHeading").textContent = "Editar evento";
     byId("calendarSaveButton").textContent = "Salvar alterações";
     byId("calendarCancelEditButton").hidden = false;
+    setCalendarTab("create");
     byId("calendarEventForm").scrollIntoView({ behavior: document.documentElement.classList.contains("reduce-motion") ? "auto" : "smooth", block: "start" });
   }
   function resetCalendarForm() {
@@ -1608,6 +1609,7 @@
       resetCalendarForm();
       if (status) status.textContent = "Evento salvo.";
       await loadCalendar(true);
+      setCalendarTab("calendar");
       showActionToast(id ? "Evento atualizado." : "Evento publicado.", false);
     } catch (error) {
       if (status) status.textContent = "Falha: " + error.message;
@@ -1616,16 +1618,33 @@
   });
   var calendarCancelEdit = byId("calendarCancelEditButton");
   if (calendarCancelEdit) calendarCancelEdit.addEventListener("click", resetCalendarForm);
+  function setCalendarTab(tab) {
+    var calendarTab = byId("calendarViewTab");
+    var createTab = byId("calendarCreateTab");
+    var viewPanel = byId("calendarViewPanel");
+    var createPanel = byId("calendarAdminPanel");
+    var showCreate = tab === "create" && staffIsAdmin;
+    if (calendarTab) { calendarTab.classList.toggle("active", !showCreate); calendarTab.setAttribute("aria-selected", String(!showCreate)); }
+    if (createTab) { createTab.classList.toggle("active", showCreate); createTab.setAttribute("aria-selected", String(showCreate)); }
+    if (viewPanel) viewPanel.hidden = showCreate;
+    if (createPanel) createPanel.hidden = !showCreate;
+  }
+  var calendarViewTab = byId("calendarViewTab");
+  var calendarCreateTab = byId("calendarCreateTab");
+  if (calendarViewTab) calendarViewTab.addEventListener("click", function () { setCalendarTab("calendar"); });
+  if (calendarCreateTab) calendarCreateTab.addEventListener("click", function () { setCalendarTab("create"); });
+  setCalendarTab("calendar");
   var calendarMonthPrev = byId("calendarMonthPrev");
   var calendarMonthNext = byId("calendarMonthNext");
-  if (calendarMonthPrev) calendarMonthPrev.addEventListener("click", function () {
-    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() - 1, 1);
+  function moveCalendarMonth(offset) {
+    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() + offset, 1);
+    if (calendarSelectedDate.getFullYear() !== calendarMonthCursor.getFullYear() || calendarSelectedDate.getMonth() !== calendarMonthCursor.getMonth()) calendarSelectedDate = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth(), 1);
+    renderCalendarMonthGrid();
+    renderCalendarEvents();
     loadCalendar(true);
-  });
-  if (calendarMonthNext) calendarMonthNext.addEventListener("click", function () {
-    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() + 1, 1);
-    loadCalendar(true);
-  });
+  }
+  if (calendarMonthPrev) calendarMonthPrev.addEventListener("click", function () { moveCalendarMonth(-1); });
+  if (calendarMonthNext) calendarMonthNext.addEventListener("click", function () { moveCalendarMonth(1); });
   var calendarRefresh = byId("calendarRefreshButton");
   if (calendarRefresh) calendarRefresh.addEventListener("click", function () { loadCalendar(true); });
   var calendarNotifications = byId("calendarNotificationsButton");
@@ -1738,6 +1757,8 @@
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
       var calendarAdminPanel = byId("calendarAdminPanel");
       if (calendarAdminPanel) calendarAdminPanel.hidden = !staffIsAdmin;
+      var calendarCreateTab = byId("calendarCreateTab");
+      if (calendarCreateTab) calendarCreateTab.hidden = !staffIsAdmin;
       var controlNavLink = byId("controlNavLink");
       var adminControlSection = byId("adminControlSection");
       var creatorControlSection = byId("creatorControlSection");
