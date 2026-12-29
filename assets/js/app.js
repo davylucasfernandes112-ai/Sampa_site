@@ -985,8 +985,7 @@
       title.textContent = row.title;
       var date = document.createElement("time");
       date.textContent = formatAuditDate(row.createdAt);
-      heading.appendChild(title);
-      heading.appendChild(date);
+      heading.append(title, date);
       var author = document.createElement("small");
       author.className = "record-subtitle";
       author.textContent = "Enviada por " + (row.authorUsername || row.authorUserId);
@@ -996,10 +995,39 @@
       var delivery = document.createElement("small");
       delivery.className = "record-subtitle";
       delivery.textContent = row.ownerNotified ? "DM encaminhada ao proprietário" : "Registrada; encaminhamento por DM não confirmado";
-      card.appendChild(heading);
-      card.appendChild(author);
-      card.appendChild(description);
-      card.appendChild(delivery);
+      card.append(heading, author, description, delivery);
+      if (staffIsAuthority) {
+        var actions = document.createElement("div");
+        actions.className = "suggestion-record-actions";
+        var deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "period-button suggestion-delete-button";
+        deleteButton.textContent = "Apagar sugestão";
+        deleteButton.addEventListener("click", async function () {
+          if (!window.confirm("Apagar permanentemente esta sugestão? Esta ação não poderá ser desfeita.")) return;
+          deleteButton.disabled = true;
+          deleteButton.textContent = "Apagando...";
+          try {
+            await staffApiRequest("/api/v1/suggestions/" + encodeURIComponent(row.id), { method: "DELETE" });
+            card.remove();
+            if (!container.querySelector(".suggestion-record")) {
+              var empty = document.createElement("div");
+              empty.className = "empty-state compact";
+              empty.textContent = "Nenhuma sugestão recebida até agora.";
+              container.appendChild(empty);
+            }
+            showActionToast("Sugestão apagada com sucesso.");
+          } catch (error) {
+            deleteButton.disabled = false;
+            deleteButton.textContent = "Apagar sugestão";
+            showActionToast(error.message === "AUTHORITY_REQUIRED"
+              ? "Apenas a autoridade máxima pode apagar sugestões."
+              : "Não foi possível apagar a sugestão.", true);
+          }
+        });
+        actions.appendChild(deleteButton);
+        card.appendChild(actions);
+      }
       container.appendChild(card);
     });
   }
