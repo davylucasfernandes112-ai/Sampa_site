@@ -34,6 +34,7 @@
         <button type="button" class="nav-link" data-page="tickets"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Central de Tickets</button>
         <button type="button" class="nav-link" data-page="auditoria"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Auditoria</button>
         <button type="button" class="nav-link" data-page="rankings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10l-1 9H8L7 4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>Rankings</button>
+        <button type="button" class="nav-link" data-page="calendario"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h5"/></svg>Calendário</button>
       </div>
 
       <div class="nav-group">
@@ -183,7 +184,50 @@
           <article class="panel-card"><div class="panel-heading"><div><h2>Registros de auditoria</h2><p class="muted">Os filtros consultam os registros reais disponíveis no bot.</p></div></div><div class="filter-row"><input id="auditSearch" type="search" placeholder="Buscar nome, @usuário, ID, ticket ou ação..." aria-label="Pesquisar auditoria"><select id="auditSystem"><option value="all">Todos os sistemas</option><option value="tickets">Tickets</option><option value="whitelist">Whitelist</option><option value="ids">IDs</option></select><select id="auditResult"><option value="all">Todos os resultados</option><option value="failed">Falhas/negados</option><option value="ok">Demais resultados</option></select></div><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Usuário/Alvo</th><th>Sistema</th><th>Ação</th><th>Resultado</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="5" class="table-empty">Entre com sua conta Discord para carregar os registros.</td></tr></tbody></table></div><p class="muted audit-note">A auditoria ainda não representa todos os passos internos de cada sistema. Ações sem registro persistido não aparecem nesta lista.</p></article>
         </section>
 
-        <section class="page" id="page-rankings"><div class="page-heading"><div><p class="eyebrow">DESEMPENHO</p><h1>Rankings</h1><p class="muted">Atendimentos sob responsabilidade de cada membro e participações registradas.</p></div><span class="tag beta-tag">ÚLTIMOS 7 DIAS</span></div><article class="panel-card"><div class="panel-heading"><div><h2>Ranking de atendimentos</h2><p class="muted">Os números consideram o responsável registrado no ticket.</p></div></div><div id="fullRankingList" class="ranking-list"><div class="ranking-empty">Entre com sua conta Discord para carregar o ranking.</div></div></article></section>
+        <section class="page" id="page-rankings">
+          <div class="page-heading"><div><p class="eyebrow">DESEMPENHO DA EQUIPE</p><h1>Ranking geral</h1><p class="muted">Uma visão transparente dos atendimentos concluídos por cada integrante.</p></div></div>
+          <article class="panel-card ranking-main-card">
+            <div class="panel-heading"><div><h2>Classificação da equipe</h2><p class="muted">O desempate considera avaliações positivas e, depois, quem alcançou a pontuação primeiro.</p></div>
+              <div class="period-switch" role="group" aria-label="Período do ranking">
+                <button type="button" class="period-button active" data-ranking-period="weekly" aria-pressed="true">7 dias</button>
+                <button type="button" class="period-button" data-ranking-period="monthly" aria-pressed="false">30 dias</button>
+                <button type="button" class="period-button" data-ranking-period="all" aria-pressed="false">Histórico</button>
+              </div>
+            </div>
+            <div id="rankingPodium" class="ranking-podium"><div class="ranking-empty">Carregando classificação...</div></div>
+            <div id="globalRankingList" class="ranking-list"></div>
+            <p class="muted ranking-footnote">Cada ticket concluído sob responsabilidade do membro vale um atendimento. Avaliações de 4 ou 5 estrelas são consideradas positivas.</p>
+          </article>
+        </section>
+
+        <section class="page" id="page-calendario">
+          <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Calendário</h1><p class="muted">Eventos, reuniões e compromissos importantes da equipe.</p></div><button class="period-button" id="calendarRefreshButton" type="button">Atualizar</button></div>
+          <article class="panel-card calendar-admin-card" id="calendarAdminPanel" hidden>
+            <div class="panel-heading"><div><h2 id="calendarFormHeading">Criar evento</h2><p class="muted">Disponível para Equipe Administrativa e Autoridade máxima.</p></div></div>
+            <form id="calendarEventForm" class="portal-form calendar-form">
+              <input type="hidden" id="calendarEventId">
+              <label for="calendarEventTitle">Título</label><input id="calendarEventTitle" maxlength="120" placeholder="Ex.: Reunião geral da equipe" required>
+              <label for="calendarEventDescription">Descrição</label><textarea id="calendarEventDescription" rows="3" maxlength="2000" placeholder="Detalhes e orientações do evento"></textarea>
+              <div class="calendar-form-grid">
+                <div><label for="calendarEventStart">Início</label><input id="calendarEventStart" type="datetime-local" required></div>
+                <div><label for="calendarEventEnd">Término (opcional)</label><input id="calendarEventEnd" type="datetime-local"></div>
+                <div><label for="calendarEventType">Tipo</label><input id="calendarEventType" maxlength="40" value="Evento" placeholder="Reunião, treinamento..."></div>
+                <div><label for="calendarEventIcon">Ícone</label><input id="calendarEventIcon" maxlength="16" value="calendar" placeholder="calendar"></div>
+                <div><label for="calendarEventColor">Cor</label><input id="calendarEventColor" type="color" value="#c83d54"></div>
+                <div><label for="calendarEventReminder">Lembrete</label><select id="calendarEventReminder"><option value="0">Sem lembrete</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option><option value="1440">1 dia antes</option></select></div>
+                <div><label for="calendarEventRecurrence">Recorrência</label><select id="calendarEventRecurrence"><option value="none">Não repetir</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option></select></div>
+                <div><label for="calendarEventUntil">Repetir até</label><input id="calendarEventUntil" type="date"></div>
+              </div>
+              <label class="calendar-check"><input id="calendarPresenceEnabled" type="checkbox"> Permitir confirmação de presença</label>
+              <div class="form-actions"><button class="primary-action" type="submit" id="calendarSaveButton">Publicar evento</button><button class="period-button" type="button" id="calendarCancelEditButton" hidden>Cancelar edição</button><small id="calendarFormStatus" role="status"></small></div>
+            </form>
+          </article>
+          <article class="panel-card">
+            <div class="panel-heading"><div><h2>Próximos eventos</h2><p class="muted">Agenda compartilhada com os integrantes da equipe.</p></div><button class="period-button" id="calendarNotificationsButton" type="button">Ativar notificações</button></div>
+            <div id="calendarEventList" class="calendar-event-list"><div class="empty-state compact"><strong>Carregando calendário</strong><p>Consultando os próximos compromissos.</p></div></div>
+            <p class="muted calendar-note">Os lembretes do navegador são exibidos enquanto a Central estiver aberta e as notificações estiverem permitidas.</p>
+          </article>
+        </section>
 
         <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
