@@ -347,7 +347,11 @@
     document.body.classList.toggle("sampa-newyear-discreet", localStorage.getItem("sampa.newyear.discreet") === "1");
     renderCountdown(now, active && logged);
     var open = byId("newyearTestOpen");
-    if (open) open.hidden = !logged;\n    var discreetSetting = byId("newyearDiscreetSetting");\n    var discreetToggle = byId("newyearDiscreetToggle");\n    if (discreetSetting) discreetSetting.hidden = !(active && logged);\n    if (discreetToggle) discreetToggle.checked = localStorage.getItem("sampa.newyear.discreet") === "1";
+    if (open) open.hidden = !logged;
+    var discreetSetting = byId("newyearDiscreetSetting");
+    var discreetToggle = byId("newyearDiscreetToggle");
+    if (discreetSetting) discreetSetting.hidden = !(active && logged);
+    if (discreetToggle) discreetToggle.checked = localStorage.getItem("sampa.newyear.discreet") === "1";
     if (testDialog && !logged) testDialog.hidden = true;
     if (active && logged && now >= new Date("2027-01-01T00:00:00-03:00") && simMode === "real" && !greetingShown) {
       greetingShown = true;
