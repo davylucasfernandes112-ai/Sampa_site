@@ -1233,10 +1233,6 @@
       var node = byId(id);
       if (node) node.textContent = String(value);
     }
-    setMetric("personalClosedCount", safeCount(personal.attendedTickets));
-    var position = Number(personal.position);
-    setMetric("personalRankPosition", Number.isInteger(position) && position > 0 ? "#" + position : "Sem posição");
-    setMetric("personalParticipationCount", safeCount(personal.participations));
     setMetric("ticketOpenCount", safeCount(summary.currentlyOpen));
     setMetric("ticketClosedCount", safeCount(summary.closed));
     setMetric("ticketInProgressCount", safeCount(summary.inProgress));
