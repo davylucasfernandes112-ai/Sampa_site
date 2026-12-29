@@ -876,3 +876,5 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .suggestion-delete-button{border-color:rgba(220,75,88,.45);color:#ff9aa4;background:rgba(150,35,48,.16)}
 .suggestion-delete-button:hover:not(:disabled){border-color:rgba(235,85,98,.8);background:rgba(170,40,54,.28)}
 .suggestion-delete-button:disabled{opacity:.6;cursor:wait}
+/* Remove o realce azul padrão do toque em dispositivos móveis sem bloquear seleção de texto. */
+:where(a,button,[role="button"],input,select,textarea,label,[tabindex]){-webkit-tap-highlight-color:transparent;}
