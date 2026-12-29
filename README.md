@@ -27,3 +27,10 @@ O navegador não é a fonte de autorização. Toda rota administrativa deve vali
 
 ## Publicação
 O GitHub Pages publica a branch `Botsampa`, pasta raiz. A URL da API é pública e não deve conter segredos.
+
+
+## Identidade visual e marca
+- A logo oficial usada no portal fica centralizada em `assets/brand/sampa-logo.webp`.
+- Para trocar a marca futuramente, substitua esse arquivo mantendo o mesmo caminho e nome. Cabeçalho, tela de acesso, avatar padrão, favicon e destaque do painel usam esse ativo compartilhado.
+- Elementos sazonais devem ser mantidos em classes próprias no fim de `assets/css/style.css`, sem alterar a identidade-base nem duplicar arquivos de logo.
+- A decoração de Ano Novo 2027 está isolada nas classes `.new-year-banner` e nos refinamentos de tema associados, facilitando sua remoção ou substituição após a campanha.
