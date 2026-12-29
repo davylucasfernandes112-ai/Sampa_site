@@ -1885,6 +1885,7 @@
   var runtimePollTimer = null;
   var runtimePollBusy = false;
   var runtimeStatusLastUpdated = 0;
+  var runtimeRestartStartedAt = 0;
   function setRuntimeBotStatus(label,className){
     var status=byId("runtimeBotStatus");
     if(!status)return;
@@ -1898,7 +1899,15 @@
     if(latency)latency.textContent=runtime.discordReady&&Number.isFinite(ping)&&ping>=0?Math.round(ping)+" ms":"-- ms";
     if(updateStatus){
       runtimeStatusLastUpdated=Date.now();
-      setRuntimeBotStatus(runtime.discordReady?"Online":"Off-line",runtime.discordReady?"is-online":"is-offline");
+      if(runtime.discordReady){
+        runtimeRestartStartedAt=0;
+        setRuntimeBotStatus("Online","is-online");
+      }else if(runtimeRestartStartedAt&&Date.now()-runtimeRestartStartedAt<45000){
+        setRuntimeBotStatus("Reiniciando","is-restarting");
+      }else{
+        runtimeRestartStartedAt=0;
+        setRuntimeBotStatus("Off-line","is-offline");
+      }
     }
   }
   async function pollRuntimeIndicators(forceStatus){
@@ -1911,7 +1920,10 @@
     }catch(error){
       var latency=byId("runtimeLatencyValue");
       if(latency)latency.textContent="Indisponível";
-      if(updateStatus)setRuntimeBotStatus("Off-line","is-offline");
+      if(updateStatus){
+        if(runtimeRestartStartedAt&&Date.now()-runtimeRestartStartedAt<45000)setRuntimeBotStatus("Reiniciando","is-restarting");
+        else{runtimeRestartStartedAt=0;setRuntimeBotStatus("Off-line","is-offline");}
+      }
     }finally{runtimePollBusy=false;}
   }
   function startRuntimePolling(){
@@ -1982,7 +1994,7 @@
         :"Reiniciar o bot deixará o site temporariamente fora do ar. Aguarde de 15 a 30 segundos e recarregue a página. Informe uma justificativa para continuar."
     );
     if(!reason)return;
-    if(action==="restart")setRuntimeBotStatus("Reiniciando","is-restarting");
+    if(action==="restart"){runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");}
     var ui=openProcessModal(isShutdown?"Desligando bot":"Reiniciando bot","Aguardando a confirmação da hospedagem.",[
       "Validando autorização",
       "Enviando solicitação à Bot-Hosting",
