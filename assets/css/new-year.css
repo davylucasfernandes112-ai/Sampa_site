@@ -9,8 +9,9 @@
 .newyear-countdown-time>span{display:grid;justify-items:center;gap:3px;min-width:47px;padding:8px 7px;border:1px solid rgba(198,166,107,.22);border-radius:9px;background:rgba(0,0,0,.12)}
 .newyear-countdown-time b{font:700 20px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:#d8bd82}
 .newyear-countdown-time small{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.sampa-newyear-active #page-inicio .personal-hero-card{position:relative;isolation:isolate;overflow:visible}
-.sampa-newyear-active #page-inicio .personal-hero-card:before{content:"2027";position:absolute;z-index:0;left:22px;bottom:calc(100% - 21px);font:700 clamp(66px,11vw,118px)/.82 "Space Grotesk",sans-serif;letter-spacing:-.095em;color:rgba(198,166,107,.19);pointer-events:none;white-space:nowrap}
+.sampa-newyear-active #page-inicio{isolation:isolate;position:relative}
+.sampa-newyear-active #page-inicio:before{content:"2027";position:absolute;z-index:0;left:22px;top:88px;font:700 clamp(66px,11vw,118px)/.82 "Space Grotesk",sans-serif;letter-spacing:-.095em;color:rgba(198,166,107,.2);pointer-events:none;white-space:nowrap}
+.sampa-newyear-active #page-inicio .personal-hero-card{position:relative;z-index:1;overflow:visible}
 .sampa-newyear-active .chart-card,.sampa-newyear-active .chart-panel{border-color:rgba(198,166,107,.2)}
 .sampa-newyear-active .chart-card canvas,.sampa-newyear-active .chart-panel canvas{filter:drop-shadow(0 0 5px rgba(198,166,107,.08))}
 .newyear-effects-layer{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none}
@@ -52,7 +53,7 @@
 .newyear-test-footer button{background:rgba(200,61,84,.1);border-color:rgba(200,61,84,.28);color:#e6a0aa}
 .newyear-test-footer span{font-size:9px;color:var(--muted);text-align:right}
 .sampa-newyear-discreet .newyear-effects-layer{display:none!important}
-.sampa-newyear-discreet #page-inicio .personal-hero-card:before{opacity:.55}
+.sampa-newyear-discreet #page-inicio:before{opacity:.55}
 .sampa-newyear-discreet .newyear-countdown-card{box-shadow:none}
 @media(max-width:720px){.newyear-countdown-card{align-items:flex-start;flex-direction:column;gap:13px;padding:15px}.newyear-countdown-time{width:100%;justify-content:space-between}.newyear-countdown-time>span{flex:1;min-width:0}.newyear-countdown-time b{font-size:18px}.newyear-dialog-card{padding:25px 19px}.newyear-test-panel{padding:17px}.newyear-test-scenarios,.newyear-test-controls{grid-template-columns:1fr}.newyear-test-footer{align-items:flex-start;flex-direction:column}.newyear-test-footer span{text-align:left}}
 @media(prefers-reduced-motion:reduce){.newyear-firework-burst i,.newyear-cursor-sparkle,.newyear-confetti{animation:none!important;display:none!important}.newyear-primary{transition:none!important}}
