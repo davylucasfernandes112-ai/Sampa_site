@@ -1728,6 +1728,8 @@
       var displayName = byId("personalDisplayName");
       var role = byId("personalRoleLabel");
       var joined = byId("personalJoinedAt");
+      var userIdLabel = byId("personalUserId");
+      if (userIdLabel) userIdLabel.textContent = "ID Discord: " + String(profile.id || "--");
       if (displayName) displayName.textContent = String(profile.displayName || profile.username || "Integrante da equipe");
       if (role) role.textContent = String(profile.role || "Equipe Sampa");
       if (avatar) {
@@ -1764,6 +1766,14 @@
       var position = Number(metrics.rankPosition);
       setText("personalRankPosition", Number.isInteger(position) && position > 0 ? "#" + position : "Sem posição");
       setText("personalRankCaption", metrics.rankTotal ? "Entre " + count(metrics.rankTotal) + " integrantes com atendimentos" : "Ranking geral de atendimentos");
+      var previousRank = Number(metrics.rankPreviousPosition);
+      var rankEvolution = byId("personalRankEvolution");
+      if (rankEvolution) {
+        if (Number.isInteger(position) && position > 0 && Number.isInteger(previousRank) && previousRank > 0) {
+          var rankDelta = previousRank - position;
+          rankEvolution.textContent = rankDelta > 0 ? "Subiu " + rankDelta + " posição(ões) em 30 dias" : rankDelta < 0 ? "Caiu " + Math.abs(rankDelta) + " posição(ões) em 30 dias" : "Manteve sua posição nos últimos 30 dias";
+        } else rankEvolution.textContent = "Evolução aparecerá com o histórico de períodos";
+      }
       var difference = recent - previous;
       var trend = byId("personalPerformanceTrend");
       var bar = byId("personalPerformanceBar");
