@@ -1897,6 +1897,8 @@
     var latency=byId("runtimeLatencyValue");
     var ping=Number(runtime.discordPing);
     if(latency)latency.textContent=runtime.discordReady&&Number.isFinite(ping)&&ping>=0?Math.round(ping)+" ms":"-- ms";
+    var configNotice=byId("runtimeHostingConfigNotice");
+    if(configNotice)configNotice.hidden=runtime.hostingConfigured!==false;
     if(updateStatus){
       runtimeStatusLastUpdated=Date.now();
       if(runtime.discordReady){
@@ -1994,7 +1996,6 @@
         :"Reiniciar o bot deixará o site temporariamente fora do ar. Aguarde de 15 a 30 segundos e recarregue a página. Informe uma justificativa para continuar."
     );
     if(!reason)return;
-    if(action==="restart"){runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");}
     var ui=openProcessModal(isShutdown?"Desligando bot":"Reiniciando bot","Aguardando a confirmação da hospedagem.",[
       "Validando autorização",
       "Enviando solicitação à Bot-Hosting",
@@ -2007,6 +2008,7 @@
       window.__sampaProcessActive=false;
       if(ui)ui.update(2);
       var hosting=result&&result.hosting&&typeof result.hosting==="object"?result.hosting:{};
+      if(action==="restart"&&result&&result.ok===true){runtimeRestartStartedAt=Date.now();setRuntimeBotStatus("Reiniciando","is-restarting");}
       var state=hosting.state||"não informado";
       var details=[hosting.reason,hosting.hint].filter(Boolean).join(" · ");
       var message=(result&&result.message)||(hosting.confirmed?"Estado final confirmado pela hospedagem.":"Solicitação aceita, mas o estado final ainda não foi confirmado.");
@@ -2019,8 +2021,18 @@
       }
     }catch(error){
       window.__sampaProcessActive=false;
-      if(ui)ui.fail(error.message);
-      else showActionToast(error.message,true);
+      if(action==="restart"){
+        runtimeRestartStartedAt=0;
+        pollRuntimeIndicators(true);
+      }
+      var failureMessage=error.message||"A hospedagem não confirmou a operação.";
+      if(/BOT_HOSTING_NOT_CONFIGURED|Configure BOT_HOSTING_API_KEY/i.test(failureMessage)){
+        failureMessage="Integração não configurada: cadastre BOT_HOSTING_API_KEY e BOT_HOSTING_DEPLOYMENT_ID nas variáveis do ambiente da API na hospedagem. Nenhum reinício foi executado.";
+        var notice=byId("runtimeHostingConfigNotice");
+        if(notice)notice.hidden=false;
+      }
+      if(ui)ui.fail(failureMessage);
+      else showActionToast(failureMessage,true);
       console.error("[Central da Staff] Falha na ação da hospedagem:",error.message);
     }
   }
