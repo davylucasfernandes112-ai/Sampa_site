@@ -1004,7 +1004,12 @@
         deleteButton.className = "period-button suggestion-delete-button";
         deleteButton.textContent = "Apagar sugestão";
         deleteButton.addEventListener("click", async function () {
-          if (!window.confirm("Apagar permanentemente esta sugestão? Esta ação não poderá ser desfeita.")) return;
+          var confirmed = await confirmActionModal(
+            "Apagar sugestão?",
+            "A sugestão “" + row.title + "” será excluída permanentemente do histórico. Esta ação não poderá ser desfeita.",
+            "Apagar definitivamente"
+          );
+          if (!confirmed) return;
           deleteButton.disabled = true;
           deleteButton.textContent = "Apagando...";
           try {
