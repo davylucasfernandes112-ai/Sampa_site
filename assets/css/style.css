@@ -917,3 +917,27 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 @media(max-width:1000px){.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.top-actions{gap:8px}.frequent-pages-popover{right:-42px}.quick-actions-grid{gap:7px}.quick-action-button{min-height:60px;padding:9px}.quick-action-icon{width:30px;height:30px;flex-basis:30px}.quick-action-button strong{font-size:10px}.quick-action-button small{font-size:8px}.profile-detail-card{padding:17px}.profile-detail-grid{grid-template-columns:1fr;gap:8px}.profile-detail-identity{gap:12px}.profile-detail-avatar{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){.quick-action-button{transition:none}.quick-action-button:hover{transform:none}}
+
+
+/* Identidade Sampa centralizada: trocas futuras de marca devem alterar apenas assets/brand/sampa-logo.webp. */
+.brand-mark{display:grid;place-items:center;overflow:hidden;background:#08090b;border-color:rgba(198,166,107,.28)}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:cover}
+.access-gate-mark{display:grid;place-items:center;width:86px;height:86px;margin:0 auto 20px;padding:0;overflow:hidden;border:1px solid rgba(198,166,107,.3);border-radius:22px;background:#08090b;box-shadow:0 12px 35px rgba(0,0,0,.35)}
+.access-gate-mark img{display:block;width:100%;height:100%;object-fit:cover}
+.avatar{overflow:hidden;background:#090a0c url("../brand/sampa-logo.webp") center/cover no-repeat}
+.personal-hero-mark{display:flex;align-items:center;justify-content:center;width:clamp(88px,13vw,150px);height:clamp(88px,13vw,150px);padding:0;overflow:hidden;border-radius:20px;opacity:.92}
+.personal-hero-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.new-year-banner{position:relative;display:flex;align-items:center;gap:13px;min-height:64px;margin:0 0 19px;padding:12px 18px;overflow:hidden;border:1px solid rgba(198,166,107,.32);border-radius:13px;background:radial-gradient(circle at 8% 50%,rgba(198,166,107,.16),transparent 28%),radial-gradient(circle at 94% 50%,rgba(200,61,84,.14),transparent 27%),linear-gradient(105deg,rgba(25,23,22,.98),rgba(17,18,20,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.12)}
+.new-year-banner:before,.new-year-banner:after{content:"";position:absolute;width:94px;height:94px;border:1px solid rgba(198,166,107,.18);border-radius:50%;pointer-events:none}
+.new-year-banner:before{right:35px;top:-61px;box-shadow:0 0 0 9px rgba(198,166,107,.035),0 0 0 19px rgba(198,166,107,.025)}
+.new-year-banner:after{right:78px;bottom:-78px;border-color:rgba(200,61,84,.2)}
+.new-year-banner>div{display:grid;gap:4px;min-width:0}
+.new-year-banner strong{font:600 13px "Space Grotesk",sans-serif;color:#f0e4c8;letter-spacing:.01em}
+.new-year-banner small{font-size:9px;font-weight:750;letter-spacing:.16em;color:#c6a66b}
+.new-year-firework,.new-year-spark{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 auto;color:#d7b56e}
+.new-year-firework{width:35px;height:35px;border:1px solid rgba(198,166,107,.35);border-radius:50%;font-size:18px;background:rgba(198,166,107,.08)}
+.new-year-spark{margin-left:auto;font-size:26px;color:#e06a76}
+.personal-hero-card{background-image:radial-gradient(circle at 88% 18%,rgba(198,166,107,.12),transparent 23%),radial-gradient(circle at 100% 100%,rgba(200,61,84,.1),transparent 30%),linear-gradient(120deg,var(--panel),var(--panel2))}
+:root[data-theme="light"] .new-year-banner{background:radial-gradient(circle at 8% 50%,rgba(198,166,107,.15),transparent 28%),linear-gradient(105deg,#292522,#17181b)}
+@media(max-width:600px){.new-year-banner{min-height:58px;margin-bottom:14px;padding:10px 12px}.new-year-banner strong{font-size:11px}.new-year-banner small{font-size:8px;letter-spacing:.12em}.new-year-firework{width:30px;height:30px}.personal-hero-mark{width:68px;height:68px;border-radius:13px}}
+@media(prefers-reduced-motion:reduce){.new-year-banner:before,.new-year-banner:after{animation:none!important}}
