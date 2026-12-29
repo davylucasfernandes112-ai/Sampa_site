@@ -841,3 +841,31 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .calendar-selected-day-card .calendar-event-card{align-items:start}
 @media(max-width:600px){.calendar-tabs{width:100%}.calendar-tab{flex:1;padding-inline:9px}.calendar-day-cell{min-height:74px}.calendar-day-marker,.calendar-day-no-event{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.calendar-tab,.calendar-day-cell{transition:none!important}.calendar-day-cell:not(.is-empty):hover{transform:none}}
+
+
+/* Refinamento do pódio: alturas estáveis e identidade própria para cada colocação */
+.ranking-podium{align-items:end}
+.ranking-podium-card{box-sizing:border-box;height:190px;min-height:190px;overflow:hidden;flex-shrink:0}
+.ranking-podium-card.podium-place-1{height:246px;min-height:246px;border-color:rgba(218,183,92,.62);background:radial-gradient(ellipse at 50% 0,rgba(218,183,92,.2),transparent 72%),var(--panel2)}
+.ranking-podium-card.podium-place-2{height:208px;min-height:208px;border-color:rgba(192,202,216,.55);background:radial-gradient(ellipse at 50% 0,rgba(192,202,216,.12),transparent 72%),var(--panel2)}
+.ranking-podium-card.podium-place-3{height:190px;min-height:190px;border-color:rgba(190,126,91,.55);background:radial-gradient(ellipse at 50% 0,rgba(190,126,91,.12),transparent 72%),var(--panel2)}
+.ranking-podium-card .ranking-podium-avatar{flex:0 0 auto}
+.ranking-podium-card.podium-place-1 .ranking-podium-avatar{width:68px;height:68px;border-color:rgba(218,183,92,.8)}
+.ranking-podium-card.podium-place-2 .ranking-podium-avatar{border-color:rgba(192,202,216,.75)}
+.ranking-podium-card.podium-place-3 .ranking-podium-avatar{border-color:rgba(190,126,91,.75)}
+.ranking-podium-card strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.25;min-height:2.5em;max-height:2.5em}
+.ranking-podium-card.podium-place-1 b,.ranking-podium-card.podium-place-1 .ranking-podium-medal{color:#e0bd67}
+.ranking-podium-card.podium-place-2 b,.ranking-podium-card.podium-place-2 .ranking-podium-medal{color:#c6cfdb}
+.ranking-podium-card.podium-place-3 b,.ranking-podium-card.podium-place-3 .ranking-podium-medal{color:#c58b68}
+.ranking-podium-card small{line-height:1.3}
+@media(max-width:560px){
+  .ranking-podium{gap:7px}
+  .ranking-podium-card{padding:12px 6px;gap:7px}
+  .ranking-podium-card.podium-place-1{height:232px;min-height:232px}
+  .ranking-podium-card.podium-place-2{height:198px;min-height:198px}
+  .ranking-podium-card.podium-place-3{height:184px;min-height:184px}
+  .ranking-podium-card.podium-place-1 .ranking-podium-avatar{width:60px;height:60px}
+  .ranking-podium-card strong{font-size:11px}
+  .ranking-podium-card b{font-size:14px}
+  .ranking-podium-card small{font-size:9px}
+}
