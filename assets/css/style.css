@@ -895,3 +895,11 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .nav-link{position:relative;}
 .nav-alert-dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#e44750;box-shadow:0 0 0 2px var(--sidebar,#17181c);}
 .nav-alert-dot[hidden]{display:none;}
+
+#page-auditoria .audit-system-pill,#page-auditoria .audit-result-pill{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 9px;border:1px solid var(--border);border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:normal;}
+#page-auditoria .audit-result-pill{color:#aab7ae;background:rgba(120,160,130,.08);}
+#page-auditoria .audit-result-pill.is-failed{color:#ef858b;border-color:rgba(220,75,85,.28);background:rgba(220,75,85,.08);}
+#page-auditoria .audit-action-cell{min-width:220px;}
+#page-auditoria .audit-action-cell strong{display:block;color:var(--text);font-size:12px;font-weight:650;}
+#page-auditoria .audit-action-cell small{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;}
+#page-auditoria table tbody tr:hover{background:rgba(255,255,255,.025);}
