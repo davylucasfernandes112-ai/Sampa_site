@@ -46,7 +46,6 @@
     tickets: "Central de Tickets",
     auditoria: "Auditoria",
     rankings: "Ranking geral",
-    calendario: "Calendário",
     equipe: "Equipe",
     comunicados: "Comunicados",
     sugestoes: "Sugestões para o bot",
@@ -263,7 +262,6 @@
     else stopRuntimePolling();
     if (page === "equipe" && staffApiConnected) loadTeamDirectory(false);
     if (page === "rankings" && staffApiConnected) loadGlobalRanking(false);
-    if (page === "calendario" && staffApiConnected) loadCalendar(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
@@ -291,7 +289,7 @@
 
   var frequentPageLabels = {
     tickets: "Central de Tickets", auditoria: "Auditoria", rankings: "Rankings",
-    calendario: "Calendário", equipe: "Equipe", comunicados: "Comunicados",
+    equipe: "Equipe", comunicados: "Comunicados",
     sugestoes: "Sugestões para o bot", "admin-tickets": "Gerenciamento de tickets",
     "admin-sessions": "Revogar sessões", "admin-ids": "Gerenciamento de IDs",
     "admin-whitelist": "Reprocessamento de whitelist", "admin-announcements": "Comunicados",
@@ -873,23 +871,76 @@
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
   function appendAnnouncementContent(container, content) {
-    String(content || "").split(/\r?\n/).forEach(function (line) {
+    var lines = String(content || "").replace(/\r/g, "").split("\n");
+    var list = null;
+    lines.forEach(function (line) {
       var value = line.trim();
-      if (!value) { container.appendChild(document.createElement("br")); return; }
-      if (value.startsWith("### ")) { var h = document.createElement("h3"); h.textContent = value.slice(4); container.appendChild(h); return; }
-      if (/^[-*]\s+/.test(value)) {
-        var list = container.lastElementChild;
-        if (!list || list.tagName !== "UL") { list = document.createElement("ul"); container.appendChild(list); }
-        var li = document.createElement("li"); appendAnnouncementInline(li, value.replace(/^[-*]\s+/, "")); list.appendChild(li); return;
+      if (!value) { list = null; container.appendChild(document.createElement("br")); return; }
+      if (value.startsWith("-# ")) {
+        list = null;
+        var small = document.createElement("small");
+        small.className = "announcement-small-text";
+        appendAnnouncementInline(small, value.slice(3));
+        container.appendChild(small);
+        return;
       }
-      var p = document.createElement("p"); p.style.margin = "0"; appendAnnouncementInline(p, value); container.appendChild(p);
+      if (value.startsWith("> ")) {
+        list = null;
+        var quote = document.createElement("blockquote");
+        appendAnnouncementInline(quote, value.slice(2));
+        container.appendChild(quote);
+        return;
+      }
+      var headingMatch = /^(#{1,3})\s+(.+)$/.exec(value);
+      if (headingMatch) {
+        list = null;
+        var heading = document.createElement("h" + headingMatch[1].length);
+        appendAnnouncementInline(heading, headingMatch[2]);
+        container.appendChild(heading);
+        return;
+      }
+      if (/^[-*]\s+/.test(value)) {
+        if (!list || list.tagName !== "UL") { list = document.createElement("ul"); container.appendChild(list); }
+        var li = document.createElement("li");
+        appendAnnouncementInline(li, value.replace(/^[-*]\s+/, ""));
+        list.appendChild(li);
+        return;
+      }
+      list = null;
+      var paragraph = document.createElement("p");
+      paragraph.style.margin = "0";
+      appendAnnouncementInline(paragraph, value);
+      container.appendChild(paragraph);
     });
   }
   function appendAnnouncementInline(parent, value) {
-    String(value).split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
-      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) { var strong = document.createElement("strong"); strong.textContent = part.slice(2,-2); parent.appendChild(strong); }
-      else parent.appendChild(document.createTextNode(part));
+    var pattern = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|__[^_]+__|~~[^~]+~~|\x60[^\x60]+\x60)/g;
+    var source = String(value);
+    var cursor = 0;
+    source.replace(pattern, function (token, match, offset) {
+      if (offset > cursor) parent.appendChild(document.createTextNode(source.slice(cursor, offset)));
+      var node;
+      if (token.startsWith("***")) {
+        node = document.createElement("strong");
+        var emphasis = document.createElement("em");
+        emphasis.textContent = token.slice(3, -3);
+        node.appendChild(emphasis);
+      } else if (token.startsWith("**")) {
+        node = document.createElement("strong"); node.textContent = token.slice(2, -2);
+      } else if (token.startsWith("*")) {
+        node = document.createElement("em"); node.textContent = token.slice(1, -1);
+      } else if (token.startsWith("__")) {
+        node = document.createElement("u"); node.textContent = token.slice(2, -2);
+      } else if (token.startsWith("~~")) {
+        node = document.createElement("del"); node.textContent = token.slice(2, -2);
+      } else {
+        node = document.createElement("code"); node.textContent = token.slice(1, -1);
+      }
+      parent.appendChild(node);
+      cursor = offset + token.length;
+      return token;
     });
+    if (cursor < source.length) parent.appendChild(document.createTextNode(source.slice(cursor)));
   }
   function brazilDateKey(value) {
     var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));
@@ -1548,288 +1599,6 @@
     });
   });
 
-  var calendarEvents = [];
-  var calendarMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-  var calendarSelectedDate = new Date();
-  var calendarReminderTimer = null;
-  var calendarRequestId = 0;
-  function formatCalendarDate(value) {
-    var date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "Data indisponível";
-    return new Intl.DateTimeFormat("pt-BR", {
-      weekday: "short", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit",
-      timeZone: "America/Sao_Paulo"
-    }).format(date);
-  }
-  function toLocalDateTimeInput(value) {
-    var date = new Date(value);
-    if (!Number.isFinite(date.getTime())) return "";
-    var local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    return local.toISOString().slice(0, 16);
-  }
-  function calendarReminderCheck() {
-    var now = Date.now();
-    calendarEvents.forEach(function (event) {
-      var minutes = Number(event.reminderMinutes) || 0;
-      if (!minutes) return;
-      var startsAt = new Date(event.startAt).getTime();
-      var triggerAt = startsAt - minutes * 60000;
-      var key = "sampaCalendarReminder:" + event.id + ":" + event.occurrenceStartAt;
-      if (now >= triggerAt && now < triggerAt + 60000 && localStorage.getItem(key) !== "1") {
-        localStorage.setItem(key, "1");
-        showActionToast("Lembrete: " + event.title + " começa " + (minutes < 60 ? "em " + minutes + " min." : minutes === 60 ? "em 1 hora." : "em 1 dia."), false);
-        if (typeof window.Notification === "function" && window.Notification.permission === "granted") {
-          try { new window.Notification("Lembrete da Central da Staff", { body: event.title + " · " + formatCalendarDate(event.startAt) }); } catch (_) {}
-        }
-      }
-    });
-  }
-  function startCalendarReminderChecks() {
-    if (calendarReminderTimer) window.clearInterval(calendarReminderTimer);
-    calendarReminderCheck();
-    calendarReminderTimer = window.setInterval(calendarReminderCheck, 30000);
-  }
-  function calendarDateKey(value) {
-    var date = new Date(value);
-    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
-  }
-  function renderCalendarMonthGrid() {
-    var grid = byId("calendarMonthGrid");
-    var label = byId("calendarMonthLabel");
-    if (!grid) return;
-    grid.replaceChildren();
-    var year = calendarMonthCursor.getFullYear();
-    var month = calendarMonthCursor.getMonth();
-    if (label) label.textContent = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(calendarMonthCursor);
-    var first = new Date(year, month, 1);
-    var offset = (first.getDay() + 6) % 7;
-    var days = new Date(year, month + 1, 0).getDate();
-    var todayKey = calendarDateKey(new Date());
-    var selectedKey = calendarDateKey(calendarSelectedDate);
-    var byDate = new Map();
-    calendarEvents.forEach(function (event) { var key = calendarDateKey(event.startAt); if (!byDate.has(key)) byDate.set(key, []); byDate.get(key).push(event); });
-    var cellCount = Math.ceil((offset + days) / 7) * 7;
-    for (var index = 0; index < cellCount; index += 1) {
-      var dayNumber = index - offset + 1;
-      var cell = document.createElement("button");
-      cell.type = "button";
-      cell.className = "calendar-day-cell";
-      if (dayNumber < 1 || dayNumber > days) { cell.classList.add("is-empty"); cell.disabled = true; grid.appendChild(cell); continue; }
-      var date = new Date(year, month, dayNumber);
-      var key = calendarDateKey(date);
-      var items = byDate.get(key) || [];
-      if (key === todayKey) cell.classList.add("is-today");
-      if (key === selectedKey) cell.classList.add("is-selected");
-      cell.setAttribute("aria-label", new Intl.DateTimeFormat("pt-BR", { dateStyle: "full" }).format(date) + (items.length ? ", " + items.length + (items.length === 1 ? " evento" : " eventos") : ", sem eventos"));
-      cell.setAttribute("aria-pressed", String(key === selectedKey));
-      var number = document.createElement("span"); number.className = "calendar-day-number"; number.textContent = String(dayNumber); cell.appendChild(number);
-      if (items.length) {
-        var marker = document.createElement("span"); marker.className = "calendar-day-marker"; marker.textContent = items.length + (items.length === 1 ? " evento" : " eventos"); cell.appendChild(marker);
-        items.slice(0, 2).forEach(function (item) { var chip = document.createElement("span"); chip.className = "calendar-day-event"; chip.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(item.color || "") ? item.color : "#C83D54"); chip.textContent = String(item.title || "Evento"); chip.title = String(item.title || "Evento"); cell.appendChild(chip); });
-        if (items.length > 2) { var more = document.createElement("small"); more.className = "calendar-day-more"; more.textContent = "+" + (items.length - 2); cell.appendChild(more); }
-      } else { var noEvent = document.createElement("span"); noEvent.className = "calendar-day-no-event"; noEvent.textContent = "Livre"; cell.appendChild(noEvent); }
-      cell.addEventListener("click", function (selectedDate) { return function () { calendarSelectedDate = selectedDate; renderCalendarMonthGrid(); renderCalendarEvents(); }; }(date));
-      grid.appendChild(cell);
-    }
-  }
-  function createCalendarEventCard(event) {
-    var card = document.createElement("article"); card.className = "calendar-event-card";
-    card.style.setProperty("--event-accent", /^#[0-9a-f]{6}$/i.test(event.color || "") ? event.color : "#C83D54");
-    var icon = document.createElement("span"); icon.className = "calendar-event-icon"; icon.textContent = String(event.icon || "•").slice(0, 3);
-    var content = document.createElement("div"); content.className = "calendar-event-content";
-    var meta = document.createElement("div"); meta.className = "calendar-event-meta";
-    var type = document.createElement("span"); type.textContent = String(event.type || "Evento");
-    var date = document.createElement("time"); date.textContent = formatCalendarDate(event.startAt); meta.append(type, date);
-    var title = document.createElement("h3"); title.textContent = String(event.title || "Evento sem título");
-    var description = document.createElement("p"); description.textContent = String(event.description || "Sem descrição adicional.");
-    var details = document.createElement("small");
-    var attendanceLabel = event.presenceEnabled ? " · " + (Number(event.attendanceCount) || 0) + " confirmações" : "";
-    var recurrenceLabel = { daily: " · Repete diariamente", weekly: " · Repete semanalmente", monthly: " · Repete mensalmente" }[event.recurrence] || "";
-    var endLabel = event.endAt ? " · Até " + formatCalendarDate(event.endAt) : "";
-    details.textContent = (Number(event.reminderMinutes) ? "Lembrete " + (event.reminderMinutes >= 60 ? (event.reminderMinutes / 60) + " h" : event.reminderMinutes + " min") + " antes" : "Sem lembrete") + recurrenceLabel + attendanceLabel + endLabel;
-    content.append(meta, title, description, details);
-    var actions = document.createElement("div"); actions.className = "calendar-event-actions";
-    if (event.presenceEnabled) {
-      var attendance = document.createElement("button"); attendance.type = "button"; attendance.className = "period-button";
-      attendance.textContent = event.myAttendance === "attending" ? "Cancelar presença" : "Confirmar presença";
-      attendance.addEventListener("click", async function () {
-        attendance.disabled = true;
-        try { await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id) + "/attendance", { method: "POST", body: { occurrenceStartAt: event.occurrenceStartAt, status: event.myAttendance === "attending" ? "declined" : "attending" } }); await loadCalendar(true); showActionToast(event.myAttendance === "attending" ? "Presença cancelada." : "Presença confirmada.", false); }
-        catch (error) { attendance.disabled = false; showActionToast("Não foi possível atualizar presença: " + error.message, true); }
-      }); actions.appendChild(attendance);
-    }
-    if (staffIsAdmin) {
-      var edit = document.createElement("button"); edit.type = "button"; edit.className = "period-button"; edit.textContent = "Editar"; edit.addEventListener("click", function () { editCalendarEvent(event); });
-      var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button calendar-danger-action"; cancel.textContent = "Cancelar evento";
-      cancel.addEventListener("click", async function () {
-        var confirmed = await confirmActionModal(
-          "Cancelar evento?",
-          "O evento “" + event.title + "” e toda a série recorrente serão cancelados. Esta ação não poderá ser desfeita.",
-          "Cancelar evento"
-        );
-        if (!confirmed) return;
-        try {
-          await staffApiRequest("/api/v1/calendar/" + encodeURIComponent(event.id), { method: "DELETE" });
-          await loadCalendar(true);
-          showActionToast("Evento cancelado.", false);
-        } catch (error) {
-          showActionToast("Não foi possível cancelar: " + error.message, true);
-        }
-      });
-      actions.append(edit, cancel);
-    }
-    card.append(icon, content, actions); return card;
-  }
-  function renderCalendarEvents() {
-    renderCalendarMonthGrid();
-    var container = byId("calendarSelectedDayEvents");
-    var heading = byId("calendarSelectedDayHeading");
-    var summary = byId("calendarSelectedDaySummary");
-    if (!container) return;
-    var key = calendarDateKey(calendarSelectedDate);
-    if (heading) heading.textContent = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long" }).format(calendarSelectedDate);
-    var selectedEvents = calendarEvents.filter(function (event) { return calendarDateKey(event.startAt) === key; }).sort(function (a, b) { return new Date(a.startAt) - new Date(b.startAt); });
-    if (summary) summary.textContent = selectedEvents.length ? selectedEvents.length + (selectedEvents.length === 1 ? " compromisso encontrado" : " compromissos encontrados") : "Nenhum evento cadastrado para esta data.";
-    container.replaceChildren();
-    if (!selectedEvents.length) { var empty = document.createElement("div"); empty.className = "empty-state compact"; var headingEmpty = document.createElement("strong"); headingEmpty.textContent = "Dia livre"; var detail = document.createElement("p"); detail.textContent = "Esta data não possui eventos cadastrados."; empty.append(headingEmpty, detail); container.appendChild(empty); return; }
-    selectedEvents.forEach(function (event) { container.appendChild(createCalendarEventCard(event)); });
-  }
-  async function loadCalendar(force) {
-    if (!staffApiConnected) return;
-    var requestId = ++calendarRequestId;
-    try {
-      var from = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth(), 1);
-      var to = new Date(from.getFullYear(), from.getMonth() + 7, 0, 23, 59, 59, 999);
-      var data = await staffApiRequest("/api/v1/calendar?from=" + encodeURIComponent(from.toISOString()) + "&to=" + encodeURIComponent(to.toISOString()));
-      if (requestId !== calendarRequestId) return;
-      calendarEvents = Array.isArray(data.events) ? data.events : [];
-      renderCalendarEvents();
-      startCalendarReminderChecks();
-    } catch (error) {
-      if (requestId !== calendarRequestId) return;
-      console.error("[Central da Staff] Falha ao carregar calendário:", error.message);
-      var box = byId("calendarSelectedDayEvents");
-      if (box) box.textContent = "Não foi possível carregar o calendário agora (" + error.message + ").";
-    }
-  }
-  function editCalendarEvent(event) {
-    var id = byId("calendarEventId");
-    if (!id) return;
-    id.value = event.id;
-    byId("calendarEventTitle").value = event.title || "";
-    byId("calendarEventDescription").value = event.description || "";
-    byId("calendarEventStart").value = toLocalDateTimeInput(event.startAt);
-    byId("calendarEventEnd").value = event.endAt ? toLocalDateTimeInput(event.endAt) : "";
-    byId("calendarEventType").value = event.type || "Evento";
-    byId("calendarEventIcon").value = event.icon || "calendar";
-    byId("calendarEventColor").value = event.color || "#c83d54";
-    byId("calendarEventReminder").value = String(event.reminderMinutes || 0);
-    byId("calendarEventRecurrence").value = event.recurrence || "none";
-    byId("calendarEventUntil").value = event.recurrenceUntil ? toLocalDateTimeInput(event.recurrenceUntil).slice(0, 10) : "";
-    byId("calendarPresenceEnabled").checked = Boolean(event.presenceEnabled);
-    byId("calendarFormHeading").textContent = "Editar evento";
-    byId("calendarSaveButton").textContent = "Salvar alterações";
-    byId("calendarCancelEditButton").hidden = false;
-    setCalendarTab("create");
-    byId("calendarEventForm").scrollIntoView({ behavior: document.documentElement.classList.contains("reduce-motion") ? "auto" : "smooth", block: "start" });
-  }
-  function resetCalendarForm() {
-    var form = byId("calendarEventForm");
-    if (!form) return;
-    form.reset();
-    byId("calendarEventId").value = "";
-    byId("calendarFormHeading").textContent = "Criar evento";
-    byId("calendarSaveButton").textContent = "Publicar evento";
-    byId("calendarCancelEditButton").hidden = true;
-    byId("calendarEventReminder").value = "15";
-    byId("calendarEventColor").value = "#c83d54";
-    byId("calendarEventIcon").value = "calendar";
-    byId("calendarEventType").value = "Evento";
-  }
-  var calendarForm = byId("calendarEventForm");
-  if (calendarForm) calendarForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-    var status = byId("calendarFormStatus");
-    var startValue = byId("calendarEventStart").value;
-    var endValue = byId("calendarEventEnd").value;
-    var recurrence = byId("calendarEventRecurrence").value;
-    var untilValue = byId("calendarEventUntil").value;
-    var payload = {
-      title: byId("calendarEventTitle").value.trim(),
-      description: byId("calendarEventDescription").value.trim(),
-      startAt: startValue ? new Date(startValue).toISOString() : "",
-      endAt: endValue ? new Date(endValue).toISOString() : null,
-      type: byId("calendarEventType").value.trim() || "Evento",
-      icon: byId("calendarEventIcon").value.trim() || "calendar",
-      color: byId("calendarEventColor").value,
-      reminderMinutes: Number(byId("calendarEventReminder").value),
-      recurrence: recurrence,
-      recurrenceUntil: recurrence !== "none" && untilValue ? new Date(untilValue + "T23:59:59").toISOString() : null,
-      presenceEnabled: byId("calendarPresenceEnabled").checked
-    };
-    if (recurrence !== "none" && !untilValue) {
-      if (status) status.textContent = "Defina até quando o evento será repetido.";
-      return;
-    }
-    if (status) status.textContent = "Salvando evento...";
-    var id = byId("calendarEventId").value;
-    try {
-      await staffApiRequest(id ? "/api/v1/calendar/" + encodeURIComponent(id) : "/api/v1/calendar", {
-        method: id ? "PATCH" : "POST", body: payload
-      });
-      resetCalendarForm();
-      if (status) status.textContent = "Evento salvo.";
-      await loadCalendar(true);
-      setCalendarTab("calendar");
-      showActionToast(id ? "Evento atualizado." : "Evento publicado.", false);
-    } catch (error) {
-      if (status) status.textContent = "Falha: " + error.message;
-      showActionToast("Não foi possível salvar o evento: " + error.message, true);
-    }
-  });
-  var calendarCancelEdit = byId("calendarCancelEditButton");
-  if (calendarCancelEdit) calendarCancelEdit.addEventListener("click", resetCalendarForm);
-  function setCalendarTab(tab) {
-    var calendarTab = byId("calendarViewTab");
-    var createTab = byId("calendarCreateTab");
-    var viewPanel = byId("calendarViewPanel");
-    var createPanel = byId("calendarAdminPanel");
-    var showCreate = tab === "create" && staffIsAdmin;
-    if (calendarTab) { calendarTab.classList.toggle("active", !showCreate); calendarTab.setAttribute("aria-selected", String(!showCreate)); }
-    if (createTab) { createTab.classList.toggle("active", showCreate); createTab.setAttribute("aria-selected", String(showCreate)); }
-    if (viewPanel) viewPanel.hidden = showCreate;
-    if (createPanel) createPanel.hidden = !showCreate;
-  }
-  var calendarViewTab = byId("calendarViewTab");
-  var calendarCreateTab = byId("calendarCreateTab");
-  if (calendarViewTab) calendarViewTab.addEventListener("click", function () { setCalendarTab("calendar"); });
-  if (calendarCreateTab) calendarCreateTab.addEventListener("click", function () { setCalendarTab("create"); });
-  setCalendarTab("calendar");
-  var calendarMonthPrev = byId("calendarMonthPrev");
-  var calendarMonthNext = byId("calendarMonthNext");
-  function moveCalendarMonth(offset) {
-    calendarMonthCursor = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth() + offset, 1);
-    if (calendarSelectedDate.getFullYear() !== calendarMonthCursor.getFullYear() || calendarSelectedDate.getMonth() !== calendarMonthCursor.getMonth()) calendarSelectedDate = new Date(calendarMonthCursor.getFullYear(), calendarMonthCursor.getMonth(), 1);
-    renderCalendarMonthGrid();
-    renderCalendarEvents();
-    loadCalendar(true);
-  }
-  if (calendarMonthPrev) calendarMonthPrev.addEventListener("click", function () { moveCalendarMonth(-1); });
-  if (calendarMonthNext) calendarMonthNext.addEventListener("click", function () { moveCalendarMonth(1); });
-  var calendarRefresh = byId("calendarRefreshButton");
-  if (calendarRefresh) calendarRefresh.addEventListener("click", function () { loadCalendar(true); });
-  var calendarNotifications = byId("calendarNotificationsButton");
-  if (calendarNotifications) calendarNotifications.addEventListener("click", async function () {
-    if (typeof window.Notification !== "function") {
-      showActionToast("Este navegador não oferece notificações do sistema.", true);
-      return;
-    }
-    var permission = window.Notification.permission;
-    if (permission !== "granted") permission = await window.Notification.requestPermission();
-    showActionToast(permission === "granted" ? "Notificações ativadas neste navegador." : "Permissão de notificações não concedida.", permission !== "granted");
-    calendarNotifications.textContent = permission === "granted" ? "Notificações ativadas" : "Ativar notificações";
-  });
-
   var realtimeSyncTimer = null;
   var realtimeSyncRunning = false;
   async function syncLiveModules() {
@@ -1845,7 +1614,6 @@
       if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
       if (page === "auditoria") requests.push(loadAudit(true));
       if (page === "rankings") requests.push(loadGlobalRanking(true));
-      if (page === "calendario") requests.push(loadCalendar(true));
       await Promise.allSettled(requests);
     } finally {
       realtimeSyncRunning = false;
@@ -1954,8 +1722,6 @@
       }
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
-      var calendarCreateTab = byId("calendarCreateTab");
-      if (calendarCreateTab) calendarCreateTab.hidden = !staffIsAdmin;
       var controlNavLink = byId("controlNavLink");
       var adminControlSection = byId("adminControlSection");
       var creatorControlSection = byId("creatorControlSection");
@@ -1980,7 +1746,6 @@
       }
       if (activePage === "auditoria") await loadAudit();
       if (activePage === "rankings") await loadGlobalRanking(true);
-      if (activePage === "calendario") await loadCalendar(true);
       if (activePage === "sugestoes" && staffIsAdmin) await loadSuggestions();
       if (activePage.indexOf("admin-") === 0 && staffIsAdmin) await loadControlDashboard(activePage);
       if (activePage.indexOf("authority-") === 0 && staffIsAuthority) await loadControlDashboard(activePage);
@@ -2465,19 +2230,28 @@
         achievementsBox.replaceChildren();
         var achievements = Array.isArray(data.achievements) ? data.achievements : [];
         var unlocked = achievements.filter(function(item) { return item && item.unlocked; }).length;
-        achievements.forEach(function(achievement) {
-          var item = document.createElement("article");
-          item.className = "personal-achievement" + (achievement.unlocked ? " is-unlocked" : " is-locked");
-          var icon = document.createElement("span"); icon.className = "personal-achievement-icon";
-          icon.textContent = achievement.unlocked ? "✓" : "·";
-          var copy = document.createElement("div");
-          var title = document.createElement("strong"); title.textContent = String(achievement.title || "Conquista");
-          var description = document.createElement("small"); description.textContent = String(achievement.description || "");
-          copy.append(title, description); item.append(icon, copy); achievementsBox.appendChild(item);
-        });
-        var summary = document.createElement("p"); summary.className = "personal-achievement-summary";
-        summary.textContent = unlocked + " de " + achievements.length + " marcos conquistados";
-        achievementsBox.appendChild(summary);
+        if (!achievements.length) {
+          var emptyAchievements = document.createElement("div");
+          emptyAchievements.className = "empty-state compact";
+          var emptyTitle = document.createElement("strong"); emptyTitle.textContent = "Nenhuma conquista cadastrada";
+          var emptyDescription = document.createElement("p"); emptyDescription.textContent = "Novas conquistas aparecerão aqui depois de serem aprovadas.";
+          emptyAchievements.append(emptyTitle, emptyDescription);
+          achievementsBox.appendChild(emptyAchievements);
+        } else {
+          achievements.forEach(function(achievement) {
+            var item = document.createElement("article");
+            item.className = "personal-achievement" + (achievement.unlocked ? " is-unlocked" : " is-locked");
+            var icon = document.createElement("span"); icon.className = "personal-achievement-icon";
+            icon.textContent = achievement.unlocked ? "✓" : "·";
+            var copy = document.createElement("div");
+            var title = document.createElement("strong"); title.textContent = String(achievement.title || "Conquista");
+            var description = document.createElement("small"); description.textContent = String(achievement.description || "");
+            copy.append(title, description); item.append(icon, copy); achievementsBox.appendChild(item);
+          });
+          var summary = document.createElement("p"); summary.className = "personal-achievement-summary";
+          summary.textContent = unlocked + " de " + achievements.length + " marcos conquistados";
+          achievementsBox.appendChild(summary);
+        }
       }
     } catch (error) {
       if (activityBox) activityBox.textContent = "Não foi possível carregar seu painel pessoal agora.";
