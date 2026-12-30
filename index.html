@@ -37,7 +37,7 @@
         <button type="button" class="nav-link" data-page="tickets"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Central de Tickets</button>
         <button type="button" class="nav-link" data-page="auditoria"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Auditoria</button>
         <button type="button" class="nav-link" data-page="rankings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10l-1 9H8L7 4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>Rankings</button>
-        <button type="button" class="nav-link" data-page="calendario"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h5"/></svg>Calendário</button>
+        <button type="button" class="nav-link" data-page="conquistas"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10l-1 9H8L7 4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>Conquistas</button>
       </div>
 
       <div class="nav-group">
@@ -124,7 +124,7 @@
             <div class="panel-heading"><div><h2>Ações rápidas</h2><p class="muted">Acesse diretamente as áreas mais úteis da Central.</p></div></div>
             <div class="quick-actions-grid">
               <button type="button" class="quick-action-button" data-page-link="tickets"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span><strong>Central de Tickets</strong><small>Acessar atendimentos</small></span></button>
-              <button type="button" class="quick-action-button" data-page-link="calendario"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><strong>Calendário</strong><small>Ver compromissos</small></span></button>
+              <button type="button" class="quick-action-button" data-page-link="conquistas"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10l-1 9H8L7 4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg></span><span><strong>Conquistas</strong><small>Ver seus marcos</small></span></button>
               <button type="button" class="quick-action-button" data-page-link="comunicados"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span><span><strong>Comunicados</strong><small>Consultar avisos</small></span></button>
               <button type="button" class="quick-action-button" data-page-link="sugestoes"><span class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.74c.65.45 1 1.03 1 1.76h6c0-.73.35-1.31 1-1.76A7 7 0 0 0 12 3Z"/><path d="M9 21h6M10 18h4"/></svg></span><span><strong>Sugestões</strong><small>Enviar uma ideia</small></span></button>
             </div>
@@ -156,10 +156,7 @@
               <div class="panel-heading"><div><h2>Histórico recente</h2><p class="muted">Suas últimas atividades registradas.</p></div></div>
               <div class="personal-activity-feed" id="personalActivityFeed"><div class="empty-state compact"><strong>Carregando histórico</strong><p>Buscando seus atendimentos e participações recentes.</p></div></div>
             </article>
-            <article class="panel-card">
-              <div class="panel-heading"><div><h2>Conquistas</h2><p class="muted">Marcos alcançados na sua trajetória.</p></div></div>
-              <div id="personalAchievements" class="personal-achievements"><div class="empty-state compact"><strong>Carregando conquistas</strong><p>Verificando seus marcos de atendimento.</p></div></div>
-            </article>
+  </article>
           </div>
 
           <div class="dashboard-grid">
@@ -174,7 +171,15 @@
           </div>
         </section>
 
-        <section class="page" id="page-perfil">
+        <section class="page" id="page-conquistas">
+  <div class="page-heading"><div><p class="eyebrow">TRAJETÓRIA NA SAMPA</p><h1>Conquistas</h1><p class="muted">Acompanhe os marcos reconhecidos na sua trajetória dentro da equipe.</p></div></div>
+  <article class="panel-card">
+    <div class="panel-heading"><div><h2>Suas conquistas</h2><p class="muted">Somente conquistas aprovadas serão adicionadas à Central.</p></div></div>
+    <div id="personalAchievements" class="personal-achievements"><div class="empty-state compact"><strong>Carregando conquistas</strong><p>Verificando seus marcos aprovados.</p></div></div>
+  </article>
+  <p class="muted achievement-approval-note">Novas conquistas só serão incluídas depois de sua aprovação.</p>
+</section>
+<section class="page" id="page-perfil">
           <div class="page-heading"><div><p class="eyebrow">CONTA E IDENTIFICAÇÃO</p><h1>Meu perfil</h1><p class="muted">Suas informações de identificação e acesso à Central da Staff.</p></div></div>
           <article class="panel-card profile-detail-card">
             <div class="profile-detail-identity"><img id="profileDetailAvatar" class="profile-detail-avatar" alt="Avatar do integrante"><div><h2 id="profileDetailName">Carregando perfil</h2><p id="profileDetailRole">Integrante da equipe</p><span class="profile-detail-status">Conta conectada pelo Discord</span></div></div>
@@ -234,48 +239,7 @@
           </article>
         </section>
 
-        <section class="page" id="page-calendario">
-  <div class="page-heading"><div><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Calendário</h1><p class="muted">Eventos, reuniões e compromissos importantes da equipe.</p></div><button class="period-button" id="calendarRefreshButton" type="button">Atualizar</button></div>
-  <div class="calendar-tabs" role="tablist" aria-label="Área do calendário">
-    <button class="calendar-tab active" id="calendarViewTab" type="button" role="tab" aria-selected="true" aria-controls="calendarViewPanel">Calendário</button>
-    <button class="calendar-tab" id="calendarCreateTab" type="button" role="tab" aria-selected="false" aria-controls="calendarAdminPanel" hidden>Criar evento</button>
-  </div>
-  <section class="calendar-tab-panel" id="calendarViewPanel" role="tabpanel" aria-labelledby="calendarViewTab">
-    <article class="panel-card calendar-month-card">
-      <div class="calendar-month-toolbar"><button class="period-button" id="calendarMonthPrev" type="button" aria-label="Mês anterior">‹</button><h2 id="calendarMonthLabel">Calendário</h2><button class="period-button" id="calendarMonthNext" type="button" aria-label="Próximo mês">›</button></div>
-      <div class="calendar-weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
-      <div id="calendarMonthGrid" class="calendar-month-grid" aria-label="Visão mensal dos eventos"></div>
-    </article>
-    <article class="panel-card calendar-selected-day-card">
-      <div class="panel-heading"><div><h2 id="calendarSelectedDayHeading">Eventos do dia</h2><p class="muted" id="calendarSelectedDaySummary">Selecione uma data para consultar os compromissos.</p></div><button class="period-button" id="calendarNotificationsButton" type="button">Ativar notificações</button></div>
-      <div id="calendarSelectedDayEvents" class="calendar-event-list"><div class="empty-state compact"><strong>Carregando calendário</strong><p>Consultando os compromissos.</p></div></div>
-      <p class="muted calendar-note">Os lembretes do navegador são exibidos enquanto a Central estiver aberta e as notificações estiverem permitidas.</p>
-    </article>
-  </section>
-  <section class="calendar-tab-panel" id="calendarAdminPanel" role="tabpanel" aria-labelledby="calendarCreateTab" hidden>
-    <article class="panel-card calendar-admin-card">
-      <div class="panel-heading"><div><h2 id="calendarFormHeading">Criar evento</h2><p class="muted">Disponível para Equipe Administrativa e Autoridade máxima.</p></div></div>
-      <form id="calendarEventForm" class="portal-form calendar-form">
-        <input type="hidden" id="calendarEventId">
-        <label for="calendarEventTitle">Título</label><input id="calendarEventTitle" maxlength="120" placeholder="Ex.: Reunião geral da equipe" required>
-        <label for="calendarEventDescription">Descrição</label><textarea id="calendarEventDescription" rows="3" maxlength="2000" placeholder="Detalhes e orientações do evento"></textarea>
-        <div class="calendar-form-grid">
-          <div><label for="calendarEventStart">Início</label><input id="calendarEventStart" type="datetime-local" required></div>
-          <div><label for="calendarEventEnd">Término (opcional)</label><input id="calendarEventEnd" type="datetime-local"></div>
-          <div><label for="calendarEventType">Tipo</label><input id="calendarEventType" maxlength="40" value="Evento" placeholder="Reunião, treinamento..."></div>
-          <div><label for="calendarEventIcon">Ícone</label><input id="calendarEventIcon" maxlength="16" value="calendar" placeholder="calendar"></div>
-          <div><label for="calendarEventColor">Cor</label><input id="calendarEventColor" type="color" value="#c83d54"></div>
-          <div><label for="calendarEventReminder">Lembrete</label><select id="calendarEventReminder"><option value="0">Sem lembrete</option><option value="5">5 minutos antes</option><option value="15" selected>15 minutos antes</option><option value="30">30 minutos antes</option><option value="60">1 hora antes</option><option value="1440">1 dia antes</option></select></div>
-          <div><label for="calendarEventRecurrence">Recorrência</label><select id="calendarEventRecurrence"><option value="none">Não repetir</option><option value="daily">Diariamente</option><option value="weekly">Semanalmente</option><option value="monthly">Mensalmente</option></select></div>
-          <div><label for="calendarEventUntil">Repetir até</label><input id="calendarEventUntil" type="date"></div>
-        </div>
-        <label class="calendar-check"><input id="calendarPresenceEnabled" type="checkbox"> Permitir confirmação de presença</label>
-        <div class="form-actions"><button class="primary-action" type="submit" id="calendarSaveButton">Publicar evento</button><button class="period-button" type="button" id="calendarCancelEditButton" hidden>Cancelar edição</button><small id="calendarFormStatus" role="status"></small></div>
-      </form>
-    </article>
-  </section>
-</section>
-<section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
+        <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
         <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos oficiais publicados no canal da equipe, com acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
         <section class="page" id="page-sugestoes">
