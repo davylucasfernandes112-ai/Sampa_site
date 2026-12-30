@@ -46,6 +46,7 @@
     tickets: "Central de Tickets",
     auditoria: "Auditoria",
     rankings: "Ranking geral",
+    conquistas: "Conquistas",
     equipe: "Equipe",
     comunicados: "Comunicados",
     sugestoes: "Sugestões para o bot",
@@ -289,7 +290,7 @@
 
   var frequentPageLabels = {
     tickets: "Central de Tickets", auditoria: "Auditoria", rankings: "Rankings",
-    equipe: "Equipe", comunicados: "Comunicados",
+    conquistas: "Conquistas", equipe: "Equipe", comunicados: "Comunicados",
     sugestoes: "Sugestões para o bot", "admin-tickets": "Gerenciamento de tickets",
     "admin-sessions": "Revogar sessões", "admin-ids": "Gerenciamento de IDs",
     "admin-whitelist": "Reprocessamento de whitelist", "admin-announcements": "Comunicados",
