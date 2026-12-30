@@ -888,3 +888,6 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 
 #runtimeCommands .control-row{align-items:center;}
 #runtimeCommands .control-row .control-row-detail{max-width:720px;}
+
+.control-list .control-row{align-items:flex-start;}
+.control-list .control-row .control-row-detail{line-height:1.6;}
