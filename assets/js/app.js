@@ -91,7 +91,7 @@
   function showNewYearAchievement(userId) {
     var now = new Date();
     var year = now.getFullYear();
-    if (year < 2027 || !userId) return;
+    if (!userId) return;
     var isCreator = String(userId) === "1101690741694144693";
     var key = "sampa.achievement.new-year." + year + "." + String(userId);
     if (!isCreator) {
