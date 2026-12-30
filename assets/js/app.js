@@ -2154,14 +2154,12 @@
       setText("personalPendingBadge", count(metrics.pendingCount));
       var position = Number(metrics.rankPosition);
       setText("personalRankPosition", Number.isInteger(position) && position > 0 ? "#" + position : "Sem posição");
-      setText("personalRankCaption", metrics.rankTotal ? "Entre " + count(metrics.rankTotal) + " integrantes com atendimentos" : "Ranking geral de atendimentos");
+      setText("personalRankCaption", metrics.rankTotal ? "Entre " + count(metrics.rankTotal) + " colaboradores nos atendimentos" : "Ranking de atendimentos");
       var previousRank = Number(metrics.rankPreviousPosition);
       var rankEvolution = byId("personalRankEvolution");
       if (rankEvolution) {
-        if (Number.isInteger(position) && position > 0 && Number.isInteger(previousRank) && previousRank > 0) {
-          var rankDelta = previousRank - position;
-          rankEvolution.textContent = rankDelta > 0 ? "Subiu " + rankDelta + " posição(ões) em 30 dias" : rankDelta < 0 ? "Caiu " + Math.abs(rankDelta) + " posição(ões) em 30 dias" : "Manteve sua posição nos últimos 30 dias";
-        } else rankEvolution.textContent = "Evolução aparecerá com o histórico de períodos";
+        rankEvolution.textContent = "";
+        rankEvolution.hidden = true;
       }
       var difference = recent - previous;
       var trend = byId("personalPerformanceTrend");
