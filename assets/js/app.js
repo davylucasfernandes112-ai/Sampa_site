@@ -269,6 +269,7 @@
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
     if (page.indexOf("authority-") === 0 && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
     if (page === "tickets") {
+      if (staffApiConnected) loadTicketRanking(false);
       window.requestAnimationFrame(function () {
         drawLineChart(activeLinePeriod);
         drawDonut(activeDonutPeriod);
@@ -1384,6 +1385,41 @@
       });
     });
   }
+  var ticketRankingPeriod = "weekly";
+  var ticketRankingRequestId = 0;
+  var ticketRankingCache = {};
+  async function loadTicketRanking(force) {
+    if (!staffApiConnected) return;
+    var period = ticketRankingPeriod;
+    var requestId = ++ticketRankingRequestId;
+    if (!force && ticketRankingCache[period]) { renderTicketRanking(ticketRankingCache[period]); return; }
+    try {
+      var data = await staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period));
+      if (requestId !== ticketRankingRequestId || period !== ticketRankingPeriod) return;
+      if (!data || !Array.isArray(data.ranking)) throw new Error("Ranking inválido.");
+      ticketRankingCache[period] = data.ranking.map(function(entry) {
+        return {position:entry.position,username:entry.username,attendedTickets:entry.attendedTickets,participations:0};
+      });
+      renderTicketRanking(ticketRankingCache[period]);
+    } catch (error) {
+      if (requestId !== ticketRankingRequestId) return;
+      console.error("[Central da Staff] Falha ao carregar ranking de tickets:", error.message);
+      var box = byId("ticketRankingList");
+      if (box) box.textContent = "Não foi possível carregar o ranking de atendimentos.";
+    }
+  }
+  all("[data-ticket-ranking-period]").forEach(function(button) {
+    button.addEventListener("click", function() {
+      ticketRankingPeriod = button.getAttribute("data-ticket-ranking-period") || "weekly";
+      all("[data-ticket-ranking-period]").forEach(function(item) {
+        var active = item === button;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      loadTicketRanking(false);
+    });
+  });
+
   var ticketSummaryRequestIds = { line: 0, donut: 0, all: 0 };
   var ticketSummaryInflight = {};
   var ticketSummaryPrefetchPromise = null;
