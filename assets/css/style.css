@@ -911,7 +911,3 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .module-presence-help{margin:12px 0 0;padding:12px 14px;border-left:2px solid var(--accent);background:var(--surface-muted);border-radius:0 8px 8px 0;font-size:12px;}
 @media(max-width:900px){.audit-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.audit-filter-grid input[type=search]{grid-column:1/-1;}}
 @media(max-width:520px){.audit-filter-grid{grid-template-columns:1fr 1fr;}.audit-filter-grid input[type=search],.audit-date-field{grid-column:1/-1;}}
-
-.audit-detail-cell{min-width:220px;max-width:420px;white-space:normal;line-height:1.45;color:var(--text-muted);}
-#page-auditoria .table-wrap table{min-width:900px;}
-#page-auditoria .table-wrap th:last-child{min-width:220px;}
