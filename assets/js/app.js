@@ -2415,7 +2415,9 @@
     rows=Array.isArray(rows)?rows.filter(function(item){return item&&typeof item==="object";}):[];
     if(!rows.length){box.textContent="Nenhuma operação registrada.";return;}
     rows.slice(0,60).forEach(function(item){
-      box.appendChild(controlRow(item.action||"Operação",formatAuditDate(item.createdAt)+" · "+(item.actorName||item.actorId)+" · "+item.status));
+      var details=item.details&&typeof item.details==="object"?Object.entries(item.details).filter(function(pair){return pair[1]!==null&&pair[1]!==undefined&&typeof pair[1]!=="object";}).map(function(pair){var labels={count:"Quantidade",ticketNumber:"Ticket",previousAssignee:"Atendente anterior",commandName:"Comando",module:"Módulo",enabled:"Ativo",provider:"Serviço"};return (labels[pair[0]]||pair[0])+": "+String(pair[1]);}).join(" · "):"";
+      var statusLabels={success:"Concluída",failed:"Falhou",error:"Erro",pending:"Pendente"};
+      box.appendChild(controlRow(item.action||"Operação",formatAuditDate(item.createdAt)+" · "+(item.actorName||item.actorId||"Sistema")+" · "+(statusLabels[item.status]||item.status||"Sem status")+(details?" · "+details:"")));
     });
   }
   function renderWatchMode(state){
