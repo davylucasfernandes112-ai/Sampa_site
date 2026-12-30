@@ -877,11 +877,23 @@
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
   function appendAnnouncementContent(container, content) {
-    var lines = String(content || "").replace(/\r/g, "").split("\n");
+    // Compatibilidade com mensagens antigas que chegaram com "\\n" literal.
+    var normalized = String(content || "")
+      .replace(/\\r\\n/g, "\n")
+      .replace(/\\n/g, "\n")
+      .replace(/\r\n?/g, "\n");
+    var lines = normalized.split("\n");
     var list = null;
     lines.forEach(function (line) {
       var value = line.trim();
-      if (!value) { list = null; container.appendChild(document.createElement("br")); return; }
+      if (!value) {
+        list = null;
+        var spacer = document.createElement("div");
+        spacer.className = "announcement-line-break";
+        spacer.setAttribute("aria-hidden", "true");
+        container.appendChild(spacer);
+        return;
+      }
       if (value.startsWith("-# ")) {
         list = null;
         var small = document.createElement("small");
@@ -890,10 +902,18 @@
         container.appendChild(small);
         return;
       }
-      if (value.startsWith("> ")) {
+      if (value.startsWith(">")) {
         list = null;
         var quote = document.createElement("blockquote");
-        appendAnnouncementInline(quote, value.slice(2));
+        var quoteText = value.replace(/^>\s?/, "");
+        if (quoteText.startsWith("-# ")) {
+          var quoteSmall = document.createElement("small");
+          quoteSmall.className = "announcement-small-text";
+          appendAnnouncementInline(quoteSmall, quoteText.slice(3));
+          quote.appendChild(quoteSmall);
+        } else {
+          appendAnnouncementInline(quote, quoteText);
+        }
         container.appendChild(quote);
         return;
       }
@@ -906,7 +926,10 @@
         return;
       }
       if (/^[-*]\s+/.test(value)) {
-        if (!list || list.tagName !== "UL") { list = document.createElement("ul"); container.appendChild(list); }
+        if (!list || list.tagName !== "UL") {
+          list = document.createElement("ul");
+          container.appendChild(list);
+        }
         var li = document.createElement("li");
         appendAnnouncementInline(li, value.replace(/^[-*]\s+/, ""));
         list.appendChild(li);
@@ -914,13 +937,12 @@
       }
       list = null;
       var paragraph = document.createElement("p");
-      paragraph.style.margin = "0";
       appendAnnouncementInline(paragraph, value);
       container.appendChild(paragraph);
     });
   }
   function appendAnnouncementInline(parent, value) {
-    var pattern = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|__[^_]+__|~~[^~]+~~|\x60[^\x60]+\x60)/g;
+    var pattern = /(\*\*\*.+?\*\*\*|\*\*.+?\*\*|\*[^*]+\*|__[^_]+__|~~[^~]+~~|\x60[^\x60]+\x60)/g;
     var source = String(value);
     var cursor = 0;
     source.replace(pattern, function (token, offset) {
@@ -932,15 +954,20 @@
         emphasis.textContent = token.slice(3, -3);
         node.appendChild(emphasis);
       } else if (token.startsWith("**")) {
-        node = document.createElement("strong"); node.textContent = token.slice(2, -2);
+        node = document.createElement("strong");
+        node.textContent = token.slice(2, -2);
       } else if (token.startsWith("*")) {
-        node = document.createElement("em"); node.textContent = token.slice(1, -1);
+        node = document.createElement("em");
+        node.textContent = token.slice(1, -1);
       } else if (token.startsWith("__")) {
-        node = document.createElement("u"); node.textContent = token.slice(2, -2);
+        node = document.createElement("u");
+        node.textContent = token.slice(2, -2);
       } else if (token.startsWith("~~")) {
-        node = document.createElement("del"); node.textContent = token.slice(2, -2);
+        node = document.createElement("del");
+        node.textContent = token.slice(2, -2);
       } else {
-        node = document.createElement("code"); node.textContent = token.slice(1, -1);
+        node = document.createElement("code");
+        node.textContent = token.slice(1, -1);
       }
       parent.appendChild(node);
       cursor = offset + token.length;
