@@ -903,3 +903,11 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 #page-auditoria .audit-action-cell strong{display:block;color:var(--text);font-size:12px;font-weight:650;}
 #page-auditoria .audit-action-cell small{display:block;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;}
 #page-auditoria table tbody tr:hover{background:rgba(255,255,255,.025);}
+
+.audit-filter-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(2,minmax(140px,1fr)) minmax(150px,1fr) auto auto;align-items:end;gap:10px;}
+.audit-filter-grid input,.audit-filter-grid select{min-width:0;width:100%;}
+.audit-date-field{display:grid;gap:6px;color:var(--muted);font-size:12px;}
+.audit-date-field input{min-height:42px;}
+.module-presence-help{margin:12px 0 0;padding:12px 14px;border-left:2px solid var(--accent);background:var(--surface-muted);border-radius:0 8px 8px 0;font-size:12px;}
+@media(max-width:900px){.audit-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.audit-filter-grid input[type=search]{grid-column:1/-1;}}
+@media(max-width:520px){.audit-filter-grid{grid-template-columns:1fr 1fr;}.audit-filter-grid input[type=search],.audit-date-field{grid-column:1/-1;}}
