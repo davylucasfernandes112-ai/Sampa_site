@@ -865,11 +865,13 @@
     if(!staffApiConnected)return;
     var body=byId("auditTableBody");if(body&&!silent&&!auditCache)body.textContent="Carregando registros...";
     try{
-      var params=new URLSearchParams({system:(byId("auditSystem")||{}).value||"all",result:(byId("auditResult")||{}).value||"all",q:(byId("auditSearch")||{}).value||""});
+      var params=new URLSearchParams({system:(byId("auditSystem")||{}).value||"all",result:(byId("auditResult")||{}).value||"all",q:(byId("auditSearch")||{}).value||"",date:(byId("auditDate")||{}).value||""});
       auditCache=await staffApiRequest("/api/v1/audit?"+params.toString());renderAudit(auditCache);
     }catch(error){console.error("[Central da Staff] Falha ao carregar auditoria:",error.message);if(body)body.textContent="Não foi possível carregar a auditoria agora.";}
   }
-  ["auditSystem","auditResult"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
+  ["auditSystem","auditResult","auditDate"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
+  var auditTodayButton=byId("auditTodayButton");if(auditTodayButton)auditTodayButton.addEventListener("click",function(){var d=new Date();var local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);byId("auditDate").value=local;loadAudit();});
+  var auditClearFilters=byId("auditClearFilters");if(auditClearFilters)auditClearFilters.addEventListener("click",function(){byId("auditDate").value="";byId("auditSearch").value="";byId("auditSystem").value="all";byId("auditResult").value="all";loadAudit();});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(loadAudit,300);});
 
   function appendAnnouncementContent(container, content) {
@@ -2306,7 +2308,7 @@
     if (page === "admin-sessions") jobs.push(staffApiRequest("/api/v1/control/sessions").then(function (d) { renderControlSessions(d.sessions || []); }));
     if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []); }));
     if (page === "authority-audit") jobs.push(staffApiRequest("/api/v1/control/audit").then(function (d) { renderControlAudit(d.events || []); }));
-    if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d.states || []); }));
+    if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d); }));
     // Modo Vigia permanece desativado até a nova versão ser implementada.
     if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
     if (!jobs.length) return;
@@ -2404,31 +2406,36 @@
       }catch(error){controlFeedback("Não foi possível alterar o Modo Vigia: "+error.message,true);}
     };
   }
-  function renderAnnouncementAdminStates(rows){
+  function renderAnnouncementAdminStates(data){
     var box=byId("announcementAdminStates");if(!box)return;box.replaceChildren();
-    if(!rows.length){box.textContent="Nenhuma publicação foi ocultada ou restaurada manualmente.";return;}
-    rows.forEach(function(item){
-      box.appendChild(controlRow(item.messageId,item.status==="hidden"?"Oculto · "+(item.reason||"Sem justificativa"):"Visível · "+(item.reason||"Sem justificativa")));
+    var states=Array.isArray(data.states)?data.states:[];
+    var items=Array.isArray(data.items)?data.items:[];
+    var stateById=new Map(states.map(function(item){return [String(item.messageId),item];}));
+    if(!items.length){box.textContent="Nenhum comunicado disponível para administrar.";return;}
+    items.forEach(function(item){
+      var state=stateById.get(String(item.id));
+      var hidden=state&&state.status==="hidden";
+      var card=document.createElement("article");card.className="announcement-admin-item";
+      var head=document.createElement("div");head.className="announcement-admin-head";
+      var author=document.createElement("strong");author.textContent=item.author||"Autor desconhecido";
+      var status=document.createElement("span");status.className="announcement-admin-status"+(hidden?" is-hidden":"");status.textContent=hidden?"Oculto na Central":"Visível na Central";
+      head.append(author,status);
+      var body=document.createElement("p");body.className="announcement-admin-content";body.textContent=(item.content||"").slice(0,360)||"Publicação com anexo ou mídia.";
+      var meta=document.createElement("small");meta.textContent=formatAuditDate(item.createdAt);
+      var action=document.createElement("button");action.type="button";action.className=hidden?"period-button":"period-button danger-action";action.textContent=hidden?"Restaurar":"Ocultar";
+      action.addEventListener("click",async function(){
+        var reason=await requestReasonModal(hidden?"Restaurar comunicado":"Ocultar comunicado",hidden?"Informe por que esta publicação deve voltar a aparecer.":"Informe por que esta publicação deve ser ocultada da Central.");
+        if(!reason)return;
+        action.disabled=true;
+        try{
+          await staffApiRequest("/api/v1/control/announcements",{method:"POST",body:{action:hidden?"restore":"hide",messageId:String(item.id),reason:reason.trim()}});
+          controlFeedback(hidden?"Comunicado restaurado na Central.":"Comunicado ocultado da Central.",false);
+          loadControlDashboard("admin-announcements");
+        }catch(error){action.disabled=false;controlFeedback("Falha ao alterar comunicado: "+error.message,true);}
+      });
+      card.append(head,body,meta,action);box.appendChild(card);
     });
   }
-  async function changeAnnouncementVisibility(action){
-    var messageId=byId("announcementMessageId")?.value.trim()||"";
-    var reason=await requestReasonModal("Justificar alteração","Informe o motivo para ocultar ou restaurar este comunicado.");if(!reason)return;
-    try{
-      await staffApiRequest("/api/v1/control/announcements",{method:"POST",body:{action,messageId,reason:reason.trim()}});
-      controlFeedback(action==="hide"?"Comunicado ocultado da Central.":"Comunicado restaurado na Central.",false);
-      loadControlDashboard();
-    }catch(error){controlFeedback("Falha ao administrar comunicado: "+error.message,true);}
-  }
-  var hideAnnouncementButton=byId("hideAnnouncementButton");
-  var restoreAnnouncementButton=byId("restoreAnnouncementButton");
-  var refreshAnnouncementsAdmin=byId("refreshAnnouncementsAdmin");
-  if(hideAnnouncementButton)hideAnnouncementButton.addEventListener("click",function(){changeAnnouncementVisibility("hide");});
-  if(restoreAnnouncementButton)restoreAnnouncementButton.addEventListener("click",function(){changeAnnouncementVisibility("restore");});
-  if(refreshAnnouncementsAdmin)refreshAnnouncementsAdmin.addEventListener("click",async function(){
-    try{await staffApiRequest("/api/v1/control/announcements",{method:"POST",body:{action:"refresh"}});await loadAnnouncements(true);controlFeedback("Comunicados atualizados.",false);}
-    catch(error){controlFeedback("Falha ao atualizar comunicados: "+error.message,true);}
-  });
   var latestRuntimeControl = null;
   var runtimePollTimer = null;
   var runtimePollBusy = false;
