@@ -857,8 +857,10 @@
       else{var fallback=document.createElement("span");fallback.className="audit-user-avatar audit-user-avatar-fallback";fallback.textContent=user.nickname==="Sistema"?"S":"?";userCell.appendChild(fallback);}
       var identity=document.createElement("span");identity.className="audit-user-name";identity.textContent=user.nickname||"Sistema";userCell.appendChild(identity);
       userCell.title=user.id?"ID Discord: "+user.id:(event.actorId||event.targetId||"Sistema");row.appendChild(userCell);
-      [event.system,event.action,event.result].forEach(function(value){var cell=document.createElement("td");cell.textContent=String(value||"");row.appendChild(cell);});
-      row.title=event.details||"";body.appendChild(row);
+      var systemCell=document.createElement("td");var systemTag=document.createElement("span");systemTag.className="audit-system-pill";systemTag.textContent=String(event.system||"Sistema");systemCell.appendChild(systemTag);row.appendChild(systemCell);
+      var actionCell=document.createElement("td");actionCell.className="audit-action-cell";var actionTitle=document.createElement("strong");actionTitle.textContent=String(event.action||"Ação não identificada");actionCell.appendChild(actionTitle);if(event.details){var detail=document.createElement("small");detail.textContent=String(event.details);actionCell.appendChild(detail);}row.appendChild(actionCell);
+      var resultCell=document.createElement("td");var resultTag=document.createElement("span");var failed=/falha|negad|reprovad|erro/i.test(String(event.result||""));resultTag.className="audit-result-pill"+(failed?" is-failed":"");resultTag.textContent=String(event.result||"Sem resultado");resultCell.appendChild(resultTag);row.appendChild(resultCell);
+      body.appendChild(row);
     });
   }
   async function loadAudit(silent) {
