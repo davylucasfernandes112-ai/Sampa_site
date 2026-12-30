@@ -2551,7 +2551,7 @@
     if(modules){
       modules.replaceChildren();
       Object.keys(state.modules||{}).forEach(function(name){
-        var label=({tickets:"Tickets",whitelist:"Whitelist",presence:"Presença",staffPortalApi:"API do site"})[name]||name;
+        var label=({tickets:"Tickets",whitelist:"Whitelist",presence:"Presença do bot",staffPortalApi:"API do site"})[name]||name;
         var enabled=state.modules[name]!==false;
         var actions=[];
         if(name!=="staffPortalApi")actions.push({label:enabled?"Desativar":"Ativar",onClick:async function(){
