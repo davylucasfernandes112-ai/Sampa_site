@@ -13,6 +13,7 @@
 
   var simMode = "real";
   var simNow = null;
+  var simAnchorReal = 0;
   var layer = null;
   var countdownCard = null;
   var testDialog = null;
@@ -36,7 +37,9 @@
     return new Date(parts.year + "-" + parts.month + "-" + parts.day + "T" +
       parts.hour + ":" + parts.minute + ":" + parts.second + "-03:00");
   }
-  function effectiveNow() { return simNow || brNow(); }
+  function effectiveNow() {
+    return simNow ? new Date(simNow.getTime() + (Date.now() - simAnchorReal)) : brNow();
+  }
   function isCreator() {
     var profile = byId("personalUserId");
     return !!profile && profile.textContent.replace(/\D/g, "") === CONFIG.creatorId;
@@ -84,7 +87,7 @@
     countdownCard.id = "newyearCountdown";
     countdownCard.setAttribute("aria-live", "off");
     countdownCard.innerHTML =
-      '<div class="newyear-countdown-copy"><span class="newyear-eyebrow">SAMPA 2027 · CONTAGEM REGRESSIVA</span>' +
+      '<div class="newyear-countdown-copy"><span class="newyear-eyebrow">CONTAGEM REGRESSIVA</span>' +
       '<strong>Estamos chegando à virada.</strong><small id="newyearCountdownCaption">A contagem termina à meia-noite de Brasília.</small></div>' +
       '<div class="newyear-countdown-time" aria-label="Tempo restante">' +
       '<span><b id="newyearDays">00</b><small>dias</small></span>' +
@@ -102,7 +105,7 @@
     dialog.innerHTML = '<div class="newyear-dialog-backdrop" data-newyear-close></div>' +
       '<section class="newyear-dialog-card" role="dialog" aria-modal="true" aria-labelledby="' +
       className + '-title"><span class="newyear-dialog-mark" aria-hidden="true">✦</span>' +
-      '<p class="newyear-eyebrow">CENTRAL DA STAFF · SAMPA</p><h2 id="' + className +
+      '<p class="newyear-eyebrow">CENTRAL DA STAFF</p><h2 id="' + className +
       '-title"></h2><p class="newyear-dialog-copy"></p><button type="button" class="newyear-primary" data-newyear-close></button></section>';
     dialog.querySelector("h2").textContent = title;
     dialog.querySelector(".newyear-dialog-copy").textContent = body;
@@ -121,7 +124,7 @@
     if (!greetingDialog) {
       greetingDialog = createDialog(
         "newyear-greeting-dialog", "Feliz 2027!",
-        "Que este novo ano traga conquistas, união e novas histórias para toda a equipe Sampa.",
+        "Que este novo ano traga conquistas, união e novas histórias para toda a equipe.",
         "Entrar na Central"
       );
       var yearTransition = document.createElement("div");
@@ -294,6 +297,7 @@
     byId("newyearRestore").addEventListener("click", function () {
       simMode = "real";
       simNow = null;
+      simAnchorReal = 0;
       greetingShown = false;
       setText(byId("newyearTestStatus"), "Modo real · aguardando cenário");
       render();
@@ -311,6 +315,7 @@
       jan8: "2027-01-08T00:00:00-03:00"
     };
     simNow = new Date(dates[name]);
+    simAnchorReal = Date.now();
     greetingShown = false;
     if (testDialog) testDialog.hidden = true;
     var homeNav = document.querySelector('.nav-link[data-page="inicio"]');
