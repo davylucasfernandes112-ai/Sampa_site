@@ -2311,6 +2311,7 @@
     if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d); }));
     // Modo Vigia permanece desativado até a nova versão ser implementada.
     if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
+    if (page === "authority-modules") jobs.push(staffApiRequest("/api/v1/control/commands").then(renderControlCommands));
     if (!jobs.length) return;
     try { await Promise.all(jobs); } catch (error) { controlFeedback("Não foi possível carregar esta área: " + error.message, true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
   }
@@ -2381,6 +2382,24 @@
           }catch(error){console.error("[Central da Staff] Falha no reprocessamento:",error.message);}
         }
       }]));
+    });
+  }
+  function renderControlCommands(data){
+    var box=byId("runtimeCommands");if(!box)return;box.replaceChildren();
+    var commands=Array.isArray(data.commands)?data.commands:[];
+    if(!commands.length){box.textContent="Nenhum comando carregado.";return;}
+    commands.forEach(function(command){
+      var state=command.disabled?"Desativado":"Ativo";
+      var action={label:command.disabled?"Reativar":"Desativar",onClick:async function(){
+        var disabling=!command.disabled;
+        if(!await confirmActionModal(disabling?"Desativar comando /"+command.name:"Reativar comando /"+command.name,disabling?"Quem tentar usar este comando receberá o aviso de desativação.":"O comando voltará a funcionar normalmente.",disabling?"Desativar":"Reativar"))return;
+        try{
+          await staffApiRequest("/api/v1/control/commands",{method:"POST",body:{commandName:command.name,disabled:disabling}});
+          controlFeedback(disabling?"Comando /"+command.name+" desativado.":"Comando /"+command.name+" reativado.",false);
+          loadControlDashboard("authority-modules");
+        }catch(error){controlFeedback("Não foi possível alterar o comando: "+error.message,true);}
+      }};
+      box.appendChild(controlRow("/"+command.name,(command.description||"Sem descrição")+" · "+state,[action]));
     });
   }
   function renderControlAudit(rows){
