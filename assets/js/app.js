@@ -1973,6 +1973,16 @@
       staffIsAuthority = Boolean(profile.permissions && profile.permissions.authority);
       staffIsBotCreator = Boolean(profile.permissions && profile.permissions.botCreator);
       staffIsSampaCreator = Boolean(profile.permissions && profile.permissions.sampaCreator);
+      if (profile.maintenance && !staffIsAuthority) {
+        if (appShell) appShell.hidden = true;
+        if (accessGate) accessGate.hidden = false;
+        if (accessGateTitle) accessGateTitle.textContent = "Site em manutenção";
+        if (accessGateMessage) accessGateMessage.textContent = "A Central da Staff está passando por uma manutenção programada para melhorias e ajustes. Tente novamente mais tarde.";
+        if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
+        if (accessGateLogin) accessGateLogin.hidden = true;
+        setPortalConnectionState(false);
+        return;
+      }
       if (evaluationAdminPanel) evaluationAdminPanel.hidden = !staffIsAdmin;
       if (suggestionAdminPanel) suggestionAdminPanel.hidden = !staffIsAdmin;
       var calendarCreateTab = byId("calendarCreateTab");
@@ -2517,7 +2527,7 @@
     if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []); }));
     if (page === "authority-audit") jobs.push(staffApiRequest("/api/v1/control/audit").then(function (d) { renderControlAudit(d.events || []); }));
     if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d.states || []); }));
-    if (page === "authority-watch") jobs.push(staffApiRequest("/api/v1/control/watch").then(renderWatchMode));
+    // Modo Vigia permanece desativado até a nova versão ser implementada.
     if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
     if (!jobs.length) return;
     try { await Promise.all(jobs); } catch (error) { controlFeedback("Não foi possível carregar esta área: " + error.message, true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
