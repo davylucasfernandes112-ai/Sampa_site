@@ -917,7 +917,7 @@
     var pattern = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|__[^_]+__|~~[^~]+~~|\x60[^\x60]+\x60)/g;
     var source = String(value);
     var cursor = 0;
-    source.replace(pattern, function (token, match, offset) {
+    source.replace(pattern, function (token, offset) {
       if (offset > cursor) parent.appendChild(document.createTextNode(source.slice(cursor, offset)));
       var node;
       if (token.startsWith("***")) {
