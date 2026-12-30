@@ -859,3 +859,6 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .announcement-rich-content del{text-decoration:line-through}
 .announcement-rich-content code{padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:rgba(0,0,0,.2);font-family:ui-monospace,monospace;font-size:.92em}
 .achievement-approval-note{margin:12px 2px;font-size:11px;line-height:1.6}
+
+/* O histórico ocupa a largura completa após a separação da área de conquistas. */
+.personal-lower-grid{grid-template-columns:minmax(0,1fr)}
