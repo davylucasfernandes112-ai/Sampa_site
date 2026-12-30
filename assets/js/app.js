@@ -1378,11 +1378,13 @@
         var attended = document.createElement("span");
         attended.className = "ranking-attended";
         attended.textContent = (entry.attendedTickets || 0) + " atendimentos";
-        var participations = document.createElement("span");
-        participations.className = "ranking-participations";
-        participations.textContent = (entry.participations || 0) + " participações";
         stats.appendChild(attended);
-        stats.appendChild(participations);
+        if (Number(entry.participations) > 0) {
+          var participations = document.createElement("span");
+          participations.className = "ranking-participations";
+          participations.textContent = Number(entry.participations) + " participações";
+          stats.appendChild(participations);
+        }
         row.appendChild(identity);
         row.appendChild(stats);
         container.appendChild(row);
@@ -1402,7 +1404,7 @@
       if (requestId !== ticketRankingRequestId || period !== ticketRankingPeriod) return;
       if (!data || !Array.isArray(data.ranking)) throw new Error("Ranking inválido.");
       ticketRankingCache[period] = data.ranking.map(function(entry) {
-        return {position:entry.position,username:entry.username,attendedTickets:entry.attendedTickets,participations:0};
+        return {position:entry.position,username:entry.username,attendedTickets:entry.attendedTickets};
       });
       renderTicketRanking(ticketRankingCache[period]);
     } catch (error) {
