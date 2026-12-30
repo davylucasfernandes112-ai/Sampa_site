@@ -885,3 +885,6 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 .announcement-admin-item small{color:var(--muted);font-size:11px;}
 .announcement-admin-item button{justify-self:start;}
 @media(max-width:760px){#page-auditoria .audit-filter-grid{grid-template-columns:1fr 1fr;}#page-auditoria .audit-filter-grid>input{grid-column:1/-1;}#page-auditoria .audit-date-field{grid-column:1/-1;}}
+
+#runtimeCommands .control-row{align-items:center;}
+#runtimeCommands .control-row .control-row-detail{max-width:720px;}
