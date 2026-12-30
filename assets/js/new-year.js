@@ -295,9 +295,17 @@
       simNow = null;
       simAnchorReal = 0;
       greetingShown = false;
+      restartTimer();
       setText(byId("newyearTestStatus"), "Modo real · aguardando cenário");
       render();
     });
+  }
+
+  function restartTimer() {
+    if (timer) window.clearInterval(timer);
+    var now = effectiveNow();
+    var isCountdownDay = simMode !== "real" || (now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 31);
+    timer = window.setInterval(render, isCountdownDay ? 1000 : 15000);
   }
 
   function setScenario(name) {
@@ -313,6 +321,7 @@
     simNow = new Date(dates[name]);
     simAnchorReal = Date.now();
     greetingShown = false;
+    restartTimer();
     if (testDialog) testDialog.hidden = true;
     var homeNav = document.querySelector('.nav-link[data-page="inicio"]');
     if (homeNav) homeNav.click();
@@ -381,10 +390,7 @@
     addBackgroundFireworks();
     addCursorSparkles();
     render();
-    if (timer) clearInterval(timer);
-    var now = effectiveNow();
-    var isCountdownDay = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() === 31;
-    timer = window.setInterval(render, isCountdownDay ? 1000 : 15000);
+    restartTimer();
     var appShell = document.querySelector(".app-shell");
     if (appShell) {
       var observer = new MutationObserver(function () {
