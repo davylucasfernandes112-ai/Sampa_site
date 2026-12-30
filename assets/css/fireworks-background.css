@@ -1,0 +1,20 @@
+/* Fundo animado de fogos: decorativo, leve e atrás de todo o conteúdo. */
+#sampa-fireworks-background{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+  opacity:.78;
+}
+body{position:relative;isolation:isolate}
+.access-gate,.app-shell{position:relative;z-index:1}
+.access-gate{background:radial-gradient(ellipse at 50% 35%,rgba(237,51,72,.10),transparent 42%),rgba(17,18,20,.76)}
+@media (max-width:600px){
+  #sampa-fireworks-background{opacity:.68}
+}
+:root.reduce-motion #sampa-fireworks-background{display:none}
+@media (prefers-reduced-motion:reduce){
+  #sampa-fireworks-background{display:none}
+}
