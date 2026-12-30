@@ -891,3 +891,7 @@ button:disabled{cursor:not-allowed;opacity:.55;}
 
 .control-list .control-row{align-items:flex-start;}
 .control-list .control-row .control-row-detail{line-height:1.6;}
+
+.nav-link{position:relative;}
+.nav-alert-dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#e44750;box-shadow:0 0 0 2px var(--sidebar,#17181c);}
+.nav-alert-dot[hidden]{display:none;}
