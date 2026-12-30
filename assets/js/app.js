@@ -1507,7 +1507,7 @@
       return;
     }
     var podium = byId("rankingPodium");
-    if (podium && !globalRankingCache[period]) podium.textContent = "Carregando classificação...";
+    /* Mantém o pódio anterior visível até a nova resposta chegar. */
     try {
       var data = await staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period));
       if (requestId !== globalRankingRequestId || period !== globalRankingPeriod) return;
@@ -1547,15 +1547,18 @@
       else avatar.hidden = true;
       var medal = document.createElement("span");
       medal.className = "ranking-podium-medal";
-      var podiumEmojis = { 1: "🥇", 2: "🥈", 3: "🥉" };
-      medal.textContent = (podiumEmojis[Number(entry.position)] || "🏅") + " " + entry.position + "º lugar";
+      medal.textContent = entry.position + "º lugar";
+      var award = document.createElement("span");
+      award.className = "ranking-podium-award";
+      award.setAttribute("aria-hidden", "true");
+      award.textContent = ({1:"🏆",2:"🥈",3:"🥉"})[Number(entry.position)] || "🏅";
       var name = document.createElement("strong");
       name.textContent = String(entry.username || "Membro da equipe");
       var count = document.createElement("b");
       count.textContent = String(Number(entry.attendedTickets) || 0) + " atendimentos";
       var ratings = document.createElement("small");
       ratings.textContent = String(Number(entry.positiveRatings) || 0) + " avaliações positivas";
-      card.append(avatar, medal, name, count, ratings);
+      card.append(avatar, medal, name, count, ratings, award);
       podium.appendChild(card);
     });
     ranking.slice(3).forEach(function (entry) {
