@@ -1921,9 +1921,16 @@
     showAccessGate("Verificando sessão", "Aguarde enquanto confirmamos seu acesso à Central da Staff.");
     if (accessGateLogin) accessGateLogin.hidden = true;
     if (byId("accessGateLoading")) byId("accessGateLoading").hidden = false;
-    if (accessGateLogin) accessGateLogin.addEventListener("click", function () {
-      if (API_BASE_URL) window.location.href = API_BASE_URL + "/auth/discord";
-    });
+    if (accessGateLogin) accessGateLogin.onclick = function () {
+      if (!API_BASE_URL) return;
+      if (staffSessionToken) {
+        accessGateLogin.disabled = true;
+        accessGateLogin.textContent = "Verificando...";
+        initializeStaffPortal();
+      } else {
+        window.location.href = API_BASE_URL + "/auth/discord";
+      }
+    };
     if (!API_BASE_URL) {
       showAccessGate("Serviço indisponível", "A autenticação não pode ser iniciada porque a API não está configurada.");
       if (accessGateLogin) { accessGateLogin.hidden = false; accessGateLogin.disabled = true; }
@@ -2002,14 +2009,29 @@
       startRealtimeSync();
       if((document.querySelector(".page.active")?.id||"")==="page-authority-runtime")startRuntimePolling();
     } catch (error) {
-      localStorage.removeItem("sampaStaffSession");
-      staffSessionToken = null;
+      var sessionRejected = error.status === 401;
+      if (sessionRejected) {
+        localStorage.removeItem("sampaStaffSession");
+        staffSessionToken = null;
+      }
       staffIsAdmin = false;
+      staffIsAuthority = false;
+      staffIsBotCreator = false;
+      staffIsSampaCreator = false;
       setPortalConnectionState(false);
-      showAccessGate(error.status === 401 ? "Acesso não autorizado" : (error.code === "AUTH_REQUEST_TIMEOUT" ? "A API demorou para responder" : "Não foi possível validar o acesso"), error.status === 401 ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário." : (error.code === "AUTH_REQUEST_TIMEOUT" ? error.message + " Confira se a API da hospedagem está online e tente entrar novamente." : "O Discord não pôde confirmar suas permissões. Por segurança, o acesso permanece bloqueado."));
+      showAccessGate(
+        sessionRejected ? "Acesso não autorizado" : (error.code === "AUTH_REQUEST_TIMEOUT" ? "API temporariamente indisponível" : "Não foi possível validar o acesso"),
+        sessionRejected
+          ? "Sua sessão expirou ou sua conta não possui mais o cargo necessário. Entre novamente com o Discord."
+          : "Sua sessão foi preservada. A hospedagem pode estar reiniciando ou a API pode estar temporariamente indisponível. Tente verificar novamente sem fazer login outra vez."
+      );
       var retryLogin = byId("accessGateLogin");
       var retryLoading = byId("accessGateLoading");
-      if (retryLogin) { retryLogin.hidden = false; retryLogin.disabled = !API_BASE_URL; }
+      if (retryLogin) {
+        retryLogin.hidden = false;
+        retryLogin.disabled = !API_BASE_URL;
+        retryLogin.textContent = sessionRejected ? "Entrar com Discord" : "Tentar novamente";
+      }
       if (retryLoading) retryLoading.hidden = true;
       console.error("[Central da Staff] Sessão não validada:", error.message);
     }
