@@ -92,8 +92,13 @@
     var now = new Date();
     var year = now.getFullYear();
     if (year < 2027 || !userId) return;
+    var isCreator = String(userId) === "1101690741694144693";
     var key = "sampa.achievement.new-year." + year + "." + String(userId);
-    try { if (localStorage.getItem(key) === "shown") return; } catch (_) { return; }
+    if (!isCreator) {
+      try { if (localStorage.getItem(key) === "shown") return; } catch (_) {}
+    }
+    var previous = document.querySelector(".achievement-toast");
+    if (previous) previous.remove();
     var toast = document.createElement("div");
     toast.className = "achievement-toast";
     toast.setAttribute("role", "status");
@@ -104,19 +109,25 @@
     icon.textContent = "✓";
     var copy = document.createElement("span");
     copy.className = "achievement-toast-copy";
+    var heading = document.createElement("small");
+    heading.className = "achievement-toast-heading";
+    heading.textContent = "CONQUISTA REALIZADA!";
     var title = document.createElement("strong");
     title.textContent = "Feliz ano novo";
     var subtitle = document.createElement("small");
+    subtitle.className = "achievement-toast-subtitle";
     subtitle.textContent = "Sobreviver mais um ano";
-    copy.append(title, subtitle);
+    copy.append(heading, title, subtitle);
     toast.append(icon, copy);
     document.body.appendChild(toast);
     requestAnimationFrame(function () { toast.classList.add("is-visible"); });
-    try { localStorage.setItem(key, "shown"); } catch (_) {}
+    if (!isCreator) {
+      try { localStorage.setItem(key, "shown"); } catch (_) {}
+    }
     window.setTimeout(function () {
       toast.classList.remove("is-visible");
-      window.setTimeout(function () { toast.remove(); }, 350);
-    }, 6500);
+      window.setTimeout(function () { toast.remove(); }, 320);
+    }, 6000);
   }
 
   function openProcessModal(title, description, steps) {
