@@ -88,6 +88,37 @@
     toastTimer = window.setTimeout(function () { toast.classList.remove("is-visible"); }, 3600);
   }
 
+  function showNewYearAchievement(userId) {
+    var now = new Date();
+    var year = now.getFullYear();
+    if (year < 2027 || !userId) return;
+    var key = "sampa.achievement.new-year." + year + "." + String(userId);
+    try { if (localStorage.getItem(key) === "shown") return; } catch (_) { return; }
+    var toast = document.createElement("div");
+    toast.className = "achievement-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    var icon = document.createElement("span");
+    icon.className = "achievement-toast-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "✓";
+    var copy = document.createElement("span");
+    copy.className = "achievement-toast-copy";
+    var title = document.createElement("strong");
+    title.textContent = "Feliz ano novo";
+    var subtitle = document.createElement("small");
+    subtitle.textContent = "Sobreviver mais um ano";
+    copy.append(title, subtitle);
+    toast.append(icon, copy);
+    document.body.appendChild(toast);
+    requestAnimationFrame(function () { toast.classList.add("is-visible"); });
+    try { localStorage.setItem(key, "shown"); } catch (_) {}
+    window.setTimeout(function () {
+      toast.classList.remove("is-visible");
+      window.setTimeout(function () { toast.remove(); }, 350);
+    }, 6500);
+  }
+
   function openProcessModal(title, description, steps) {
     var modal = byId("processModal"), list = byId("processSteps"), actions = byId("processModalActions");
     if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
@@ -1942,6 +1973,7 @@
       if (accessGate) accessGate.hidden = true;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
+      showNewYearAchievement(profile.user && profile.user.id);
       // Antecipar os três períodos após autenticação, compartilhando requisições em andamento.
       prefetchTicketSummaryPeriods();
       await Promise.allSettled([loadTicketSummary("daily", false), loadAnnouncements(false), loadPersonalActivity()]);
