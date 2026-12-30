@@ -23,4 +23,4 @@ jobs:
         with:
           node-version: 24
       - name: Check site JavaScript syntax
-        run: node --check assets/js/app.js && node --check assets/js/new-year.js
+        run: find assets/js -type f -name '*.js' -exec node --check {} \;
