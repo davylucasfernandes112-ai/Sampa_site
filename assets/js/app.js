@@ -1651,6 +1651,7 @@
       var page = active ? active.id.replace("page-", "") : "inicio";
       var requests = [];
       if (page === "inicio" || page === "comunicados") requests.push(loadAnnouncements(false));
+      if (staffIsAdmin) requests.push(staffApiRequest("/api/v1/control/whitelists").then(function(data){var dot=byId("whitelistPendingDot");if(dot)dot.hidden=!(Array.isArray(data.whitelists)&&data.whitelists.length>0);}));
       if (page === "inicio") requests.push(loadPersonalActivity());
       if (page === "inicio" || page === "tickets") requests.push(loadTicketSummary(activeLinePeriod, true));
       if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
@@ -2306,7 +2307,7 @@
     var jobs = [];
     if (page === "admin-tickets") jobs.push(staffApiRequest("/api/v1/control/tickets").then(function (d) { renderControlTickets(d.tickets || []); }));
     if (page === "admin-sessions") jobs.push(staffApiRequest("/api/v1/control/sessions").then(function (d) { renderControlSessions(d.sessions || []); }));
-    if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []); }));
+    if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []);var dot=byId("whitelistPendingDot");if(dot)dot.hidden=!(d.whitelists||[]).length; }));
     if (page === "authority-audit") jobs.push(staffApiRequest("/api/v1/control/audit").then(function (d) { renderControlAudit(d.events || []); }));
     if (page === "admin-announcements") jobs.push(staffApiRequest("/api/v1/control/announcements").then(function (d) { renderAnnouncementAdminStates(d); }));
     // Modo Vigia permanece desativado até a nova versão ser implementada.
