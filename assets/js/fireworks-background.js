@@ -16,7 +16,7 @@ function launch(now,rapid){
  rockets.push({x:x,y:height+8,px:x,py:height+8,vx:(Math.random()-.5)*(rapid?1.8:1.15),vy:-(rapid?11.5+Math.random()*3.2:7.2+Math.random()*2.4),targetY:targetY,color:colors[Math.floor(Math.random()*colors.length)],born:now,trail:[]});
 }
 function burst(r){
- var count=76+Math.floor(Math.random()*35),power=2.15+Math.random()*1.15;
+ var loading=isLoadingScreen();var count=loading?42+Math.floor(Math.random()*13):76+Math.floor(Math.random()*35),power=2.15+Math.random()*1.15;
  rings.push({x:r.x,y:r.y,r:5,life:0,max:15,color:r.color});
  for(var i=0;i<count;i++){
   var a=Math.PI*2*i/count+(Math.random()-.5)*.08,speed=(.75+Math.random()*1.35)*power;
@@ -27,8 +27,8 @@ function frame(now){
  if(!running)return;if(!lastTime)lastTime=now;
  var dt=Math.min(2,(now-lastTime)/16.67||1);lastTime=now;ctx.clearRect(0,0,width,height);
  var rapid=isLoadingScreen();
- var launchInterval=rapid?460:(width<600?2850:2350);
- var maxRockets=rapid?6:3;
+ var launchInterval=rapid?900:(width<600?2850:2350);
+ var maxRockets=3;
  if(now-lastLaunch>launchInterval&&rockets.length<maxRockets){launch(now,rapid);lastLaunch=now;}
  for(var i=rockets.length-1;i>=0;i--){
   var r=rockets[i];r.px=r.x;r.py=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.035*dt;
