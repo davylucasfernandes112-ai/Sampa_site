@@ -1961,6 +1961,17 @@
     }
 
     if (!staffSessionToken) {
+      try {
+        var publicStatus = await staffApiRequestWithTimeout("/api/v1/public/status", {}, 10000);
+        if (publicStatus.maintenance) {
+          showAccessGate("Site em manutenção", "A Central da Staff está passando por uma manutenção programada para melhorias e ajustes. Tente novamente mais tarde.");
+          if (accessGateLogin) accessGateLogin.hidden = true;
+          if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
+          return;
+        }
+      } catch (statusError) {
+        console.warn("[Central da Staff] Não foi possível consultar o estado público:", statusError.message);
+      }
       showAccessGate("Acesso restrito", "Entre com sua conta Discord para confirmar se você possui o cargo Equipe Staff.");
       if (accessGateLogin) accessGateLogin.hidden = false;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
