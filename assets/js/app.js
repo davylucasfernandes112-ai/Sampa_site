@@ -2322,8 +2322,13 @@
     if(!active.length){box.textContent="Nenhum ticket aberto no momento.";return;}
     active.forEach(function(ticket){
       var label="#"+ticket.ticketNumber+" · "+ticket.username;
-      var detail=(ticket.categoryLabel||"Sem categoria")+" · "+(ticket.assignedTo?"Atendente: "+ticket.assignedTo:"Sem atendente");
+      var statusLabels={waiting:"Aguardando",attending:"Em atendimento",inactive:"Inativo",waiting_user:"Aguardando solicitante"};
+      var detail=(ticket.categoryLabel||"Sem categoria")+" · Gravidade: "+(ticket.severity||"Não classificada")+" · "+(ticket.assignedTo?"Atendente: "+(ticket.assignedToName||ticket.assignedTo):"Sem atendente")+" · Status: "+(statusLabels[ticket.status]||ticket.status)+" · Última atividade: "+formatAuditDate(ticket.lastActivityAt||ticket.updatedAt);
       var actions=[];
+      if(ticket.assignedTo)actions.push({label:ticket.presenceRequest&&ticket.presenceRequest.status==="pending"?"Presença solicitada":"Mencionar atendente",disabled:ticket.presenceRequest&&ticket.presenceRequest.status==="pending",onClick:async function(){
+        try{await staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"presence"}});controlFeedback("Solicitação de presença enviada ao atendente.",false);loadControlDashboard("admin-tickets");}
+        catch(error){controlFeedback("Não foi possível solicitar presença: "+error.message,true);}
+      }});
       if(!ticket.assignedTo)actions.push({label:"Assumir",onClick:async function(){
         try{
           var result=await runProcess("Assumindo ticket #"+ticket.ticketNumber,["Verificando disponibilidade","Registrando responsável","Atualizando permissões do canal","Enviando confirmação no Discord"],function(){
