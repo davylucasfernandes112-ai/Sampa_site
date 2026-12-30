@@ -847,7 +847,7 @@
     var summary = data.summary || {};
     [["auditTotal",summary.total],["auditToday",summary.today],["auditFailures",summary.failures]].forEach(function(pair){var node=byId(pair[0]);if(node)node.textContent=String(pair[1]||0);});
     var body=byId("auditTableBody");if(!body)return;body.replaceChildren();
-    if(!data.events||!data.events.length){var row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.className="table-empty";cell.textContent="Nenhum registro encontrado para esses filtros.";row.appendChild(cell);body.appendChild(row);return;}
+    if(!data.events||!data.events.length){var row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.className="table-empty";cell.textContent="Nenhum registro encontrado para esses filtros.";row.appendChild(cell);body.appendChild(row);return;}
     data.events.forEach(function(event){
       var row=document.createElement("tr");
       var dateCell=document.createElement("td");dateCell.textContent=formatAuditDate(event.at);row.appendChild(dateCell);
@@ -1654,6 +1654,7 @@
       var active = document.querySelector(".page.active");
       var page = active ? active.id.replace("page-", "") : "inicio";
       var requests = [];
+      if (staffIsAdmin) requests.push(refreshWhitelistPendingDot());
       if (page === "inicio" || page === "comunicados") requests.push(loadAnnouncements(false));
       if (staffIsAdmin) requests.push(staffApiRequest("/api/v1/control/whitelists").then(function(data){var dot=byId("whitelistPendingDot");if(dot)dot.hidden=!(Array.isArray(data.whitelists)&&data.whitelists.length>0);}));
       if (page === "inicio") requests.push(loadPersonalActivity());
@@ -1785,7 +1786,7 @@
       if (appShell) appShell.hidden = false;
       // Antecipar os três períodos após autenticação, compartilhando requisições em andamento.
       prefetchTicketSummaryPeriods();
-      await Promise.allSettled([loadTicketSummary("daily", false), loadAnnouncements(false), loadPersonalActivity()]);
+      await Promise.allSettled([loadTicketSummary("daily", false), loadAnnouncements(false), loadPersonalActivity(), staffIsAdmin ? refreshWhitelistPendingDot() : Promise.resolve()]);
       var activePage = window.location.hash.slice(1);
       if ((activePage.indexOf("admin-") === 0 && !staffIsAdmin) || (activePage.indexOf("authority-") === 0 && !staffIsAuthority)) {
         openPage("inicio");
@@ -2373,6 +2374,18 @@
       }]));
     });
   }
+  async function refreshWhitelistPendingDot() {
+    var dot=byId("whitelistPendingDot");
+    if(!dot||!staffApiConnected||!staffIsAdmin)return;
+    try {
+      var data=await staffApiRequest("/api/v1/control/whitelists");
+      dot.hidden=!(Array.isArray(data.whitelists)&&data.whitelists.length>0);
+      dot.title=data.whitelists&&data.whitelists.length?data.whitelists.length+" whitelist(s) aguardando avaliação humana":"Nenhuma whitelist aguardando avaliação humana";
+    } catch(error) {
+      console.warn("[Central da Staff] Não foi possível atualizar o indicador de whitelist:",error.message);
+    }
+  }
+
   function renderControlWhitelists(rows){
     var box=byId("controlWhitelists");if(!box)return;box.replaceChildren();
     rows=Array.isArray(rows)?rows.filter(function(item){return item&&typeof item==="object";}):[];
