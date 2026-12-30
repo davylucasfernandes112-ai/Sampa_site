@@ -127,10 +127,6 @@
         "Que este novo ano traga conquistas, união e novas histórias para toda a equipe.",
         "Entrar na Central"
       );
-      var yearTransition = document.createElement("div");
-      yearTransition.className = "newyear-year-transition";
-      yearTransition.innerHTML = '<span>2026</span><i aria-hidden="true">→</i><strong>2027</strong>';
-      greetingDialog.querySelector(".newyear-dialog-card").insertBefore(yearTransition, greetingDialog.querySelector("h2"));
     }
     if (!force && localStorage.getItem(greetingStorageKey()) === "2027") return;
     greetingDialog.hidden = false;
@@ -160,11 +156,11 @@
     burst.className = "newyear-firework-burst";
     burst.style.left = x + "px";
     burst.style.top = y + "px";
-    var particles = 16;
+    var particles = 24;
     for (var i = 0; i < particles; i++) {
       var spark = document.createElement("i");
       var angle = (Math.PI * 2 * i / particles) + (Math.random() * .14);
-      var distance = (size || 34) * (.72 + Math.random() * .48);
+      var distance = (size || 68) * (.78 + Math.random() * .52);
       spark.style.setProperty("--spark-x", (Math.cos(angle) * distance) + "px");
       spark.style.setProperty("--spark-y", (Math.sin(angle) * distance) + "px");
       spark.style.setProperty("--spark-delay", (Math.random() * 70) + "ms");
@@ -203,7 +199,7 @@
       var now = Date.now();
       if (now - lastBurstAt < 90) return;
       lastBurstAt = now;
-      createBurst(x, y, 34);
+      createBurst(x, y, 68);
     });
   }
 
@@ -281,7 +277,7 @@
     });
     byId("newyearReplay").addEventListener("click", function () { showGreeting(true); });
     byId("newyearConfetti").addEventListener("click", function () { testDialog.hidden = true; launchConfetti(38); });
-    byId("newyearFirework").addEventListener("click", function () { testDialog.hidden = true; createBurst(Math.max(80, layer.clientWidth / 2), 180, 48); });
+    byId("newyearFirework").addEventListener("click", function () { testDialog.hidden = true; createBurst(Math.max(80, layer.clientWidth / 2), 180, 86); });
     byId("newyearDisable").addEventListener("click", function () {
       var disabled = localStorage.getItem("sampa.newyear.disabled") !== "1";
       localStorage.setItem("sampa.newyear.disabled", disabled ? "1" : "0");
