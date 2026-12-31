@@ -12,6 +12,8 @@
     function applyTheme(nextTheme) {
       theme = nextTheme === "light" ? "light" : "dark";
       root.setAttribute("data-theme", theme);
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.setAttribute("content", theme === "light" ? "#f4f5f7" : "#111214");
       localStorage.setItem("sampaTheme", theme);
       all("[data-theme-choice]").forEach(function (button) {
         var active = button.getAttribute("data-theme-choice") === theme;
