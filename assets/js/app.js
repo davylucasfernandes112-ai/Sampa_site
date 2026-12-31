@@ -1704,7 +1704,7 @@
     } catch (error) {
       if (requestId !== globalRankingRequestId) return;
       console.error("[Central da Staff] Falha ao carregar ranking geral:", error.message);
-      if (podium) podium.textContent = "Não foi possível carregar o ranking agora (" + error.message + ").";
+      if (podium) podium.textContent = "Não foi possível carregar o ranking agora. Tente novamente em instantes.";
     }
   }
   function renderGlobalRanking(data) {
@@ -2525,7 +2525,7 @@
     var active=rows.filter(function(ticket){return ["waiting","attending","inactive","waiting_user","closing"].includes(ticket.status)&&ticket.channelId;});
     summary=summary&&typeof summary==="object"?summary:{};
     [["controlTicketOpenCount",summary.open],["controlTicketPendingCount",summary.pending],["controlTicketInactiveCount",summary.inactive],["controlTicketClosedCount",summary.closed],["controlTicketDisplayedCount",summary.displayed]].forEach(function(pair){var node=byId(pair[0]);if(node&&pair[1]!==undefined)node.textContent=String(Math.max(0,Number(pair[1])||0));});
-    var caption=byId("controlTicketListCaption");if(caption)caption.textContent=summary.truncated?"Exibindo os "+active.length+" tickets mais antigos da fila. O total de abertos considera todos os registros.":"A lista é atualizada automaticamente enquanto esta página estiver aberta.";
+    var caption=byId("controlTicketListCaption");if(caption)caption.textContent=summary.truncated?"Exibindo "+active.length+" tickets com canal disponível. O total de abertos também inclui registros sem canal disponível.":"A lista é atualizada automaticamente enquanto esta página estiver aberta.";
     if(!active.length){var empty=document.createElement("div");empty.className="empty-state compact";var title=document.createElement("strong");title.textContent="Nenhum ticket ativo";var detail=document.createElement("p");detail.textContent="Quando houver novos atendimentos, eles aparecerão nesta fila.";empty.append(title,detail);box.appendChild(empty);return;}
     var statusLabels={waiting:"Aguardando atendente",attending:"Em atendimento",inactive:"Inativo",waiting_user:"Aguardando solicitante",closing:"Encerrando"};
     active.forEach(function(ticket){
