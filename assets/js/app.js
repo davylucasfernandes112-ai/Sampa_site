@@ -843,9 +843,15 @@
     if (!Number.isFinite(date.getTime())) return "Data inválida";
     return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(date);
   }
+  var auditRequestSequence = 0;
   function renderAudit(data) {
     var summary = data.summary || {};
     [["auditTotal",summary.total],["auditToday",summary.today],["auditFailures",summary.failures]].forEach(function(pair){var node=byId(pair[0]);if(node)node.textContent=String(pair[1]||0);});
+    var note=byId("auditResultsNote");
+    if(note){
+      var total=Number(data.filteredTotal)||0;
+      note.textContent="Encontrados: "+total.toLocaleString("pt-BR")+" registro(s). "+(data.truncated?"Exibindo os 100 mais recentes. Refine os filtros para reduzir os resultados.":"Todos os resultados encontrados estão sendo exibidos.")+" Os totais dos cards consideram o histórico completo.";
+    }
     var body=byId("auditTableBody");if(!body)return;body.replaceChildren();
     if(!data.events||!data.events.length){var row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.className="table-empty";cell.textContent="Nenhum registro encontrado para esses filtros.";row.appendChild(cell);body.appendChild(row);return;}
     data.events.forEach(function(event){
@@ -865,11 +871,14 @@
   }
   async function loadAudit(silent) {
     if(!staffApiConnected)return;
+    var requestId=++auditRequestSequence;
     var body=byId("auditTableBody");if(body&&!silent&&!auditCache)body.textContent="Carregando registros...";
     try{
       var params=new URLSearchParams({system:(byId("auditSystem")||{}).value||"all",result:(byId("auditResult")||{}).value||"all",q:(byId("auditSearch")||{}).value||"",date:(byId("auditDate")||{}).value||""});
-      auditCache=await staffApiRequest("/api/v1/audit?"+params.toString());renderAudit(auditCache);
-    }catch(error){console.error("[Central da Staff] Falha ao carregar auditoria:",error.message);if(body)body.textContent="Não foi possível carregar a auditoria agora.";}
+      var response=await staffApiRequest("/api/v1/audit?"+params.toString());
+      if(requestId!==auditRequestSequence)return;
+      auditCache=response;renderAudit(response);
+    }catch(error){if(requestId!==auditRequestSequence)return;console.error("[Central da Staff] Falha ao carregar auditoria:",error.message);if(body)body.textContent="Não foi possível carregar a auditoria agora.";}
   }
   ["auditSystem","auditResult","auditDate"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadAudit);});
   var auditTodayButton=byId("auditTodayButton");if(auditTodayButton)auditTodayButton.addEventListener("click",function(){var d=new Date();var local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);byId("auditDate").value=local;loadAudit();});
