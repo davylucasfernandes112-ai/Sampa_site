@@ -16,7 +16,7 @@ function launch(now,rapid){
  rockets.push({x:x,y:height+8,px:x,py:height+8,vx:(Math.random()-.5)*(rapid?1.8:1.15),vy:-(rapid?11.5+Math.random()*3.2:7.2+Math.random()*2.4),targetY:targetY,color:colors[Math.floor(Math.random()*colors.length)],born:now,trail:[]});
 }
 function burst(r){
- var loading=isLoadingScreen();var count=loading?42+Math.floor(Math.random()*13):76+Math.floor(Math.random()*35),power=2.15+Math.random()*1.15;
+ var loading=isLoadingScreen();var count=loading?42+Math.floor(Math.random()*13):(width<600?34+Math.floor(Math.random()*20):76+Math.floor(Math.random()*35)),power=2.15+Math.random()*1.15;
  rings.push({x:r.x,y:r.y,r:5,life:0,max:15,color:r.color});
  for(var i=0;i<count;i++){
   var a=Math.PI*2*i/count+(Math.random()-.5)*.08,speed=(.75+Math.random()*1.35)*power;
@@ -51,7 +51,7 @@ function frame(now){
   ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2);ctx.stroke();ctx.restore();
   if(ring.life>=ring.max)rings.splice(k,1);
  }
- if(sparks.length>360)sparks.splice(0,sparks.length-360);
+ var sparkLimit=width<600?220:360;\n if(sparks.length>sparkLimit)sparks.splice(0,sparks.length-sparkLimit);
  raf=window.requestAnimationFrame(frame);
 }
 function start(){if(running||reduced()||document.visibilityState==="hidden")return;running=true;lastTime=0;lastLaunch=performance.now()-(isLoadingScreen()?500:1800);raf=window.requestAnimationFrame(frame);}
