@@ -1643,3 +1643,5 @@ table td{vertical-align:middle}
   .analytics-recent-primary{flex-direction:column;gap:3px}
   .analytics-recent-primary span{text-align:left}
 }
+
+.analytics-privacy-note small{font-size:9px;line-height:1.55;color:var(--muted)}
