@@ -338,11 +338,11 @@
   function readAnalyticsQueue() {
     try {
       var queue = JSON.parse(window.localStorage.getItem(analyticsQueueKey) || "[]");
-      return Array.isArray(queue) ? queue.slice(-100) : [];
+      return Array.isArray(queue) ? queue : [];
     } catch (_) { return []; }
   }
   function writeAnalyticsQueue(queue) {
-    try { window.localStorage.setItem(analyticsQueueKey, JSON.stringify(queue.slice(-100))); } catch (_) {}
+    try { window.localStorage.setItem(analyticsQueueKey, JSON.stringify(queue)); } catch (_) {}
   }
   function flushAnalyticsQueue() {
     if (!API_BASE_URL || analyticsFlushRunning || !window.navigator.onLine) return;
