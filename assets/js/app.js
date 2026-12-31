@@ -342,7 +342,7 @@
     } catch (_) { return []; }
   }
   function writeAnalyticsQueue(queue) {
-    try { window.localStorage.setItem(analyticsQueueKey, JSON.stringify(queue)); } catch (_) {}
+    try { window.localStorage.setItem(analyticsQueueKey, JSON.stringify(queue)); return true; } catch (_) { return false; }
   }
   function flushAnalyticsQueue() {
     if (!API_BASE_URL || analyticsFlushRunning || !window.navigator.onLine) return;
@@ -379,7 +379,17 @@
     var payload = { sessionId: getAnalyticsSessionId(), page: currentPage, events: events };
     var queue = readAnalyticsQueue();
     queue.push({ queueId: createAnalyticsEventId(), payload: payload });
-    writeAnalyticsQueue(queue);
+    if (!writeAnalyticsQueue(queue)) {
+      var fallbackHeaders = { "Content-Type": "application/json" };
+      if (staffSessionToken) fallbackHeaders.Authorization = "Bearer " + staffSessionToken;
+      fetch(API_BASE_URL + "/api/v1/analytics/track", {
+        method: "POST", headers: fallbackHeaders, body: JSON.stringify(payload),
+        keepalive: true, credentials: "omit"
+      }).catch(function(error) {
+        console.debug("[Central da Staff] Não foi possível enviar o evento de acesso:", error && error.message);
+      });
+      return;
+    }
     flushAnalyticsQueue();
   }
   window.addEventListener("online", flushAnalyticsQueue);
