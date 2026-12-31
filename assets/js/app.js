@@ -346,6 +346,7 @@
     if (chart) {
       chart.replaceChildren();
       var rows = Array.isArray(data.daily) ? data.daily : [];
+      chart.style.gridTemplateColumns = "repeat(" + Math.max(1, rows.length) + ", minmax(14px, 1fr))";
       var max = Math.max(1, ...rows.map(function(row){return Number(row.sessions)||0;}));
       rows.forEach(function(row,index){
         var item=document.createElement("div");item.className="analytics-day";
@@ -2143,6 +2144,9 @@
       if (accessGate) accessGate.hidden = true;
       if (byId("accessGateLoading")) byId("accessGateLoading").hidden = true;
       if (appShell) appShell.hidden = false;
+      if (window.location.hash === "#authority-analytics" && staffUserId !== "1101690741694144693") {
+        openPage("inicio", true);
+      }
       // Antecipar os três períodos após autenticação, compartilhando requisições em andamento.
       prefetchTicketSummaryPeriods();
       await Promise.allSettled([loadTicketSummary("daily", false), loadAnnouncements(false), loadPersonalActivity(), staffIsAdmin ? refreshWhitelistPendingDot() : Promise.resolve()]);
