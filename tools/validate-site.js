@@ -26,7 +26,7 @@ const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicateIds.length) fail("IDs HTML duplicados: " + [...new Set(duplicateIds)].join(", "));
 
 const pageIds = new Set([...html.matchAll(/\bid\s*=\s*["']page-([^"']+)["']/gi)].map(match => match[1]));
-const pageLinks = [...html.matchAll(/\bdata-page\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
+const pageLinks = [...html.matchAll(/\bdata-page(?:-link)?\s*=\s*["']([^"']+)["']/gi)].map(match => match[1]);
 const missingPages = [...new Set(pageLinks.filter(page => !pageIds.has(page)))];
 if (missingPages.length) fail("Navegação aponta para páginas inexistentes: " + missingPages.join(", "));
 
@@ -44,6 +44,9 @@ const unsafeLinks = [...html.matchAll(/<a\b([^>]*)>/gi)].filter(match =>
 if (unsafeLinks.length) fail("Links target=_blank sem proteção noopener/noreferrer: " + unsafeLinks.length);
 
 if (/href\s*=\s*["']\s*javascript:/i.test(html)) fail("URL javascript: encontrada no HTML.");
+if (!/Content-Security-Policy/.test(html)) fail("Política de segurança CSP ausente.");
+if (!/aria-current/.test(js)) fail("A navegação não anuncia a página atual por acessibilidade.");
+if (!/closeProcessModal\(true\)/.test(js)) fail("Controle de cancelamento acessível dos pop-ups ausente.");
 if (/\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/.test(js)) fail("Diálogo nativo encontrado no JavaScript.");
 if (/\beval\s*\(|document\.write\s*\(/.test(js)) fail("Execução dinâmica insegura encontrada no JavaScript.");
 
