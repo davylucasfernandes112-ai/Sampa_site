@@ -928,12 +928,19 @@
       var row=document.createElement("tr");
       var dateCell=document.createElement("td");dateCell.textContent=formatAuditDate(event.at);row.appendChild(dateCell);
       var userCell=document.createElement("td");userCell.className="audit-user-cell";
+      var userContent=document.createElement("div");userContent.className="audit-user-content";
       var user=event.user||{};
-      if(user.avatar&&/^https:\/\//i.test(user.avatar)){var avatar=document.createElement("img");avatar.className="audit-user-avatar";avatar.src=user.avatar;avatar.alt="";avatar.loading="lazy";avatar.referrerPolicy="no-referrer";userCell.appendChild(avatar);}
-      else{var fallback=document.createElement("span");fallback.className="audit-user-avatar audit-user-avatar-fallback";fallback.textContent=user.nickname==="Sistema"?"S":"?";userCell.appendChild(fallback);}
-      var identity=document.createElement("span");identity.className="audit-user-name";identity.textContent=user.nickname||"Sistema";userCell.appendChild(identity);
-      if(user.id){var userId=document.createElement("small");userId.className="audit-user-id";userId.textContent=String(user.id);userCell.appendChild(userId);}
-      userCell.title=user.id?"ID Discord: "+user.id:(event.actorId||event.targetId||"Sistema");row.appendChild(userCell);
+      if(user.avatar&&/^https:\/\//i.test(user.avatar)){
+        var avatar=document.createElement("img");avatar.className="audit-user-avatar";avatar.src=user.avatar;avatar.alt="";avatar.loading="lazy";avatar.referrerPolicy="no-referrer";
+        avatar.onerror=function(){var fallback=document.createElement("span");fallback.className="audit-user-avatar audit-user-avatar-fallback";fallback.textContent=String(user.nickname||"?").trim().charAt(0).toLocaleUpperCase("pt-BR")||"?";avatar.replaceWith(fallback);};
+        userContent.appendChild(avatar);
+      } else {
+        var fallback=document.createElement("span");fallback.className="audit-user-avatar audit-user-avatar-fallback";fallback.textContent=String(user.nickname||"S").trim().charAt(0).toLocaleUpperCase("pt-BR")||"S";userContent.appendChild(fallback);
+      }
+      var userDetails=document.createElement("span");userDetails.className="audit-user-details";
+      var identity=document.createElement("span");identity.className="audit-user-name";identity.textContent=user.nickname||"Sistema";userDetails.appendChild(identity);
+      if(user.id){var userId=document.createElement("small");userId.className="audit-user-id";userId.textContent=String(user.id);userDetails.appendChild(userId);}
+      userContent.appendChild(userDetails);userCell.title=user.id?"ID Discord: "+user.id:(event.actorId||event.targetId||"Sistema");userCell.appendChild(userContent);row.appendChild(userCell);
       var systemCell=document.createElement("td");var systemTag=document.createElement("span");systemTag.className="audit-system-pill";systemTag.textContent=String(event.system||"Sistema");systemCell.appendChild(systemTag);row.appendChild(systemCell);
       var actionCell=document.createElement("td");actionCell.className="audit-action-cell";var actionTitle=document.createElement("strong");actionTitle.textContent=String(event.action||"Ação não identificada");actionCell.appendChild(actionTitle);if(event.details){var detail=document.createElement("small");detail.textContent=String(event.details);actionCell.appendChild(detail);}row.appendChild(actionCell);
       var resultCell=document.createElement("td");var resultTag=document.createElement("span");var failed=/falha|negad|reprovad|erro/i.test(String(event.result||""));resultTag.className="audit-result-pill"+(failed?" is-failed":"");resultTag.textContent=String(event.result||"Sem resultado");resultCell.appendChild(resultTag);row.appendChild(resultCell);
@@ -1504,10 +1511,23 @@
         var avatar = document.createElement("img");
         avatar.className = "ranking-list-avatar";
         avatar.alt = "";
-        avatar.loading = "lazy";
+        avatar.loading = "eager";
+        avatar.decoding = "async";
         avatar.referrerPolicy = "no-referrer";
-        if(entry.avatar && /^https:\/\//i.test(entry.avatar)) avatar.src = entry.avatar;
-        else avatar.hidden = true;
+        if(entry.avatar && /^https:\/\//i.test(entry.avatar)) {
+          avatar.src = entry.avatar;
+          avatar.onerror = function() {
+            var fallback = document.createElement("span");
+            fallback.className = "ranking-list-avatar ranking-avatar-fallback";
+            fallback.textContent = String(entry.username || "?").trim().charAt(0).toLocaleUpperCase("pt-BR") || "?";
+            avatar.replaceWith(fallback);
+          };
+        } else {
+          var fallback = document.createElement("span");
+          fallback.className = "ranking-list-avatar ranking-avatar-fallback";
+          fallback.textContent = String(entry.username || "?").trim().charAt(0).toLocaleUpperCase("pt-BR") || "?";
+          avatar.replaceWith(fallback);
+        }
         var name = document.createElement("strong");
         name.textContent = String(entry.username || "Membro da equipe");
         identity.appendChild(position);
@@ -1534,24 +1554,56 @@
   var ticketRankingPeriod = "weekly";
   var ticketRankingRequestId = 0;
   var ticketRankingCache = {};
+  var ticketRankingInflight = {};
+  function requestTicketRanking(period, force) {
+    if (!force && ticketRankingCache[period]) return Promise.resolve(ticketRankingCache[period]);
+    if (ticketRankingInflight[period]) return ticketRankingInflight[period];
+    var request = staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period))
+      .then(function(data) {
+        if (!data || !Array.isArray(data.ranking)) throw new Error("Ranking inválido.");
+        var normalized = data.ranking.map(function(entry) {
+          return {
+            position:entry.position,
+            username:entry.username,
+            avatar:entry.avatar || null,
+            attendedTickets:entry.attendedTickets,
+            participations:entry.participations
+          };
+        });
+        ticketRankingCache[period] = normalized;
+        return normalized;
+      })
+      .finally(function(){ delete ticketRankingInflight[period]; });
+    ticketRankingInflight[period] = request;
+    return request;
+  }
+  function prefetchTicketRankingPeriods() {
+    ["daily","weekly","monthly","all"].forEach(function(period) {
+      if (!ticketRankingCache[period] && !ticketRankingInflight[period]) {
+        requestTicketRanking(period, false).catch(function(error) {
+          console.warn("[Central da Staff] Não foi possível antecipar o ranking " + period + ":", error.message);
+        });
+      }
+    });
+  }
   async function loadTicketRanking(force) {
     if (!staffApiConnected) return;
     var period = ticketRankingPeriod;
     var requestId = ++ticketRankingRequestId;
-    if (!force && ticketRankingCache[period]) { renderTicketRanking(ticketRankingCache[period]); return; }
-    try {
-      var data = await staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period));
-      if (requestId !== ticketRankingRequestId || period !== ticketRankingPeriod) return;
-      if (!data || !Array.isArray(data.ranking)) throw new Error("Ranking inválido.");
-      ticketRankingCache[period] = data.ranking.map(function(entry) {
-        return {position:entry.position,username:entry.username,attendedTickets:entry.attendedTickets};
-      });
+    if (!force && ticketRankingCache[period]) {
       renderTicketRanking(ticketRankingCache[period]);
+      return;
+    }
+    try {
+      var ranking = await requestTicketRanking(period, Boolean(force));
+      if (requestId !== ticketRankingRequestId || period !== ticketRankingPeriod) return;
+      renderTicketRanking(ranking);
+      prefetchTicketRankingPeriods();
     } catch (error) {
       if (requestId !== ticketRankingRequestId) return;
       console.error("[Central da Staff] Falha ao carregar ranking de tickets:", error.message);
       var box = byId("ticketRankingList");
-      if (box) box.textContent = "Não foi possível carregar o ranking de atendimentos.";
+      if (box && !box.children.length) box.textContent = "Não foi possível carregar o ranking de atendimentos.";
     }
   }
   all("[data-ticket-ranking-period]").forEach(function(button) {
@@ -1683,7 +1735,30 @@
 
   var globalRankingPeriod = "weekly";
   var globalRankingCache = {};
+  var globalRankingInflight = {};
   var globalRankingRequestId = 0;
+  function requestGlobalRanking(period, force) {
+    if (!force && globalRankingCache[period]) return Promise.resolve(globalRankingCache[period]);
+    if (globalRankingInflight[period]) return globalRankingInflight[period];
+    var request = staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period))
+      .then(function(data) {
+        if (!data || !Array.isArray(data.ranking)) throw new Error("A API retornou um ranking inválido.");
+        globalRankingCache[period] = data;
+        return data;
+      })
+      .finally(function(){ delete globalRankingInflight[period]; });
+    globalRankingInflight[period] = request;
+    return request;
+  }
+  function prefetchGlobalRankingPeriods() {
+    ["daily","weekly","monthly","all"].forEach(function(period) {
+      if (!globalRankingCache[period] && !globalRankingInflight[period]) {
+        requestGlobalRanking(period, false).catch(function(error) {
+          console.warn("[Central da Staff] Não foi possível antecipar o ranking " + period + ":", error.message);
+        });
+      }
+    });
+  }
   async function loadGlobalRanking(force) {
     if (!staffApiConnected) return;
     var period = globalRankingPeriod;
@@ -1693,19 +1768,17 @@
       return;
     }
     var podium = byId("rankingPodium");
-    /* Mantém o pódio anterior visível até a nova resposta chegar. */
     try {
-      var data = await staffApiRequest("/api/v1/rankings?period=" + encodeURIComponent(period));
+      var data = await requestGlobalRanking(period, Boolean(force));
       if (requestId !== globalRankingRequestId || period !== globalRankingPeriod) return;
-      if (!data || !Array.isArray(data.ranking)) throw new Error("A API retornou um ranking inválido.");
-      globalRankingCache[period] = data;
       var updatedNode=byId("globalRankingUpdatedAt");
       if(updatedNode){var updatedDate=data.generatedAt?new Date(data.generatedAt):null;updatedNode.textContent=updatedDate&&!Number.isNaN(updatedDate.getTime())?"Atualizado em "+updatedDate.toLocaleString("pt-BR"):"Aguardando sincronização.";}
       renderGlobalRanking(data);
+      prefetchGlobalRankingPeriods();
     } catch (error) {
       if (requestId !== globalRankingRequestId) return;
       console.error("[Central da Staff] Falha ao carregar ranking geral:", error.message);
-      if (podium) podium.textContent = "Não foi possível carregar o ranking agora. Tente novamente em instantes.";
+      if (podium && !podium.children.length) podium.textContent = "Não foi possível carregar o ranking agora. Tente novamente em instantes.";
     }
   }
   function renderGlobalRanking(data) {
