@@ -1449,3 +1449,13 @@ table td{vertical-align:middle}
   .ranking-podium-card .ranking-podium-award{font-size:16px}
   .ranking-podium-card .ranking-podium-medal{font-size:9px}
 }
+
+#page-auditoria .audit-user-cell{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:8px;min-width:170px}
+#page-auditoria .audit-user-cell .audit-user-avatar{grid-row:span 2;width:28px;height:28px;object-fit:cover;border-radius:50%}
+#page-auditoria .audit-user-name{min-width:0;overflow-wrap:anywhere}
+#page-auditoria .audit-user-id{grid-column:2;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+:root[data-theme="light"] #page-auditoria .audit-user-id{color:#7a8390}
+@media(max-width:760px){
+  #page-auditoria .audit-user-cell{min-width:155px}
+  #page-auditoria .audit-user-id{font-size:8px}
+}
