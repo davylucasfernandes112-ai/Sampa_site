@@ -791,6 +791,9 @@
       requestOptions.headers["Content-Type"] = "application/json";
       requestOptions.body = JSON.stringify(requestOptions.body);
     }
+    var internalController = requestOptions.signal ? null : new AbortController();
+    var requestTimeout = internalController ? window.setTimeout(function(){internalController.abort();},20000) : null;
+    if (internalController) requestOptions.signal = internalController.signal;
     try {
       if (processUi) processUi.update(0);
       var response = await fetch(API_BASE_URL + path, requestOptions);
@@ -832,8 +835,16 @@
       }
       return payload;
     } catch (error) {
+      if (error && error.name === "AbortError" && internalController) {
+        var timeoutError = new Error("A solicitação excedeu o tempo limite de 20 segundos. Tente novamente.");
+        timeoutError.code = "API_REQUEST_TIMEOUT";
+        if (processUi) processUi.fail(timeoutError.message);
+        throw timeoutError;
+      }
       if (processUi) processUi.fail(error.message);
       throw error;
+    } finally {
+      if (requestTimeout) window.clearTimeout(requestTimeout);
     }
   }
 
@@ -1708,7 +1719,6 @@
       var requests = [];
       if (staffIsAdmin) requests.push(refreshWhitelistPendingDot());
       if (page === "inicio" || page === "comunicados") requests.push(loadAnnouncements(false));
-      if (staffIsAdmin) requests.push(staffApiRequest("/api/v1/control/whitelists").then(function(data){var dot=byId("whitelistPendingDot");if(dot)dot.hidden=!(Array.isArray(data.whitelists)&&data.whitelists.length>0);}));
       if (page === "inicio") requests.push(loadPersonalActivity());
       if (page === "inicio" || page === "tickets") requests.push(loadTicketSummary(activeLinePeriod, true));
       if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
@@ -2425,7 +2435,7 @@
     if (["authority-diagnostics", "authority-runtime", "authority-modules"].includes(page)) jobs.push(staffApiRequest("/api/v1/control/runtime").then(renderRuntimeControl));
     if (page === "authority-modules") jobs.push(staffApiRequest("/api/v1/control/commands").then(renderControlCommands));
     if (!jobs.length) return;
-    try { await Promise.all(jobs); } catch (error) { controlFeedback("Não foi possível carregar esta área: " + error.message, true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
+    try { await Promise.all(jobs); } catch (error) { if(page==="admin-tickets"&&controlDashboardRequestIds[page]!==requestId)return; controlFeedback("Não foi possível carregar esta área. Tente atualizar novamente.", true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
   }
   function renderControlTickets(rows, summary){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
