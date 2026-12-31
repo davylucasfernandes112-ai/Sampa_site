@@ -1389,3 +1389,63 @@ table td{vertical-align:middle}
   .nav-link,.icon-button,.stat-card,.panel-card,.chart-card,.ranking-row,.ranking-podium-card,.team-member-card,.announcement-card,.suggestion-record,.period-button,.primary-action{transition:none!important}
   .page{animation:none!important}
 }
+
+
+/* Auditoria: navegação compacta e estados de pesquisa inequívocos. */
+.audit-pagination{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:16px 0 2px;padding:11px;border:1px solid var(--border);
+  border-radius:11px;background:var(--panel2);
+}
+.audit-pagination[hidden]{display:none}
+.audit-pagination>span{min-width:112px;text-align:center;color:var(--muted);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.audit-pagination .period-button{min-width:34px;padding-inline:9px;font-size:15px}
+.audit-pagination .period-button:disabled{opacity:.35}
+.audit-note{margin-top:12px;line-height:1.6}
+:root[data-theme="light"] .audit-pagination{background:#f7f8fa;border-color:#e1e5eb}
+:root[data-theme="light"] .audit-pagination>span{color:#596372}
+.announcement-link.is-disabled{opacity:.55;pointer-events:none;text-decoration:none}
+.ranking-updated-at{margin:10px 0 0;font-size:10px;font-variant-numeric:tabular-nums}
+.ranking-podium-card{position:relative;overflow:hidden;isolation:isolate}
+.ranking-podium-card strong{max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
+.ranking-podium-card .ranking-podium-avatar{width:68px;height:68px;object-fit:cover;flex:0 0 auto;border-radius:50%;border:3px solid rgba(255,255,255,.12);box-shadow:0 5px 16px rgba(0,0,0,.12)}
+.ranking-podium-card.podium-place-1 .ranking-podium-avatar{width:78px;height:78px}
+.ranking-podium-card .ranking-podium-award{position:absolute;top:12px;right:13px;font-size:25px;line-height:1}
+.ranking-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.ranking-row+.ranking-row{margin-top:9px}
+.ranking-identity{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.ranking-identity strong{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.ranking-list-avatar{width:36px;height:36px;flex:0 0 36px;object-fit:cover;border-radius:50%;border:1px solid var(--border);background:var(--panel)}
+.ranking-position{min-width:42px;min-height:30px;display:inline-grid;place-items:center;border-radius:9px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.ranking-stats{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+.ranking-stats span{padding:6px 9px;border:1px solid var(--border);border-radius:999px;font-size:10px;line-height:1.2;white-space:nowrap}
+:root[data-theme="light"] .ranking-row{background:#fff;border-color:#e1e5eb}
+:root[data-theme="light"] .ranking-row:hover{background:#fbfcfd;border-color:#d7dce4}
+:root[data-theme="light"] .ranking-list-avatar{background:#f0f2f5;border-color:#dce1e8}
+:root[data-theme="light"] .ranking-stats span{background:#f4f5f7;border-color:#e5e8ed;color:#596372}
+:root[data-theme="light"] .ranking-podium-card .ranking-podium-avatar{border-color:#fff;box-shadow:0 4px 13px rgba(24,32,48,.13)}
+:root[data-theme="light"] .announcement-link.is-disabled{color:#8b929d}
+@media(max-width:760px){
+  .ranking-podium{gap:8px;align-items:stretch}
+  .ranking-podium-card{min-height:178px!important;height:auto!important;padding:17px 7px 13px;gap:7px}
+  .ranking-podium-card.podium-place-1{min-height:195px!important}
+  .ranking-podium-card .ranking-podium-avatar{width:54px;height:54px}
+  .ranking-podium-card.podium-place-1 .ranking-podium-avatar{width:62px;height:62px}
+  .ranking-podium-card .ranking-podium-award{top:8px;right:8px;font-size:18px}
+  .ranking-podium-card strong{font-size:10px}
+  .ranking-podium-card b{font-size:12px}
+  .ranking-podium-card small{font-size:8px}
+  .ranking-row{align-items:flex-start;flex-direction:column;gap:10px;padding:12px}
+  .ranking-stats{justify-content:flex-start;width:100%}
+  .ranking-updated-at{font-size:9px}
+  .audit-pagination{gap:5px;padding:8px}
+  .audit-pagination>span{min-width:95px;font-size:10px}
+}
+@media(max-width:390px){
+  .ranking-podium{gap:6px}
+  .ranking-podium-card{padding-inline:5px}
+  .ranking-podium-card .ranking-podium-avatar{width:48px;height:48px}
+  .ranking-podium-card.podium-place-1 .ranking-podium-avatar{width:54px;height:54px}
+  .ranking-podium-card .ranking-podium-award{font-size:16px}
+  .ranking-podium-card .ranking-podium-medal{font-size:9px}
+}
