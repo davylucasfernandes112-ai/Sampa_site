@@ -1487,7 +1487,6 @@ table td{vertical-align:middle}
   width:100vw!important;
   height:100vh!important;
   pointer-events:none!important;
-  opacity:.23;
 }
 .app-shell{position:relative;z-index:1}
 .access-gate{position:relative;z-index:2}
