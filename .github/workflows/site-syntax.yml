@@ -24,3 +24,5 @@ jobs:
           node-version: 24
       - name: Check site JavaScript syntax
         run: find assets/js -type f -name '*.js' -exec node --check {} \;
+      - name: Validate site structure, accessibility safeguards and assets
+        run: node tools/validate-site.js
