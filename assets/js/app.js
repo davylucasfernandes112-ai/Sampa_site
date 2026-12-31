@@ -1524,8 +1524,10 @@
       if (node) node.textContent = String(value);
     }
     setMetric("ticketOpenCount", safeCount(summary.currentlyOpen));
+    setMetric("ticketPendingCount", safeCount(summary.pending));
     setMetric("ticketClosedCount", safeCount(summary.closed));
     setMetric("ticketInProgressCount", safeCount(summary.inProgress));
+    setMetric("ticketInactiveCount", safeCount(summary.inactive));
     setMetric("ticketTotalCount", safeCount(summary.totalRegistered));
 
     var timeline = Array.isArray(data.timeline) ? data.timeline.filter(function (item) {
@@ -1700,6 +1702,7 @@
       if (page === "tickets" && activeDonutPeriod !== activeLinePeriod) requests.push(loadTicketSummary(activeDonutPeriod, true, "donut"));
       if (page === "auditoria") requests.push(loadAudit(true));
       if (page === "rankings") requests.push(loadGlobalRanking(true));
+      if (page === "admin-tickets" && staffIsAdmin) requests.push(loadControlDashboard("admin-tickets"));
       await Promise.allSettled(requests);
     } finally {
       realtimeSyncRunning = false;
@@ -2165,12 +2168,64 @@
     });
     return row;
   }
+  function renderPersonalEvaluations(data) {
+    var countNode = byId("personalEvaluationCount");
+    var feed = byId("personalEvaluationFeed");
+    if (!countNode && !feed) return;
+    var rows = data && Array.isArray(data.evaluations) ? data.evaluations : [];
+    if (countNode) countNode.textContent = data && Number.isFinite(Number(data.total)) ? String(Math.max(0, Number(data.total))) : "--";
+    if (!feed) return;
+    feed.replaceChildren();
+    if (!data) {
+      var unavailable = document.createElement("div");
+      unavailable.className = "empty-state compact";
+      unavailable.textContent = "Não foi possível carregar as avaliações agora.";
+      feed.appendChild(unavailable);
+      return;
+    }
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-state compact";
+      var title = document.createElement("strong");
+      title.textContent = "Nenhuma avaliação recebida ainda";
+      var description = document.createElement("p");
+      description.textContent = "Quando a administração registrar um feedback sobre seu trabalho, ele aparecerá aqui.";
+      empty.append(title, description);
+      feed.appendChild(empty);
+      return;
+    }
+    rows.slice(0, 4).forEach(function (evaluation) {
+      var item = document.createElement("article");
+      item.className = "personal-evaluation-item";
+      var heading = document.createElement("div");
+      heading.className = "personal-evaluation-heading";
+      var author = document.createElement("strong");
+      author.textContent = String(evaluation.evaluatorUsername || "Administração");
+      var date = document.createElement("time");
+      var parsed = evaluation.createdAt ? new Date(evaluation.createdAt) : null;
+      date.textContent = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString("pt-BR") : "Data não informada";
+      heading.append(author, date);
+      var feedback = document.createElement("p");
+      feedback.textContent = String(evaluation.feedback || "Feedback sem texto.");
+      item.append(heading, feedback);
+      feed.appendChild(item);
+    });
+    if (Number(data.total) > rows.length) {
+      var more = document.createElement("p");
+      more.className = "personal-evaluation-more";
+      more.textContent = "Mostrando as avaliações mais recentes.";
+      feed.appendChild(more);
+    }
+  }
+
   async function loadPersonalActivity() {
     var activityBox = byId("personalActivityFeed");
     if (!staffApiConnected) return;
     try {
       var data = await staffApiRequest("/api/v1/me/dashboard");
       var profile = data.profile && typeof data.profile === "object" ? data.profile : {};
+      var evaluationData = await staffApiRequest("/api/v1/evaluations?targetUserId=" + encodeURIComponent(String(profile.id || ""))).catch(function(error){console.warn("[Central da Staff] Não foi possível carregar avaliações recebidas:",error.message);return null;});
+      renderPersonalEvaluations(evaluationData);
       currentProfileData = profile;
       currentProfileId = String(profile.id || "");
       var metrics = data.metrics && typeof data.metrics === "object" ? data.metrics : {};
@@ -2347,8 +2402,9 @@
     page = page || (document.querySelector(".page.active")?.id || "").replace("page-", "");
     if (page.indexOf("admin-") === 0 && !staffIsAdmin) return;
     if (page.indexOf("authority-") === 0 && !staffIsAuthority) return;
+    var requestId=(controlDashboardRequestIds[page]||0)+1;controlDashboardRequestIds[page]=requestId;
     var jobs = [];
-    if (page === "admin-tickets") jobs.push(staffApiRequest("/api/v1/control/tickets").then(function (d) { renderControlTickets(d.tickets || []); }));
+    if (page === "admin-tickets") jobs.push(staffApiRequest("/api/v1/control/tickets").then(function (d) { if(controlDashboardRequestIds[page]===requestId)renderControlTickets(d.tickets || [],d.summary||{}); }));
     if (page === "admin-sessions") jobs.push(staffApiRequest("/api/v1/control/sessions").then(function (d) { renderControlSessions(d.sessions || []); }));
     if (page === "admin-whitelist") jobs.push(staffApiRequest("/api/v1/control/whitelists").then(function (d) { renderControlWhitelists(d.whitelists || []);var dot=byId("whitelistPendingDot");if(dot)dot.hidden=!(d.whitelists||[]).length; }));
     if (page === "authority-audit") jobs.push(staffApiRequest("/api/v1/control/audit").then(function (d) { renderControlAudit(d.events || []); }));
@@ -2359,15 +2415,18 @@
     if (!jobs.length) return;
     try { await Promise.all(jobs); } catch (error) { controlFeedback("Não foi possível carregar esta área: " + error.message, true); console.error("[Central da Staff] Falha ao carregar " + page + ":", error.message); }
   }
-  function renderControlTickets(rows){
+  function renderControlTickets(rows, summary){
     var box=byId("controlTickets");if(!box)return;box.replaceChildren();
     rows=Array.isArray(rows)?rows.filter(function(ticket){return ticket&&typeof ticket==="object";}):[];
-    var active=rows.filter(function(ticket){return ["waiting","attending","inactive","waiting_user"].includes(ticket.status)&&ticket.channelId;});
-    if(!active.length){box.textContent="Nenhum ticket aberto no momento.";return;}
+    var active=rows.filter(function(ticket){return ["waiting","attending","inactive","waiting_user","closing"].includes(ticket.status)&&ticket.channelId;});
+    summary=summary&&typeof summary==="object"?summary:{};
+    [["controlTicketOpenCount",summary.open],["controlTicketPendingCount",summary.pending],["controlTicketInactiveCount",summary.inactive],["controlTicketClosedCount",summary.closed],["controlTicketDisplayedCount",summary.displayed]].forEach(function(pair){var node=byId(pair[0]);if(node&&pair[1]!==undefined)node.textContent=String(Math.max(0,Number(pair[1])||0));});
+    var caption=byId("controlTicketListCaption");if(caption)caption.textContent=summary.truncated?"Exibindo os "+active.length+" tickets mais antigos da fila. O total de abertos considera todos os registros.":"A lista é atualizada automaticamente enquanto esta página estiver aberta.";
+    if(!active.length){var empty=document.createElement("div");empty.className="empty-state compact";var title=document.createElement("strong");title.textContent="Nenhum ticket ativo";var detail=document.createElement("p");detail.textContent="Quando houver novos atendimentos, eles aparecerão nesta fila.";empty.append(title,detail);box.appendChild(empty);return;}
+    var statusLabels={waiting:"Aguardando atendente",attending:"Em atendimento",inactive:"Inativo",waiting_user:"Aguardando solicitante",closing:"Encerrando"};
     active.forEach(function(ticket){
       var label="#"+ticket.ticketNumber+" · "+ticket.username;
-      var statusLabels={waiting:"Aguardando",attending:"Em atendimento",inactive:"Inativo",waiting_user:"Aguardando solicitante"};
-      var detail=(ticket.categoryLabel||"Sem categoria")+" · Gravidade: "+(ticket.severity||"Não classificada")+" · "+(ticket.assignedTo?"Atendente: "+(ticket.assignedToName||ticket.assignedTo):"Sem atendente")+" · Status: "+(statusLabels[ticket.status]||ticket.status)+" · Última atividade: "+formatAuditDate(ticket.lastActivityAt||ticket.updatedAt);
+      var detail=(ticket.categoryLabel||"Sem categoria")+" · Última atividade: "+formatAuditDate(ticket.lastActivityAt||ticket.updatedAt);
       var actions=[];
       if(ticket.assignedTo)actions.push({label:ticket.presenceRequest&&ticket.presenceRequest.status==="pending"?"Presença solicitada":"Mencionar atendente",disabled:ticket.presenceRequest&&ticket.presenceRequest.status==="pending",onClick:async function(){
         try{await staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"presence"}});controlFeedback("Solicitação de presença enviada ao atendente.",false);loadControlDashboard("admin-tickets");}
@@ -2375,7 +2434,7 @@
       }});
       if(!ticket.assignedTo)actions.push({label:"Assumir",onClick:async function(){
         try{
-          var result=await runProcess("Assumindo ticket #"+ticket.ticketNumber,["Verificando disponibilidade","Registrando responsável","Atualizando permissões do canal","Enviando confirmação no Discord"],function(){
+          await runProcess("Assumindo ticket #"+ticket.ticketNumber,["Verificando disponibilidade","Registrando responsável","Atualizando permissões do canal","Enviando confirmação no Discord"],function(){
             return staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"assume"}});
           },"Ticket assumido com sucesso.",function(data){
             var item=data&&data.result||{};
@@ -2391,13 +2450,32 @@
           await runProcess("Fechando ticket #"+ticket.ticketNumber,["Validando ticket aberto","Gerando e salvando transcrição","Arquivando o canal","Finalizando o registro"],function(){
             return staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"close",reason:reason}});
           },"Ticket fechado e transcrição preservada.");
-          window.setTimeout(function(){byId("processModal").hidden=true;},1800);
+          window.setTimeout(function(){var modal=byId("processModal");if(modal)modal.hidden=true;},1800);
           loadControlDashboard("admin-tickets");
         }catch(error){console.error("[Central da Staff] Falha ao fechar ticket:",error.message);}
       }});
-      box.appendChild(controlRow(label,detail,actions));
+      var row=controlRow(label,detail,actions);
+      row.classList.add("control-ticket-row");
+      var info=row.querySelector(".control-row-info");
+      if(info){
+        var identity=document.createElement("div");identity.className="control-ticket-assignee";
+        if(ticket.assignedTo){
+          if(ticket.assignedToAvatar&&/^https:\/\//i.test(ticket.assignedToAvatar)){
+            var avatar=document.createElement("img");avatar.src=ticket.assignedToAvatar;avatar.alt="";avatar.loading="lazy";avatar.referrerPolicy="no-referrer";identity.appendChild(avatar);
+          }else{var fallback=document.createElement("span");fallback.className="control-ticket-avatar-fallback";fallback.textContent=String(ticket.assignedToName||"A").trim().charAt(0).toUpperCase();identity.appendChild(fallback);}
+        }else{
+          var unassigned=document.createElement("span");unassigned.className="control-ticket-avatar-fallback";unassigned.textContent="?";identity.appendChild(unassigned);
+        }
+        var assigneeName=document.createElement("span");assigneeName.textContent=ticket.assignedTo?"Atendente: "+String(ticket.assignedToName||"Responsável não localizado"):"Sem atendente atribuído";identity.appendChild(assigneeName);info.appendChild(identity);
+        var tags=document.createElement("div");tags.className="control-ticket-tags";
+        var severity=document.createElement("span");var severityKey=String(ticket.severity||"Não classificada").toLocaleLowerCase("pt-BR");severity.className="ticket-severity-tag severity-"+({"baixa":"low","moderada":"moderate","alta":"high","crítica":"critical","não classificada":"unknown"}[severityKey]||"unknown");severity.textContent="Gravidade: "+String(ticket.severity||"Não classificada");
+        var status=document.createElement("span");status.className="ticket-status-tag status-"+String(ticket.status||"unknown").replace(/[^a-z_]/gi,"");status.textContent=statusLabels[ticket.status]||"Status não identificado";
+        tags.append(severity,status);info.appendChild(tags);
+      }
+      box.appendChild(row);
     });
   }
+  var controlDashboardRequestIds = Object.create(null);
   function renderControlSessions(rows){
     var box=byId("controlSessions");if(!box)return;box.replaceChildren();
     rows=Array.isArray(rows)?rows.filter(function(session){return session&&typeof session==="object";}):[];
