@@ -90,8 +90,29 @@
     toastTimer = window.setTimeout(function () { toast.classList.remove("is-visible"); }, 3600);
   }
 
+  var processModalReturnFocus = null;
+  var processModalCancel = null;
+  function closeProcessModal(cancelPending) {
+    var modal = byId("processModal");
+    if (!modal) return;
+    if (cancelPending && processModalCancel) {
+      var cancel = processModalCancel;
+      processModalCancel = null;
+      cancel();
+      return;
+    }
+    modal.hidden = true;
+    processModalCancel = null;
+    if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
+    window.__sampaProcessCloseTimer = null;
+    var returnTarget = processModalReturnFocus;
+    processModalReturnFocus = null;
+    if (returnTarget && returnTarget.isConnected && typeof returnTarget.focus === "function") returnTarget.focus();
+  }
   function openProcessModal(title, description, steps) {
     var modal = byId("processModal"), list = byId("processSteps"), actions = byId("processModalActions");
+    if (modal && modal.hidden) processModalReturnFocus = document.activeElement;
+    processModalCancel = null;
     if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
     if (!modal || !list) return null;
     byId("processModalTitle").textContent = title;
@@ -108,7 +129,29 @@
     byId("processProgressBar").style.width = "0%";
     byId("processModalResult").hidden = true;
     actions.replaceChildren();
+    modal.setAttribute("aria-describedby", "processModalDescription");
+    var modalCard = modal.querySelector(".process-modal-card");
+    if (modalCard && !modalCard.hasAttribute("tabindex")) modalCard.setAttribute("tabindex", "-1");
+    if (!modal.dataset.accessibilityReady) {
+      modal.dataset.accessibilityReady = "true";
+      modal.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !window.__sampaProcessActive) {
+          event.preventDefault();
+          closeProcessModal(true);
+          return;
+        }
+        if (event.key !== "Tab") return;
+        var focusable = Array.prototype.slice.call(modal.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter(function(node){return !node.hidden;});
+        if (!focusable.length) { event.preventDefault(); if(modalCard)modalCard.focus(); return; }
+        var first=focusable[0],last=focusable[focusable.length-1];
+        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+      });
+      var backdrop=modal.querySelector(".process-modal-backdrop");
+      if(backdrop)backdrop.addEventListener("click",function(){if(!window.__sampaProcessActive)closeProcessModal(true);});
+    }
     modal.hidden = false;
+    window.requestAnimationFrame(function(){var target=modal.querySelector("input:not(:disabled),textarea:not(:disabled),button:not(:disabled),.process-modal-card");if(target)target.focus();});
     return {
       update: function (index) {
         Array.prototype.forEach.call(list.children, function (item, i) {
@@ -133,8 +176,8 @@
           var link = document.createElement("a"); link.className = "primary-action"; link.href = linkUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir ticket no Discord"; actions.appendChild(link);
         }
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
-        close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
-        window.__sampaProcessCloseTimer = window.setTimeout(function () { modal.hidden = true; }, linkUrl ? 5000 : 2800);
+        close.addEventListener("click", function () { closeProcessModal(); }); actions.appendChild(close);
+        window.__sampaProcessCloseTimer = window.setTimeout(function () { closeProcessModal(); }, linkUrl ? 5000 : 2800);
       },
       pending: function (message) {
         if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
@@ -188,9 +231,10 @@
       openProcessModal(title, description, []);
       var actions = byId("processModalActions");
       var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
-      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(false); });
+      processModalCancel = function(){closeProcessModal();resolve(false);};
+      cancel.addEventListener("click", function () { processModalCancel = null; closeProcessModal(); resolve(false); });
       var confirm = document.createElement("button"); confirm.type = "button"; confirm.className = "primary-action"; confirm.textContent = confirmLabel || "Confirmar";
-      confirm.addEventListener("click", function () { byId("processModal").hidden = true; resolve(true); });
+      confirm.addEventListener("click", function () { processModalCancel = null; closeProcessModal(); resolve(true); });
       actions.append(cancel, confirm);
     });
   }
@@ -201,9 +245,10 @@
       var actions = byId("processModalActions");
       var field = document.createElement("textarea"); field.className = "process-reason-input"; field.rows = 3; field.maxLength = 1000; field.placeholder = "Informe o motivo...";
       var cancel = document.createElement("button"); cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
-      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(null); });
+      processModalCancel = function(){closeProcessModal();resolve(null);};
+      cancel.addEventListener("click", function () { processModalCancel = null; closeProcessModal(); resolve(null); });
       var submit = document.createElement("button"); submit.type = "button"; submit.className = "primary-action"; submit.textContent = "Continuar";
-      submit.addEventListener("click", function () { if (!field.value.trim()) { field.focus(); return; } byId("processModal").hidden = true; resolve(field.value.trim()); });
+      submit.addEventListener("click", function () { if (!field.value.trim()) { field.focus(); return; } var value=field.value.trim(); processModalCancel = null; closeProcessModal(); resolve(value); });
       actions.append(field, cancel, submit); field.focus();
     });
   }
@@ -221,13 +266,15 @@
       field.value = initialValue == null ? "" : String(initialValue);
       var cancel = document.createElement("button");
       cancel.type = "button"; cancel.className = "period-button"; cancel.textContent = "Cancelar";
-      cancel.addEventListener("click", function () { byId("processModal").hidden = true; resolve(null); });
+      processModalCancel = function(){closeProcessModal();resolve(null);};
+      cancel.addEventListener("click", function () { processModalCancel = null; closeProcessModal(); resolve(null); });
       var submit = document.createElement("button");
       submit.type = "button"; submit.className = "primary-action"; submit.textContent = "Continuar";
       submit.addEventListener("click", function () {
         var value = field.value.trim();
         if (!value) { field.focus(); return; }
-        byId("processModal").hidden = true;
+        processModalCancel = null;
+        closeProcessModal();
         resolve(value);
       });
       actions.append(field, cancel, submit);
@@ -2501,7 +2548,7 @@
           await runProcess("Fechando ticket #"+ticket.ticketNumber,["Validando ticket aberto","Gerando e salvando transcrição","Arquivando o canal","Finalizando o registro"],function(){
             return staffApiRequest("/api/v1/control/tickets/action",{method:"POST",body:{ticketId:String(ticket._id),action:"close",reason:reason}});
           },"Ticket fechado e transcrição preservada.");
-          window.setTimeout(function(){var modal=byId("processModal");if(modal)modal.hidden=true;},1800);
+          window.setTimeout(function(){closeProcessModal();},1800);
           loadControlDashboard("admin-tickets");
         }catch(error){console.error("[Central da Staff] Falha ao fechar ticket:",error.message);}
       }});
