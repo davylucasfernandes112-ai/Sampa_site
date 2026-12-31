@@ -42,6 +42,22 @@
   }
   initializeAppearanceSettings();
 
+  function initializeAnalyticsPrivacyNotice() {
+    var notice = byId("analyticsPrivacyNotice");
+    var dismiss = byId("analyticsPrivacyNoticeDismiss");
+    if (!notice || !dismiss) return;
+    try {
+      if (window.localStorage.getItem("sampaAnalyticsNoticeSeen") === "true") return;
+    } catch (_) {}
+    notice.hidden = false;
+    dismiss.addEventListener("click", function () {
+      try { window.localStorage.setItem("sampaAnalyticsNoticeSeen", "true"); } catch (_) {}
+      notice.hidden = true;
+    });
+  }
+  initializeAnalyticsPrivacyNotice();
+
+
   var pageNames = {
     inicio: "Meu Painel",
     perfil: "Meu perfil",
