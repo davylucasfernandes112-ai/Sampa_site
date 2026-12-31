@@ -910,6 +910,14 @@
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(function(){loadAudit(false,1);},300);});
   [["auditFirstPage",function(){return 1;}],["auditPreviousPage",function(){return Math.max(1,auditCurrentPage-1);}],["auditNextPage",function(){return auditCurrentPage+1;}],["auditLastPage",function(){return Number(auditCache&&auditCache.totalPages)||1;}]].forEach(function(pair){var button=byId(pair[0]);if(button)button.addEventListener("click",function(){loadAudit(false,pair[1]());});});
 
+  function safeHttpsUrl(value) {
+    try {
+      var parsed = new URL(String(value || ""));
+      return parsed.protocol === "https:" ? parsed.toString() : "";
+    } catch (error) {
+      return "";
+    }
+  }
   function appendAnnouncementContent(container, content) {
     // Compatibilidade com mensagens antigas que chegaram com "\\n" literal.
     var normalized = String(content || "")
@@ -1027,7 +1035,7 @@
     identity.className = "announcement-author";
     var avatar = document.createElement("img");
     avatar.className = "announcement-avatar";
-    avatar.src = item.avatar || "";
+    avatar.src = safeHttpsUrl(item.avatar) || "";
     avatar.alt = "";
     avatar.loading = "lazy";
     avatar.referrerPolicy = "no-referrer";
@@ -1059,14 +1067,14 @@
     details.appendChild(tokens);
     var link = document.createElement("a");
     link.className = "announcement-link";
-    link.href = item.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+    var messageUrl = safeHttpsUrl(item.url);
+    if (messageUrl) { link.href = messageUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; }
+    else { link.setAttribute("aria-disabled", "true"); link.classList.add("is-disabled"); }
     link.textContent = "Abrir mensagem no Discord";
     card.appendChild(top);
     card.appendChild(summary);
     card.appendChild(details);
-    var mediaUrls = (item.attachments || []).map(function (file) { return {url:file.url, image:String(file.contentType || "").startsWith("image/")}; }).concat((item.embedImages || []).map(function (url) { return {url:url,image:true}; }));
+    var mediaUrls = (item.attachments || []).map(function (file) { return {url:safeHttpsUrl(file.url), image:String(file.contentType || "").startsWith("image/")}; }).concat((item.embedImages || []).map(function (url) { return {url:safeHttpsUrl(url),image:true}; })).filter(function(file){return Boolean(file.url);});
     if (mediaUrls.length) {
       var media = document.createElement("div"); media.className = "announcement-attachments";
       mediaUrls.forEach(function (file) {
@@ -1113,11 +1121,11 @@
       } else unreadToday.forEach(function (item) {
         var entry = document.createElement("article"); entry.className = "notification-item";
         var identity = document.createElement("div"); identity.className = "announcement-author";
-        var avatar = document.createElement("img"); avatar.className = "announcement-avatar announcement-avatar-small"; avatar.src = item.avatar || ""; avatar.alt = ""; avatar.loading = "lazy"; avatar.onerror = function () { avatar.hidden = true; };
+        var avatar = document.createElement("img"); avatar.className = "announcement-avatar announcement-avatar-small"; avatar.src = safeHttpsUrl(item.avatar) || ""; avatar.alt = ""; avatar.loading = "lazy"; avatar.onerror = function () { avatar.hidden = true; };
         var title = document.createElement("strong"); title.textContent = item.author || "Equipe Staff"; identity.appendChild(avatar); identity.appendChild(title);
         var date = document.createElement("time"); date.textContent = formatAuditDate(item.createdAt);
         var content = document.createElement("div"); content.className = "announcement-rich-content"; appendAnnouncementContent(content, item.content || "Novo comunicado publicado.");
-        var link = document.createElement("a"); link.href = item.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir no Discord";
+        var link = document.createElement("a"); var messageUrl = safeHttpsUrl(item.url); if(messageUrl){link.href=messageUrl;link.target="_blank";link.rel="noopener noreferrer";}else{link.setAttribute("aria-disabled","true");link.classList.add("is-disabled");} link.textContent = "Abrir no Discord";
         var markRead = document.createElement("button"); markRead.type = "button"; markRead.className = "mark-read-button"; markRead.textContent = "Marcar como lido";
         markRead.addEventListener("click", function () { readIds.add(item.id); localStorage.setItem("sampaReadAnnouncements:" + (staffUserId || "unknown"), JSON.stringify(Array.from(readIds).slice(-300))); renderAnnouncements(data); });
         entry.appendChild(identity); entry.appendChild(date); entry.appendChild(content); entry.appendChild(link); entry.appendChild(markRead); notifications.appendChild(entry);
@@ -1130,11 +1138,20 @@
     var notificationDot = document.querySelector("#notificationToggle i");
     if (notificationDot) notificationDot.hidden = unreadToday.length === 0;
   }
+  var announcementRequestSequence = 0;
   async function loadAnnouncements(force){
     if(!staffApiConnected)return;
+    var requestId=++announcementRequestSequence;
     var container=byId("announcementFeed");if(container&&!announcementCache)container.textContent="Carregando comunicados...";
-    try{announcementCache=await staffApiRequest("/api/v1/announcements"+(force?"?refresh=1":""));renderAnnouncements(announcementCache);}
-    catch(error){console.error("[Central da Staff] Falha ao carregar comunicados:",error.message);if(container)container.textContent="Não foi possível carregar os comunicados. Verifique as permissões do canal.";}
+    try{
+      var response=await staffApiRequest("/api/v1/announcements"+(force?"?refresh=1":""));
+      if(requestId!==announcementRequestSequence)return;
+      announcementCache=response;renderAnnouncements(response);
+    }catch(error){
+      if(requestId!==announcementRequestSequence)return;
+      console.error("[Central da Staff] Falha ao carregar comunicados:",error.message);
+      if(container)container.textContent="Não foi possível carregar os comunicados. Verifique a conexão e tente novamente.";
+    }
   }
 
   function renderEvaluations(data) {
