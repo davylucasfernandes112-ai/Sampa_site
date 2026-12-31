@@ -953,7 +953,7 @@
     }catch(error){if(requestId!==auditRequestSequence)return;console.error("[Central da Staff] Falha ao carregar auditoria:",error.message);if(body)body.textContent="Não foi possível carregar a auditoria agora.";}
   }
   ["auditSystem","auditResult","auditDate"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",function(){loadAudit(false,1);});});
-  var auditTodayButton=byId("auditTodayButton");if(auditTodayButton)auditTodayButton.addEventListener("click",function(){var d=new Date();var local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);byId("auditDate").value=local;loadAudit(false,1);});
+  var auditTodayButton=byId("auditTodayButton");if(auditTodayButton)auditTodayButton.addEventListener("click",function(){byId("auditDate").value=brazilDateKey(new Date());loadAudit(false,1);});
   var auditClearFilters=byId("auditClearFilters");if(auditClearFilters)auditClearFilters.addEventListener("click",function(){byId("auditDate").value="";byId("auditSearch").value="";byId("auditSystem").value="all";byId("auditResult").value="all";loadAudit(false,1);});
   var auditSearch=byId("auditSearch"),auditSearchTimer=null;if(auditSearch)auditSearch.addEventListener("input",function(){window.clearTimeout(auditSearchTimer);auditSearchTimer=window.setTimeout(function(){loadAudit(false,1);},300);});
   [["auditFirstPage",function(){return 1;}],["auditPreviousPage",function(){return Math.max(1,auditCurrentPage-1);}],["auditNextPage",function(){return auditCurrentPage+1;}],["auditLastPage",function(){return Number(auditCache&&auditCache.totalPages)||1;}]].forEach(function(pair){var button=byId(pair[0]);if(button)button.addEventListener("click",function(){loadAudit(false,pair[1]());});});
