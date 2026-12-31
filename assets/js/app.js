@@ -189,7 +189,7 @@
         byId("processModalResult").textContent = "Aguardando confirmação da operação.";
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
-        close.addEventListener("click", function () { byId("processModal").hidden = true; });
+        close.addEventListener("click", function () { closeProcessModal(); });
         actions.appendChild(close);
       },
       fail: function (message) {
@@ -2614,7 +2614,7 @@
             },"Reprocessamento concluído.");
             var outcome=result.result.needsHumanReview?"A IA solicitou nova avaliação humana.":"Resultado: "+result.result.status+".";
             byId("processModalDescription").textContent=outcome;
-            window.setTimeout(function(){byId("processModal").hidden=true;},2200);
+            window.setTimeout(function(){closeProcessModal();},2200);
             loadControlDashboard("admin-whitelist");
           }catch(error){console.error("[Central da Staff] Falha no reprocessamento:",error.message);}
         }
