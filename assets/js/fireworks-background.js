@@ -16,7 +16,7 @@ function launch(now,rapid){
  rockets.push({x:x,y:height+8,px:x,py:height+8,vx:(Math.random()-.5)*(rapid?1.8:1.15),vy:-(rapid?11.5+Math.random()*3.2:7.2+Math.random()*2.4),targetY:targetY,color:colors[Math.floor(Math.random()*colors.length)],born:now,trail:[]});
 }
 function burst(r){
- var loading=isLoadingScreen();var count=loading?42+Math.floor(Math.random()*13):(width<600?34+Math.floor(Math.random()*20):76+Math.floor(Math.random()*35)),power=2.15+Math.random()*1.15;
+ var loading=isLoadingScreen();var count=loading?42+Math.floor(Math.random()*13):76+Math.floor(Math.random()*35),power=2.15+Math.random()*1.15;
  rings.push({x:r.x,y:r.y,r:5,life:0,max:15,color:r.color});
  for(var i=0;i<count;i++){
   var a=Math.PI*2*i/count+(Math.random()-.5)*.08,speed=(.75+Math.random()*1.35)*power;
@@ -27,8 +27,8 @@ function frame(now){
  if(!running)return;if(!lastTime)lastTime=now;
  var dt=Math.min(2,(now-lastTime)/16.67||1);lastTime=now;ctx.clearRect(0,0,width,height);
  var rapid=isLoadingScreen();
- var launchInterval=rapid?900:(width<600?3900:2850);
- var maxRockets=width<600?2:3;
+ var launchInterval=rapid?900:(width<600?2850:2350);
+ var maxRockets=3;
  if(now-lastLaunch>launchInterval&&rockets.length<maxRockets){launch(now,rapid);lastLaunch=now;}
  for(var i=rockets.length-1;i>=0;i--){
   var r=rockets[i];r.px=r.x;r.py=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.035*dt;
@@ -51,14 +51,19 @@ function frame(now){
   ctx.beginPath();ctx.arc(ring.x,ring.y,ring.r,0,Math.PI*2);ctx.stroke();ctx.restore();
   if(ring.life>=ring.max)rings.splice(k,1);
  }
- var sparkLimit=width<600?220:360;\n if(sparks.length>sparkLimit)sparks.splice(0,sparks.length-sparkLimit);
+ if(sparks.length>360)sparks.splice(0,sparks.length-360);
  raf=window.requestAnimationFrame(frame);
 }
 function start(){if(running||reduced()||document.visibilityState==="hidden")return;running=true;lastTime=0;lastLaunch=performance.now()-(isLoadingScreen()?500:1800);raf=window.requestAnimationFrame(frame);}
 function stop(){running=false;if(raf)window.cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,width,height);rockets=[];sparks=[];rings=[];}
 resize();start();
 window.addEventListener("resize",resize,{passive:true});
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")stop();else start();});
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden")stop();
+ else {stop();start();}
+});
+window.addEventListener("pagehide",stop,{passive:true});
+window.addEventListener("pageshow",function(){stop();start();},{passive:true});
 var motionObserver=new MutationObserver(function(){if(reduced())stop();else start();});
 motionObserver.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 if(window.matchMedia){var media=window.matchMedia("(prefers-reduced-motion: reduce)");if(media.addEventListener)media.addEventListener("change",function(){if(reduced())stop();else start();});}
