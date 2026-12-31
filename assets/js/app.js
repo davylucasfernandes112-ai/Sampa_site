@@ -430,6 +430,7 @@
     if (!pageNames[page]) page = "inicio";
     if (staffApiConnected && page.indexOf("admin-") === 0 && !staffIsAdmin) page = "inicio";
     if (staffApiConnected && page.indexOf("authority-") === 0 && !staffIsAuthority) page = "inicio";
+    if (staffApiConnected && page === "authority-analytics" && staffUserId !== "1101690741694144693") page = "inicio";
     if (page !== "inicio" && page !== "perfil") recordFrequentPage(page);
     all(".page").forEach(function (element) {
       element.classList.toggle("active", element.id === "page-" + page);
@@ -451,8 +452,8 @@
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
-    if (page.indexOf("authority-") === 0 && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
-    if (page === "authority-analytics" && staffApiConnected && staffIsAuthority) loadSiteAnalytics();
+    if (page.indexOf("authority-") === 0 && page !== "authority-analytics" && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
+    if (page === "authority-analytics" && staffApiConnected && staffIsAuthority && staffUserId === "1101690741694144693") loadSiteAnalytics();
     trackSiteVisit(page);
     if (page === "tickets") {
       if (staffApiConnected) loadTicketRanking(false);
@@ -2135,6 +2136,8 @@
       all(".admin-nav-link").forEach(function (link) { link.hidden = !staffIsAdmin; });
       if (byId("adminNavCaption")) byId("adminNavCaption").hidden = !staffIsAdmin;
       all(".authority-nav-link").forEach(function (link) { link.hidden = !staffIsAuthority; });
+      var analyticsNav = document.querySelector('[data-page="authority-analytics"]');
+      if (analyticsNav) analyticsNav.hidden = staffUserId !== "1101690741694144693";
       if (byId("authorityNavCaption")) byId("authorityNavCaption").hidden = !staffIsAuthority;
       setPortalConnectionState(true, profile.user && profile.user.username, profile.user);
       if (accessGate) accessGate.hidden = true;
