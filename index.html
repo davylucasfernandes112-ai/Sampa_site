@@ -17,7 +17,7 @@
 </head>
 <body>
   <aside class="analytics-first-visit-notice" id="analyticsPrivacyNotice" role="status" aria-label="Aviso de privacidade" hidden>
-    <div><strong>Privacidade do site</strong><p>Registramos entradas e páginas acessadas. O IP é consultado pelo IPWho.org para estimar país, região e tipo de rede, mas não é armazenado no banco do site. Os dados de navegador e dispositivo também podem ser registrados.</p></div>
+    <div><strong>Privacidade do site</strong><p>Registramos entradas e páginas acessadas. Quando habilitada, a análise envia o IP ao IPWho.org para estimar país, região e sinais de VPN/Tor. O IP bruto não é salvo no banco do site. Dados de navegação e dispositivo ficam armazenados por até 180 dias.</p></div>
     <button type="button" id="analyticsPrivacyNoticeDismiss">Entendi</button>
   </aside>
   <section class="access-gate" id="accessGate" aria-live="polite">
@@ -302,7 +302,7 @@
         <section class="page" id="page-authority-audit"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Histórico de operações</h1><p class="muted">Ações administrativas executadas pela Central da Staff.</p></div></div><article class="panel-card"><div id="controlAudit" class="control-list"><p class="muted">Carregando histórico...</p></div></article><p class="muted">A retomada automática após desligamento depende da política do supervisor da hospedagem.</p></section>
         <section class="page" id="page-authority-analytics">
           <div class="page-heading"><div><p class="eyebrow">PAINEL PRIVADO · AUTORIDADE MÁXIMA</p><h1>Acessos do site</h1><p class="muted">Cada abertura, atualização e navegação registrada, com estimativas de rede e localização.</p></div><button class="secondary-action" id="analyticsRefresh" type="button">Atualizar dados</button></div>
-          <div class="analytics-privacy-note"><strong>Privacidade e precisão</strong><span>O painel não armazena o IP bruto. Para estimar país, região e sinais de VPN/Tor, o endereço IP da conexão é consultado pelo serviço externo IPWho.org. A localização é aproximada e a classificação de rede pode falhar.</span></div>
+          <div class="analytics-privacy-note"><strong>Privacidade e precisão</strong><span>O IP bruto não é salvo no banco do site. Quando habilitada, a análise envia o endereço IP ao serviço externo IPWho.org para estimar país, região e sinais de VPN/Tor. Os registros ficam disponíveis por até 180 dias. A localização é aproximada e a classificação de rede pode falhar.</span><small id="analyticsGeoStatus">Verificando configuração da análise de rede...</small></div>
           <div class="period-switch analytics-period-switch" role="group" aria-label="Período das estatísticas">
             <button class="period-button active" type="button" data-analytics-days="7">7 dias</button>
             <button class="period-button" type="button" data-analytics-days="30">30 dias</button>
