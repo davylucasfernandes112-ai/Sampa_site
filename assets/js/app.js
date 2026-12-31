@@ -345,20 +345,34 @@
     var chart = byId("analyticsDailyChart");
     if (chart) {
       chart.replaceChildren();
+      chart.classList.remove("is-message");
       var rows = Array.isArray(data.daily) ? data.daily : [];
-      chart.style.gridTemplateColumns = "repeat(" + Math.max(1, rows.length) + ", minmax(14px, 1fr))";
+      var labelEvery = rows.length <= 10 ? 1 : rows.length <= 35 ? 5 : rows.length <= 100 ? 15 : 30;
+      chart.style.setProperty("--analytics-days", String(Math.max(1, rows.length)));
       var max = Math.max(1, ...rows.map(function(row){return Number(row.sessions)||0;}));
       rows.forEach(function(row,index){
         var item=document.createElement("div");item.className="analytics-day";
         var bar=document.createElement("div");bar.className="analytics-day-bar";
-        var fill=document.createElement("span");fill.style.height=Math.max(3,(Number(row.sessions)||0)/max*100)+"%";fill.title=String(row.sessions||0)+" sessões";bar.appendChild(fill);
-        var value=document.createElement("strong");value.textContent=String(row.sessions||0);bar.appendChild(value);
-        var label=document.createElement("small");
         var date=new Date(String(row.date||"")+"T12:00:00-03:00");
-        label.textContent=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+        var dateLabel=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+        var sessions=Number(row.sessions)||0;
+        item.title=(dateLabel||"Data indisponível")+" · "+sessions+" sessões";
+        item.setAttribute("aria-label",item.title);
+        var fill=document.createElement("span");
+        fill.style.height=Math.max(3,sessions/max*100)+"%";
+        fill.title=item.title;
+        bar.appendChild(fill);
+        var value=document.createElement("strong");value.textContent=String(sessions);bar.appendChild(value);
+        var label=document.createElement("small");
+        label.textContent=(index===0||index===rows.length-1||index%labelEvery===0)?dateLabel:"";
+        label.setAttribute("aria-hidden",label.textContent?"false":"true");
         item.append(bar,label);chart.appendChild(item);
       });
-      if(!rows.length)chart.textContent="Ainda não há sessões registradas neste período.";
+      if(!rows.length){
+        chart.classList.add("is-message");
+        var empty=document.createElement("p");empty.textContent="Ainda não há sessões registradas neste período.";
+        chart.appendChild(empty);
+      }
     }
     var topPages=byId("analyticsTopPages");
     if(topPages){
@@ -410,7 +424,13 @@
       renderSiteAnalytics(data);
     }catch(error){
       if(request!==analyticsRequestSequence)return;
-      if(chart)chart.textContent="Não foi possível carregar as estatísticas: "+error.message;
+      if(chart){
+        chart.replaceChildren();
+        chart.classList.add("is-message");
+        var message=document.createElement("p");
+        message.textContent="Não foi possível carregar as estatísticas: "+error.message;
+        chart.appendChild(message);
+      }
       showActionToast("Falha ao carregar os acessos do site.",true);
     }
   }
@@ -419,7 +439,10 @@
       button.addEventListener("click",function(){
         var days=Number(button.getAttribute("data-analytics-days"));
         if([7,30,90,180].indexOf(days)<0||days===analyticsDays)return;
-        analyticsDays=days;loadSiteAnalytics();
+        analyticsDays=days;
+        var chart=byId("analyticsDailyChart");
+        if(chart){chart.replaceChildren();chart.classList.add("is-message");var loading=document.createElement("p");loading.textContent="Atualizando período...";chart.appendChild(loading);}
+        loadSiteAnalytics();
       });
     });
     var refresh=byId("analyticsRefresh");
