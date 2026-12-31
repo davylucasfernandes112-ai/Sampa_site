@@ -310,20 +310,64 @@
     }
     return analyticsSessionId;
   }
-  function trackSiteVisit(page) {
-    if (!API_BASE_URL) return;
+  var analyticsInitialEntrySent = false;
+  var analyticsQueueKey = "sampaAnalyticsPendingEvents";
+  var analyticsFlushRunning = false;
+  var analyticsRetryTimer = null;
+  function createAnalyticsEventId() {
+    return window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : (Date.now().toString(16) + "-" + Math.random().toString(16).slice(2) + "-" + Math.random().toString(16).slice(2));
+  }
+  function readAnalyticsQueue() {
+    try {
+      var queue = JSON.parse(window.localStorage.getItem(analyticsQueueKey) || "[]");
+      return Array.isArray(queue) ? queue.slice(-100) : [];
+    } catch (_) { return []; }
+  }
+  function writeAnalyticsQueue(queue) {
+    try { window.localStorage.setItem(analyticsQueueKey, JSON.stringify(queue.slice(-100))); } catch (_) {}
+  }
+  function flushAnalyticsQueue() {
+    if (!API_BASE_URL || analyticsFlushRunning || !window.navigator.onLine) return;
+    var queue = readAnalyticsQueue();
+    if (!queue.length) return;
+    analyticsFlushRunning = true;
+    var item = queue[0];
     var headers = { "Content-Type": "application/json" };
     if (staffSessionToken) headers.Authorization = "Bearer " + staffSessionToken;
     fetch(API_BASE_URL + "/api/v1/analytics/track", {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify({ sessionId: getAnalyticsSessionId(), page: String(page || "inicio").slice(0, 64) }),
-      keepalive: true,
-      credentials: "omit"
+      method: "POST", headers: headers, body: JSON.stringify(item.payload),
+      keepalive: true, credentials: "omit"
+    }).then(function(response) {
+      if (!response.ok) throw new Error("HTTP_" + response.status);
+      var current = readAnalyticsQueue().filter(function(entry) { return entry.queueId !== item.queueId; });
+      writeAnalyticsQueue(current);
+      analyticsFlushRunning = false;
+      if (current.length) flushAnalyticsQueue();
     }).catch(function(error) {
-      console.debug("[Central da Staff] Métrica de acesso não enviada:", error && error.message);
+      analyticsFlushRunning = false;
+      console.debug("[Central da Staff] Evento de acesso aguardando reenvio:", error && error.message);
+      if (analyticsRetryTimer) window.clearTimeout(analyticsRetryTimer);
+      analyticsRetryTimer = window.setTimeout(flushAnalyticsQueue, 5000);
     });
   }
+  function trackSiteVisit(page) {
+    if (!API_BASE_URL) return;
+    var currentPage = String(page || "inicio").slice(0, 64);
+    var events = [{ eventId: createAnalyticsEventId(), eventType: "pageview", page: currentPage }];
+    if (!analyticsInitialEntrySent) {
+      analyticsInitialEntrySent = true;
+      events.push({ eventId: createAnalyticsEventId(), eventType: "entry", page: currentPage });
+    }
+    var payload = { sessionId: getAnalyticsSessionId(), page: currentPage, events: events };
+    var queue = readAnalyticsQueue();
+    queue.push({ queueId: createAnalyticsEventId(), payload: payload });
+    writeAnalyticsQueue(queue);
+    flushAnalyticsQueue();
+  }
+  window.addEventListener("online", flushAnalyticsQueue);
+  window.addEventListener("pageshow", flushAnalyticsQueue);
   function analyticsPageLabel(page) {
     var labels = {
       inicio:"Meu Painel",perfil:"Meu perfil",tickets:"Central de Tickets",auditoria:"Auditoria",
@@ -339,41 +383,89 @@
   }
   function renderSiteAnalytics(data) {
     var summary = data.summary || {};
-    [["analyticsSessions",summary.sessions],["analyticsPageViews",summary.pageViews],
-      ["analyticsVisitors",summary.identifiedVisitors],["analyticsAnonymous",summary.anonymousSessions]
+    [
+      ["analyticsEntries",summary.entries],["analyticsSessions",summary.sessions],
+      ["analyticsPageViews",summary.pageViews],["analyticsVisitors",summary.identifiedVisitors],
+      ["analyticsAnonymous",summary.anonymousEntries]
     ].forEach(function(item){var node=byId(item[0]);if(node)node.textContent=Number(item[1]||0).toLocaleString("pt-BR");});
-    var chart = byId("analyticsDailyChart");
-    if (chart) {
-      chart.replaceChildren();
-      chart.classList.remove("is-message");
-      var rows = Array.isArray(data.daily) ? data.daily : [];
-      var labelEvery = rows.length <= 10 ? 1 : rows.length <= 35 ? 5 : rows.length <= 100 ? 15 : 30;
-      chart.style.setProperty("--analytics-days", String(Math.max(1, rows.length)));
-      var max = Math.max(1, ...rows.map(function(row){return Number(row.sessions)||0;}));
-      rows.forEach(function(row,index){
-        var item=document.createElement("div");item.className="analytics-day";
-        var bar=document.createElement("div");bar.className="analytics-day-bar";
-        var date=new Date(String(row.date||"")+"T12:00:00-03:00");
-        var dateLabel=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-        var sessions=Number(row.sessions)||0;
-        item.title=(dateLabel||"Data indisponível")+" · "+sessions+" sessões";
-        item.setAttribute("aria-label",item.title);
-        var fill=document.createElement("span");
-        fill.style.height=Math.max(3,sessions/max*100)+"%";
-        fill.title=item.title;
-        bar.appendChild(fill);
-        var value=document.createElement("strong");value.textContent=String(sessions);bar.appendChild(value);
-        var label=document.createElement("small");
-        label.textContent=(index===0||index===rows.length-1||index%labelEvery===0)?dateLabel:"";
-        label.setAttribute("aria-hidden",label.textContent?"false":"true");
-        item.append(bar,label);chart.appendChild(item);
+
+    var rows = Array.isArray(data.daily) ? data.daily : [];
+    var svg = byId("analyticsEntryLineChart");
+    if (svg) {
+      while(svg.firstChild)svg.removeChild(svg.firstChild);
+      var ns="http://www.w3.org/2000/svg",width=720,height=250,left=42,right=18,top=24,bottom=42;
+      var values=rows.map(function(row){return Number(row.entries)||0;});
+      var max=Math.max(1,...values),plotW=width-left-right,plotH=height-top-bottom;
+      [0,.25,.5,.75,1].forEach(function(step){
+        var y=top+plotH*step,line=document.createElementNS(ns,"line");
+        line.setAttribute("x1",left);line.setAttribute("x2",width-right);
+        line.setAttribute("y1",y);line.setAttribute("y2",y);line.setAttribute("class","analytics-svg-grid");
+        svg.appendChild(line);
       });
-      if(!rows.length){
-        chart.classList.add("is-message");
-        var empty=document.createElement("p");empty.textContent="Ainda não há sessões registradas neste período.";
-        chart.appendChild(empty);
+      if(rows.length){
+        var points=values.map(function(value,index){
+          return {x:left+(rows.length===1?plotW/2:index/(rows.length-1)*plotW),y:top+plotH-(value/max*plotH),value:value,row:rows[index]};
+        });
+        var path=document.createElementNS(ns,"path");
+        path.setAttribute("d",points.map(function(point,index){return (index?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1);}).join(" "));
+        path.setAttribute("class","analytics-svg-line");svg.appendChild(path);
+        points.forEach(function(point,index){
+          var dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",point.x);dot.setAttribute("cy",point.y);dot.setAttribute("r","4");dot.setAttribute("class","analytics-svg-point");
+          dot.appendChild(document.createElementNS(ns,"title")).textContent=String(point.row.date||"")+" · "+point.value+" entradas";
+          svg.appendChild(dot);
+          if(index===0||index===points.length-1||index%Math.max(1,Math.ceil(points.length/8))===0){
+            var label=document.createElementNS(ns,"text");label.setAttribute("x",point.x);label.setAttribute("y",height-13);label.setAttribute("text-anchor","middle");label.setAttribute("class","analytics-svg-label");
+            var date=new Date(String(point.row.date||"")+"T12:00:00-03:00");
+            label.textContent=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+            svg.appendChild(label);
+          }
+        });
+      } else {
+        var empty=document.createElementNS(ns,"text");empty.setAttribute("x",width/2);empty.setAttribute("y",height/2);empty.setAttribute("text-anchor","middle");empty.setAttribute("class","analytics-svg-label");empty.textContent="Sem entradas no período";svg.appendChild(empty);
       }
     }
+
+    function renderDonut(targetId, legendId, items, nameKey) {
+      var donut=byId(targetId),legend=byId(legendId);
+      if(!donut||!legend)return;
+      var colors=["#d83b52","#bd8b48","#737d8c","#8f5367","#557e86","#8b79a7","#b3a27c","#58616d"];
+      var total=(items||[]).reduce(function(sum,item){return sum+Number(item.count||0);},0);
+      var cursor=0,segments=[];
+      (items||[]).forEach(function(item,index){
+        var amount=total?Number(item.count||0)/total*100:0;
+        segments.push(colors[index%colors.length]+" "+cursor.toFixed(2)+"% "+(cursor+amount).toFixed(2)+"%");
+        cursor+=amount;
+      });
+      donut.style.background=total?"conic-gradient("+segments.join(",")+")":"conic-gradient(var(--border) 0 100%)";
+      var center=donut.querySelector(".analytics-donut-center");
+      if(center)center.textContent=total.toLocaleString("pt-BR");
+      legend.replaceChildren();
+      (items||[]).slice(0,8).forEach(function(item,index){
+        var row=document.createElement("div");row.className="analytics-donut-legend-row";
+        var swatch=document.createElement("i");swatch.style.background=colors[index%colors.length];
+        var name=document.createElement("span");name.textContent=item[nameKey]||"Não identificado";
+        var count=document.createElement("strong");count.textContent=Number(item.count||0).toLocaleString("pt-BR");
+        row.append(swatch,name,count);legend.appendChild(row);
+      });
+      if(!legend.children.length)legend.textContent="Sem dados disponíveis.";
+    }
+    renderDonut("analyticsCountryDonut","analyticsCountryLegend",data.countries,"name");
+
+    function renderBreakdown(id,items) {
+      var target=byId(id);if(!target)return;target.replaceChildren();
+      (items||[]).forEach(function(item,index){
+        var row=document.createElement("div");row.className="analytics-list-row";
+        var rank=document.createElement("small");rank.textContent="#"+(index+1);
+        var name=document.createElement("span");name.textContent=item.name||"Não identificado";
+        var count=document.createElement("strong");count.textContent=Number(item.count||0).toLocaleString("pt-BR");
+        row.append(rank,name,count);target.appendChild(row);
+      });
+      if(!target.children.length)target.textContent="Sem dados disponíveis.";
+    }
+    renderBreakdown("analyticsNetworkList",data.networks);
+    renderBreakdown("analyticsBrowserList",data.browsers);
+    renderBreakdown("analyticsDeviceList",data.devices);
+
     var topPages=byId("analyticsTopPages");
     if(topPages){
       topPages.replaceChildren();
@@ -394,12 +486,26 @@
         var details=document.createElement("div");details.className="analytics-visitor-details";
         var name=document.createElement("strong");name.textContent=visitor.displayName||"Membro";
         var id=document.createElement("small");id.textContent=String(visitor.userId||"");
-        var meta=document.createElement("span");meta.textContent=Number(visitor.sessions||0).toLocaleString("pt-BR")+" sessões · último acesso "+formatAnalyticsDate(visitor.lastSeen);
+        var meta=document.createElement("span");meta.textContent=Number(visitor.entries||0).toLocaleString("pt-BR")+" entradas · último acesso "+formatAnalyticsDate(visitor.lastSeen);
         details.append(name,id,meta);
-        var count=document.createElement("b");count.textContent=Number(visitor.sessions||0).toLocaleString("pt-BR")+"×";
+        var count=document.createElement("b");count.textContent=Number(visitor.entries||0).toLocaleString("pt-BR")+"×";
         row.append(details,count);visitorList.appendChild(row);
       });
       if(!visitorList.children.length)visitorList.textContent="Nenhum membro identificado neste período.";
+    }
+    var recent=byId("analyticsRecentEntries");
+    if(recent){
+      recent.replaceChildren();
+      (Array.isArray(data.recentEntries)?data.recentEntries:[]).forEach(function(entry){
+        var row=document.createElement("div");row.className="analytics-recent-entry";
+        var primary=document.createElement("div");primary.className="analytics-recent-primary";
+        var name=document.createElement("strong");name.textContent=entry.visitor||"Visitante anônimo";
+        var location=document.createElement("span");location.textContent=[entry.region,entry.country].filter(Boolean).join(" · ")||"Localização indisponível";
+        primary.append(name,location);
+        var meta=document.createElement("small");meta.textContent=[entry.networkType,entry.browser,entry.device,entry.os,analyticsPageLabel(entry.page),formatAnalyticsDate(entry.createdAt)].join(" · ");
+        row.append(primary,meta);recent.appendChild(row);
+      });
+      if(!recent.children.length)recent.textContent="Nenhuma entrada registrada neste período.";
     }
     var updated=byId("analyticsUpdatedAt");
     if(updated)updated.textContent="Atualizado em "+formatAnalyticsDate(data.generatedAt);
