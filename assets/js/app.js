@@ -1430,9 +1430,17 @@
         var position = document.createElement("span");
         position.className = "ranking-position";
         position.textContent = "#" + entry.position;
+        var avatar = document.createElement("img");
+        avatar.className = "ranking-list-avatar";
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        avatar.referrerPolicy = "no-referrer";
+        if(entry.avatar && /^https:\/\//i.test(entry.avatar)) avatar.src = entry.avatar;
+        else avatar.hidden = true;
         var name = document.createElement("strong");
-        name.textContent = entry.username;
+        name.textContent = String(entry.username || "Membro da equipe");
         identity.appendChild(position);
+        identity.appendChild(avatar);
         identity.appendChild(name);
         var stats = document.createElement("div");
         stats.className = "ranking-stats";
@@ -1538,6 +1546,8 @@
     var targetPeriod = ["daily", "weekly", "monthly"].includes(requestedPeriod) ? requestedPeriod : data.period;
     var summary = data.summary && typeof data.summary === "object" ? data.summary : {};
     var personal = data.personal && typeof data.personal === "object" ? data.personal : {};
+    var ticketRankUpdated = byId("ticketRankingUpdatedAt");
+    if(ticketRankUpdated){var ticketRankDate=data.generatedAt?new Date(data.generatedAt):null;ticketRankUpdated.textContent=ticketRankDate&&!Number.isNaN(ticketRankDate.getTime())?"Atualizado em "+ticketRankDate.toLocaleString("pt-BR"):"Aguardando sincronização.";}
     function safeCount(value) {
       var number = Number(value);
       return Number.isFinite(number) && number >= 0 ? Math.floor(number) : 0;
@@ -1618,6 +1628,8 @@
       if (requestId !== globalRankingRequestId || period !== globalRankingPeriod) return;
       if (!data || !Array.isArray(data.ranking)) throw new Error("A API retornou um ranking inválido.");
       globalRankingCache[period] = data;
+      var updatedNode=byId("globalRankingUpdatedAt");
+      if(updatedNode){var updatedDate=data.generatedAt?new Date(data.generatedAt):null;updatedNode.textContent=updatedDate&&!Number.isNaN(updatedDate.getTime())?"Atualizado em "+updatedDate.toLocaleString("pt-BR"):"Aguardando sincronização.";}
       renderGlobalRanking(data);
     } catch (error) {
       if (requestId !== globalRankingRequestId) return;
