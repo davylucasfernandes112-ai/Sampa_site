@@ -1065,9 +1065,15 @@
     if (cursor < source.length) parent.appendChild(document.createTextNode(source.slice(cursor)));
   }
   function brazilDateKey(value) {
-    var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));
-    var map = {}; parts.forEach(function (part) { map[part.type] = part.value; });
-    return map.year + "-" + map.month + "-" + map.day;
+    var date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+      var map = {}; parts.forEach(function (part) { map[part.type] = part.value; });
+      return map.year + "-" + map.month + "-" + map.day;
+    } catch (error) {
+      return "";
+    }
   }
   function readAnnouncementIds() {
     try { return new Set(JSON.parse(localStorage.getItem("sampaReadAnnouncements:" + (staffUserId || "unknown")) || "[]")); }
@@ -1174,7 +1180,7 @@
         var content = document.createElement("div"); content.className = "announcement-rich-content"; appendAnnouncementContent(content, item.content || "Novo comunicado publicado.");
         var link = document.createElement("a"); var messageUrl = safeHttpsUrl(item.url); if(messageUrl){link.href=messageUrl;link.target="_blank";link.rel="noopener noreferrer";}else{link.setAttribute("aria-disabled","true");link.classList.add("is-disabled");} link.textContent = "Abrir no Discord";
         var markRead = document.createElement("button"); markRead.type = "button"; markRead.className = "mark-read-button"; markRead.textContent = "Marcar como lido";
-        markRead.addEventListener("click", function () { readIds.add(item.id); localStorage.setItem("sampaReadAnnouncements:" + (staffUserId || "unknown"), JSON.stringify(Array.from(readIds).slice(-300))); renderAnnouncements(data); });
+        markRead.addEventListener("click", function () { readIds.add(item.id); try{localStorage.setItem("sampaReadAnnouncements:" + (staffUserId || "unknown"), JSON.stringify(Array.from(readIds).slice(-300)));}catch(error){console.warn("[Central da Staff] Não foi possível salvar o estado de leitura:",error.message);} renderAnnouncements(data); });
         entry.appendChild(identity); entry.appendChild(date); entry.appendChild(content); entry.appendChild(link); entry.appendChild(markRead); notifications.appendChild(entry);
       });
     }
