@@ -415,6 +415,10 @@
       ["analyticsAnonymous",summary.anonymousEntries]
     ].forEach(function(item){var node=byId(item[0]);if(node)node.textContent=Number(item[1]||0).toLocaleString("pt-BR");});
 
+    var geoStatus = byId("analyticsGeoStatus");
+    if (geoStatus) geoStatus.textContent = data.geoLookupConfigured
+      ? "Análise de país/região e rede configurada. A precisão depende do provedor e do IP recebido pelo servidor."
+      : "Análise geográfica ainda não ativada. Configure IPWHO_API_KEY nas variáveis da hospedagem para estimar país, região e VPN/Tor.";
     var rows = Array.isArray(data.daily) ? data.daily : [];
     var svg = byId("analyticsEntryLineChart");
     if (svg) {
