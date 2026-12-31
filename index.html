@@ -16,6 +16,10 @@
   <link rel="stylesheet" href="assets/css/fireworks-background.css?v=fireworks-bg02">
 </head>
 <body>
+  <aside class="analytics-first-visit-notice" id="analyticsPrivacyNotice" role="status" aria-label="Aviso de privacidade" hidden>
+    <div><strong>Privacidade do site</strong><p>Registramos entradas e páginas acessadas. O IP é consultado pelo IPWho.org para estimar país, região e tipo de rede, mas não é armazenado no banco do site. Os dados de navegador e dispositivo também podem ser registrados.</p></div>
+    <button type="button" id="analyticsPrivacyNoticeDismiss">Entendi</button>
+  </aside>
   <section class="access-gate" id="accessGate" aria-live="polite">
     <div class="access-gate-card">
       <span class="access-gate-mark"><img src="assets/brand/sampa-logo.webp" alt="Logo Sampa"></span>
@@ -297,8 +301,8 @@
         <section class="page" id="page-authority-modules"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Gerenciamento de módulos</h1><p class="muted">Controle os recursos automáticos do bot e seus serviços.</p></div></div><article class="panel-card"><div class="panel-heading"><div><h2>Módulos internos</h2><p class="muted">Controles dos sistemas automáticos do bot.</p></div></div><div id="runtimeModules" class="control-list"></div><p class="muted module-presence-help">O módulo Presença controla a atividade exibida no perfil do bot no Discord. Não é o sistema de confirmação de presença dos atendentes.</p></article><article class="panel-card"><div class="panel-heading"><div><h2>Comandos do Discord</h2><p class="muted">Desative ou reative qualquer comando de barra. A alteração é aplicada pelo bot.</p></div></div><div id="runtimeCommands" class="control-list"><p class="muted">Carregando comandos...</p></div></article><p class="control-feedback" role="status"></p></section>
         <section class="page" id="page-authority-audit"><div class="page-heading"><div><p class="eyebrow">AUTORIDADE MÁXIMA</p><h1>Histórico de operações</h1><p class="muted">Ações administrativas executadas pela Central da Staff.</p></div></div><article class="panel-card"><div id="controlAudit" class="control-list"><p class="muted">Carregando histórico...</p></div></article><p class="muted">A retomada automática após desligamento depende da política do supervisor da hospedagem.</p></section>
         <section class="page" id="page-authority-analytics">
-          <div class="page-heading"><div><p class="eyebrow">PAINEL PRIVADO · AUTORIDADE MÁXIMA</p><h1>Acessos do site</h1><p class="muted">Visitas, sessões e navegação da Central da Staff.</p></div><button class="secondary-action" id="analyticsRefresh" type="button">Atualizar dados</button></div>
-          <div class="analytics-privacy-note"><strong>Privacidade e precisão</strong><span>Identificamos apenas membros que entraram com Discord. Acessos anônimos aparecem somente em totais, sem IP ou impressão digital do dispositivo.</span></div>
+          <div class="page-heading"><div><p class="eyebrow">PAINEL PRIVADO · AUTORIDADE MÁXIMA</p><h1>Acessos do site</h1><p class="muted">Cada abertura, atualização e navegação registrada, com estimativas de rede e localização.</p></div><button class="secondary-action" id="analyticsRefresh" type="button">Atualizar dados</button></div>
+          <div class="analytics-privacy-note"><strong>Privacidade e precisão</strong><span>O painel não armazena o IP bruto. Para estimar país, região e sinais de VPN/Tor, o endereço IP da conexão é consultado pelo serviço externo IPWho.org. A localização é aproximada e a classificação de rede pode falhar.</span></div>
           <div class="period-switch analytics-period-switch" role="group" aria-label="Período das estatísticas">
             <button class="period-button active" type="button" data-analytics-days="7">7 dias</button>
             <button class="period-button" type="button" data-analytics-days="30">30 dias</button>
@@ -306,16 +310,26 @@
             <button class="period-button" type="button" data-analytics-days="180">180 dias</button>
           </div>
           <div class="stats-grid analytics-stats-grid">
-            <article class="stat-card"><div class="stat-top"><span>Sessões</span></div><strong id="analyticsSessions">--</strong><small>Acessos únicos por sessão</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Visualizações</span></div><strong id="analyticsPageViews">--</strong><small>Páginas abertas</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Entradas no site</span></div><strong id="analyticsEntries">--</strong><small>Cada carregamento inicial do site</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Sessões</span></div><strong id="analyticsSessions">--</strong><small>Sessões por aba/navegador</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Visualizações</span></div><strong id="analyticsPageViews">--</strong><small>Entradas e páginas navegadas</small></article>
             <article class="stat-card"><div class="stat-top"><span>Membros identificados</span></div><strong id="analyticsVisitors">--</strong><small>Contas Discord distintas</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Acessos anônimos</span></div><strong id="analyticsAnonymous">--</strong><small>Sem identidade associada</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Entradas anônimas</span></div><strong id="analyticsAnonymous">--</strong><small>Sem login Discord associado</small></article>
           </div>
-          <article class="panel-card"><div class="panel-heading"><div><h2>Movimento de acessos</h2><p class="muted">Sessões iniciadas por dia, no horário de Brasília.</p></div></div><div id="analyticsDailyChart" class="analytics-daily-chart"><p class="muted">Carregando dados...</p></div></article>
+          <article class="panel-card analytics-chart-panel"><div class="panel-heading"><div><h2>Entradas ao longo do tempo</h2><p class="muted">Gráfico de linhas por dia, no horário de Brasília.</p></div></div><div class="analytics-line-wrap"><svg id="analyticsEntryLineChart" viewBox="0 0 720 250" role="img" aria-label="Gráfico de linhas com entradas diárias"></svg></div></article>
           <div class="analytics-two-column">
-            <article class="panel-card"><div class="panel-heading"><div><h2>Páginas mais visitadas</h2><p class="muted">Visualizações no período selecionado.</p></div></div><div id="analyticsTopPages" class="analytics-list"><p class="muted">Carregando dados...</p></div></article>
-            <article class="panel-card"><div class="panel-heading"><div><h2>Quem entrou</h2><p class="muted">Somente membros identificados pelo login Discord.</p></div></div><div id="analyticsVisitorsList" class="analytics-list"><p class="muted">Carregando dados...</p></div></article>
+            <article class="panel-card"><div class="panel-heading"><div><h2>Países estimados</h2><p class="muted">Distribuição geográfica aproximada.</p></div></div><div class="analytics-donut-layout"><div id="analyticsCountryDonut" class="analytics-donut-chart"><span class="analytics-donut-center">0</span></div><div id="analyticsCountryLegend" class="analytics-donut-legend"></div></div></article>
+            <article class="panel-card"><div class="panel-heading"><div><h2>Tipo de rede</h2><p class="muted">VPN, proxy/Tor, rede corporativa e outras classificações disponíveis.</p></div></div><div id="analyticsNetworkList" class="analytics-list"></div></article>
           </div>
+          <div class="analytics-two-column">
+            <article class="panel-card"><div class="panel-heading"><div><h2>Navegadores</h2><p class="muted">Navegador informado pelo dispositivo.</p></div></div><div id="analyticsBrowserList" class="analytics-list"></div></article>
+            <article class="panel-card"><div class="panel-heading"><div><h2>Dispositivos</h2><p class="muted">Celular, tablet ou computador.</p></div></div><div id="analyticsDeviceList" class="analytics-list"></div></article>
+          </div>
+          <div class="analytics-two-column">
+            <article class="panel-card"><div class="panel-heading"><div><h2>Páginas mais visitadas</h2><p class="muted">Visualizações no período selecionado.</p></div></div><div id="analyticsTopPages" class="analytics-list"></div></article>
+            <article class="panel-card"><div class="panel-heading"><div><h2>Quem entrou</h2><p class="muted">Somente integrantes identificados pelo login Discord.</p></div></div><div id="analyticsVisitorsList" class="analytics-list"></div></article>
+          </div>
+          <article class="panel-card"><div class="panel-heading"><div><h2>Entradas recentes</h2><p class="muted">Registros individuais com horário, região estimada, rede e dispositivo.</p></div></div><div id="analyticsRecentEntries" class="analytics-recent-list"></div></article>
           <p class="muted analytics-updated" id="analyticsUpdatedAt">Aguardando sincronização.</p>
         </section>
         <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Área interna da equipe</span></footer>
