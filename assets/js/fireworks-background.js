@@ -27,8 +27,8 @@ function frame(now){
  if(!running)return;if(!lastTime)lastTime=now;
  var dt=Math.min(2,(now-lastTime)/16.67||1);lastTime=now;ctx.clearRect(0,0,width,height);
  var rapid=isLoadingScreen();
- var launchInterval=rapid?900:(width<600?2850:2350);
- var maxRockets=3;
+ var launchInterval=rapid?900:(width<600?3900:2850);
+ var maxRockets=width<600?2:3;
  if(now-lastLaunch>launchInterval&&rockets.length<maxRockets){launch(now,rapid);lastLaunch=now;}
  for(var i=rockets.length-1;i>=0;i--){
   var r=rockets[i];r.px=r.x;r.py=r.y;r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.035*dt;
