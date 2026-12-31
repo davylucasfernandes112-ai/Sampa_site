@@ -1,0 +1,23 @@
+name: JavaScript validation
+
+on:
+  push:
+    branches: [Botsampa]
+  pull_request:
+    branches: [Botsampa]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate JavaScript syntax
+        run: |
+          node --check assets/js/app.js
+          node --check assets/js/config.js
+          node --check assets/js/fireworks-background.js
