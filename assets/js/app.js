@@ -2919,7 +2919,7 @@
       if (detailId) detailId.textContent = String(profile.id || "--");
       if (detailJoined) {
         var detailDate = profile.staffSince ? new Date(profile.staffSince) : null;
-        detailJoined.textContent = detailDate && !Number.isNaN(detailDate.getTime()) ? detailDate.toLocaleDateString("pt-BR") : "Não informado";
+        detailJoined.textContent = detailDate && !Number.isNaN(detailDate.getTime()) ? detailDate.toLocaleDateString("pt-BR") : "Indisponível";
       }
       if (detailPermission) detailPermission.textContent = staffIsAuthority ? "Autoridade máxima" : (staffIsAdmin ? "Administração" : "Equipe Staff");
       renderFrequentPages();
