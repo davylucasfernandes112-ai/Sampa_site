@@ -2885,7 +2885,7 @@
       var role = byId("personalRoleLabel");
       var joined = byId("personalJoinedAt");
       var userIdLabel = byId("personalUserId");
-      if (userIdLabel) userIdLabel.textContent = "ID Discord: " + String(profile.id || "--");
+      if (userIdLabel) userIdLabel.textContent = "Cargo da equipe: " + String(profile.role || "Equipe Staff");
       if (displayName) displayName.textContent = String(profile.displayName || profile.username || "Integrante da equipe");
       if (role) role.textContent = String(profile.role || "Equipe Sampa");
       if (avatar) {
