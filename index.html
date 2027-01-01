@@ -122,7 +122,7 @@
                 <span class="welcome-kicker">CENTRAL DA STAFF</span>
                 <h2 id="personalDisplayName">Bem-vindo à sua central.</h2>
                 <p id="personalRoleLabel">Integrante da equipe</p>
-                <small id="personalUserId">ID Discord: --</small><small id="personalJoinedAt">Sua trajetória na Sampa</small>
+                <small id="personalUserId">ID Discord: --</small><small id="personalJoinedAt">No servidor desde --</small>
               </div>
             </div>
           </article>
@@ -137,7 +137,7 @@
             </div>
           </article>
 
-          <div class="section-title"><div><h2>Seu resumo</h2><p class="muted">Indicadores reais dos atendimentos registrados pelo Assistente Sampa.</p></div></div>
+          <div class="section-title"><div><h2>Seu resumo</h2><p class="muted">Indicadores reais dos atendimentos registrados pelo Assistente.</p></div></div>
           <div class="stats-grid personal-stats-grid">
             <article class="stat-card personal-stat-card"><div class="stat-top"><span>Tickets concluídos</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="m9 11 2 2 4-4"/></svg></span></div><strong id="personalClosedCount">--</strong><small>Total sob sua responsabilidade</small></article>
             <article class="stat-card personal-stat-card"><div class="stat-top"><span>Minha posição</span><span class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 21 4-3 4 3V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2z"/><path d="M9 9h6"/></svg></span></div><strong id="personalRankPosition">--</strong><small id="personalRankCaption">Ranking geral de atendimentos</small><small id="personalRankEvolution">Evolução da sua posição</small></article>
@@ -176,7 +176,7 @@
               <div class="announcement-feed dashboard-announcement-feed" id="dashboardAnnouncementFeed"><div class="empty-state compact"><strong>Carregando comunicados</strong><p>Consultando as publicações recentes da equipe.</p></div></div>
             </article>
             <article class="panel-card">
-              <div class="panel-heading"><div><h2>Sugestões para o bot</h2><p class="muted">Compartilhe ideias para melhorar o Assistente Sampa.</p></div></div>
+              <div class="panel-heading"><div><h2>Sugestões para o bot</h2><p class="muted">Compartilhe ideias para melhorar o Assistente.</p></div></div>
               <a class="button-primary personal-suggestion-link" href="#sugestoes" data-page-link="sugestoes">Enviar uma sugestão</a>
             </article>
           </div>
@@ -194,8 +194,9 @@
           <article class="panel-card profile-detail-card">
             <div class="profile-detail-identity"><img id="profileDetailAvatar" class="profile-detail-avatar" alt="Avatar do integrante"><div><h2 id="profileDetailName">Carregando perfil</h2><p id="profileDetailRole">Integrante da equipe</p><span class="profile-detail-status">Conta conectada pelo Discord</span></div></div>
             <div class="profile-detail-grid">
-              <div><span>ID Discord</span><strong id="profileDetailId">--</strong><button type="button" class="profile-copy-id" id="copyDiscordIdButton">Copiar ID</button></div>
-              <div><span>Na equipe desde</span><strong id="profileDetailJoined">--</strong></div>
+              <div><span>Cargo</span><strong id="profileDetailRoleValue">--</strong></div>
+              <div class="profile-id-card"><span>ID Discord</span><div class="profile-id-value"><strong id="profileDetailId">--</strong><button type="button" class="profile-copy-id" id="copyDiscordIdButton">Copiar ID</button></div></div>
+              <div><span>No servidor desde</span><strong id="profileDetailJoined">--</strong></div>
               <div><span>Nível de acesso</span><strong id="profileDetailPermission">Equipe Staff</strong></div>
               <div><span>Conta</span><strong>Discord autenticado</strong></div>
             </div>
@@ -257,7 +258,7 @@
 
         <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos oficiais publicados no canal da equipe, com acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
         <section class="page" id="page-sugestoes">
-          <div class="page-heading"><div><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias para melhorar o Assistente Sampa.</p></div></div>
+          <div class="page-heading"><div><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias para melhorar o Assistente.</p></div></div>
           <article class="panel-card">
             <div class="panel-heading"><div><h2>Enviar sugestão</h2><p class="muted">Sua identidade Discord será anexada automaticamente.</p></div></div>
             <form id="suggestionForm" class="portal-form">
@@ -348,7 +349,7 @@
         </div>
         <p class="muted analytics-updated" id="analyticsUpdatedAt">Aguardando sincronização.</p>
         </section>
-        <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Área interna da equipe</span></footer>
+        <footer class="footer"><span>ASSISTENTE</span><span>Central da Staff · Área interna da equipe</span></footer>
       </div>
     </main>
   </div>
