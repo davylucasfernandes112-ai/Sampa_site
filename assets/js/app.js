@@ -456,7 +456,7 @@
           var rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x);rect.setAttribute("y",value?y:top+plotH-2);rect.setAttribute("width",barW);rect.setAttribute("height",Math.max(2,barH));rect.setAttribute("rx",Math.min(5,barW/3));rect.setAttribute("class","analytics-svg-bar");
           var hit=document.createElementNS(ns,"rect");hit.setAttribute("x",left+index*slot);hit.setAttribute("y",top);hit.setAttribute("width",slot);hit.setAttribute("height",plotH+bottom);hit.setAttribute("fill","transparent");
           group.append(rect,hit);
-          var periodLabel=String(row.label||row.date||"Data indisponível");
+          var periodLabel=String(row.label||row.date||"Data indisponível")+(row.rangeLabel?" · "+row.rangeLabel:"");
           var title=document.createElementNS(ns,"title");title.textContent=periodLabel+" · "+value+" entradas · toque para detalhes";group.appendChild(title);
           var open=function(){openAnalyticsDayPopup(row,data.summary||{});};
           group.addEventListener("click",open);
@@ -574,7 +574,30 @@
     if(title)title.textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
     if(value)value.textContent=entries.toLocaleString("pt-BR");
     if(share)share.textContent=(total?((entries/total)*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"% das entradas do período";
-    if(raw)raw.textContent=row.granularity==="hour"?"Horário selecionado":row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Período semanal":"Período mensal";
+    if(raw)raw.textContent=row.granularity==="hour"?"Horário selecionado":row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Semana selecionada":"Período mensal";
+    var calendar=byId("analyticsWeekCalendar");
+    if(calendar){
+      calendar.replaceChildren();
+      calendar.hidden=row.granularity!=="week";
+      if(row.granularity==="week"){
+        var heading=document.createElement("strong");
+        heading.className="analytics-week-calendar-title";
+        heading.textContent="Escolha um dia desta semana";
+        calendar.appendChild(heading);
+        var grid=document.createElement("div");
+        grid.className="analytics-week-calendar-grid";
+        (Array.isArray(row.days)?row.days:[]).forEach(function(day){
+          var button=document.createElement("button");
+          button.type="button";
+          button.className="analytics-week-day";
+          button.innerHTML="<span>"+String(day.label||"").split("/")[0]+"</span><small>"+String(day.label||"").split("/")[1]+"</small><b>"+Number(day.entries||0).toLocaleString("pt-BR")+"</b>";
+          button.setAttribute("aria-label",String(day.label||day.date)+": "+Number(day.entries||0)+" entradas");
+          button.addEventListener("click",function(){openAnalyticsDayPopup(day,summary);});
+          grid.appendChild(button);
+        });
+        calendar.appendChild(grid);
+      }
+    }
     popup.hidden=false;
     popup.setAttribute("aria-hidden","false");
     var panel=popup.querySelector(".analytics-day-dialog");
