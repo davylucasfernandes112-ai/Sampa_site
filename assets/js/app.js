@@ -540,7 +540,7 @@
         var name=document.createElement("strong");name.textContent=entry.visitor||"Visitante anônimo";
         var location=document.createElement("span");location.textContent=[entry.region,entry.country].filter(Boolean).join(" · ")||"Localização indisponível";
         primary.append(name,location);
-        var meta=document.createElement("small");meta.textContent=[entry.networkType,entry.browser,entry.device,entry.os,analyticsPageLabel(entry.page),formatAnalyticsDate(entry.createdAt)].join(" · ");
+        var meta=document.createElement("small");meta.textContent=[Number(entry.entries||1).toLocaleString("pt-BR")+" acesso(s) no período",entry.networkType,entry.browser,entry.device,entry.os,analyticsPageLabel(entry.page),"último acesso "+formatAnalyticsDate(entry.createdAt)].join(" · ");
         row.append(primary,meta);recent.appendChild(row);
       });
       if(!recent.children.length)recent.textContent="Nenhuma entrada registrada neste período.";
