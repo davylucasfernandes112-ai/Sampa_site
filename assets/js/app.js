@@ -48,12 +48,17 @@
     if (!notice || !dismiss) return;
     try {
       if (window.localStorage.getItem("sampaAnalyticsNoticeSeen") === "true") return;
+      window.localStorage.setItem("sampaAnalyticsNoticeSeen", "true");
     } catch (_) {}
     notice.hidden = false;
+    window.setTimeout(function () {
+      notice.classList.add("is-leaving");
+      window.setTimeout(function () { notice.hidden = true; }, 180);
+    }, 2000);
     dismiss.addEventListener("click", function () {
-      try { window.localStorage.setItem("sampaAnalyticsNoticeSeen", "true"); } catch (_) {}
-      notice.hidden = true;
-    });
+      notice.classList.add("is-leaving");
+      window.setTimeout(function () { notice.hidden = true; }, 180);
+    }, { once: true });
   }
   initializeAnalyticsPrivacyNotice();
 
@@ -310,6 +315,8 @@
 
   var analyticsDays = 30;
   var analyticsRequestSequence = 0;
+  var analyticsAutoRefreshTimer = null;
+  var analyticsRequestInFlight = false;
   var analyticsSessionId = null;
   function getAnalyticsSessionId() {
     if (analyticsSessionId) return analyticsSessionId;
@@ -550,26 +557,51 @@
       ? date.toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",dateStyle:"short",timeStyle:"short"})
       : "indisponível";
   }
-  async function loadSiteAnalytics() {
+  async function loadSiteAnalytics(isAutomatic) {
     if(!staffApiConnected||!staffIsAuthority||staffUserId!=="1101690741694144693")return;
+    if(analyticsRequestInFlight)return;
+    analyticsRequestInFlight=true;
     var request=++analyticsRequestSequence;
-    var chart=byId("analyticsDailyChart");
+    var status=byId("analyticsSyncStatus");
+    var refresh=byId("analyticsRefresh");
+    if(status)status.textContent=isAutomatic?"Sincronizando automaticamente…":"Atualizando dados…";
+    if(refresh){refresh.disabled=true;refresh.setAttribute("aria-busy","true");}
     try{
       var data=await staffApiRequest("/api/v1/analytics/overview?days="+analyticsDays);
       if(request!==analyticsRequestSequence)return;
       renderSiteAnalytics(data);
+      if(status)status.textContent="Ao vivo · atualização automática a cada 15 segundos";
     }catch(error){
       if(request!==analyticsRequestSequence)return;
-      if(chart){
-        chart.replaceChildren();
-        chart.classList.add("is-message");
-        var message=document.createElement("p");
-        message.textContent="Não foi possível carregar as estatísticas: "+error.message;
-        chart.appendChild(message);
+      if(status)status.textContent="Falha na sincronização · nova tentativa em até 15 segundos";
+      console.error("[Central da Staff] Falha ao atualizar acessos:",error.message);
+      if(!isAutomatic)showActionToast("Falha ao carregar os acessos do site.",true);
+    }finally{
+      if(request===analyticsRequestSequence){
+        analyticsRequestInFlight=false;
+        if(refresh){refresh.disabled=false;refresh.removeAttribute("aria-busy");}
       }
-      showActionToast("Falha ao carregar os acessos do site.",true);
     }
   }
+  function stopAnalyticsAutoRefresh() {
+    if(analyticsAutoRefreshTimer!==null){
+      window.clearInterval(analyticsAutoRefreshTimer);
+      analyticsAutoRefreshTimer=null;
+    }
+  }
+  function startAnalyticsAutoRefresh() {
+    stopAnalyticsAutoRefresh();
+    if(!staffApiConnected||!staffIsAuthority||staffUserId!=="1101690741694144693")return;
+    loadSiteAnalytics(false);
+    analyticsAutoRefreshTimer=window.setInterval(function(){
+      var active=byId("page-authority-analytics");
+      if(active&&active.classList.contains("active")&&document.visibilityState==="visible")loadSiteAnalytics(true);
+    },15000);
+  }
+  document.addEventListener("visibilitychange",function(){
+    var active=byId("page-authority-analytics");
+    if(document.visibilityState==="visible"&&active&&active.classList.contains("active"))loadSiteAnalytics(true);
+  });
   function initializeAnalyticsControls() {
     all("[data-analytics-days]").forEach(function(button){
       button.addEventListener("click",function(){
@@ -582,7 +614,7 @@
       });
     });
     var refresh=byId("analyticsRefresh");
-    if(refresh)refresh.addEventListener("click",loadSiteAnalytics);
+    if(refresh)refresh.addEventListener("click",function(){loadSiteAnalytics(false);});
   }
   initializeAnalyticsControls();
 
@@ -613,7 +645,8 @@
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
     if (page.indexOf("authority-") === 0 && page !== "authority-analytics" && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
-    if (page === "authority-analytics" && staffApiConnected && staffIsAuthority && staffUserId === "1101690741694144693") loadSiteAnalytics();
+    if (page === "authority-analytics" && staffApiConnected && staffIsAuthority && staffUserId === "1101690741694144693") startAnalyticsAutoRefresh();
+    else stopAnalyticsAutoRefresh();
     trackSiteVisit(page);
     if (page === "tickets") {
       if (staffApiConnected) loadTicketRanking(false);
