@@ -334,6 +334,20 @@
     }
     return analyticsSessionId;
   }
+  var analyticsDeviceId = null;
+  function getAnalyticsDeviceId() {
+    if (analyticsDeviceId) return analyticsDeviceId;
+    try {
+      analyticsDeviceId = window.localStorage.getItem("sampaAnalyticsDevice");
+      if (!analyticsDeviceId) {
+        analyticsDeviceId = createAnalyticsEventId();
+        window.localStorage.setItem("sampaAnalyticsDevice", analyticsDeviceId);
+      }
+    } catch (_) {
+      analyticsDeviceId = createAnalyticsEventId();
+    }
+    return analyticsDeviceId;
+  }
   var analyticsInitialEntrySent = false;
   var analyticsQueueKey = "sampaAnalyticsPendingEvents";
   var analyticsFlushRunning = false;
@@ -384,7 +398,7 @@
       analyticsInitialEntrySent = true;
       events.push({ eventId: createAnalyticsEventId(), eventType: "entry", page: currentPage });
     }
-    var payload = { sessionId: getAnalyticsSessionId(), page: currentPage, events: events };
+    var payload = { sessionId: getAnalyticsSessionId(), deviceId: getAnalyticsDeviceId(), page: currentPage, events: events };
     var queue = readAnalyticsQueue();
     queue.push({ queueId: createAnalyticsEventId(), payload: payload });
     if (!writeAnalyticsQueue(queue)) {
