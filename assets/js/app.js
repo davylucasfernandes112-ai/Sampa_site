@@ -2904,12 +2904,14 @@
       var profileAvatarUrl = profile.avatar && /^https:\/\//i.test(profile.avatar) ? profile.avatar : "";
       var detailName = byId("profileDetailName");
       var detailRole = byId("profileDetailRole");
+      var detailRoleValue = byId("profileDetailRoleValue");
       var detailAvatar = byId("profileDetailAvatar");
       var detailId = byId("profileDetailId");
       var detailJoined = byId("profileDetailJoined");
       var detailPermission = byId("profileDetailPermission");
       if (detailName) detailName.textContent = profileNameText;
       if (detailRole) detailRole.textContent = profileRoleText;
+      if (detailRoleValue) detailRoleValue.textContent = profileRoleText;
       if (detailAvatar) {
         if (profileAvatarUrl) { detailAvatar.src = profileAvatarUrl; detailAvatar.hidden = false; }
         else { detailAvatar.removeAttribute("src"); detailAvatar.hidden = true; }
@@ -2925,7 +2927,7 @@
       if (joined) {
         var joinedDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
         joined.textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
-          ? "Na equipe desde " + joinedDate.toLocaleDateString("pt-BR")
+          ? "No servidor desde " + joinedDate.toLocaleDateString("pt-BR")
           : "Sua trajetória na Sampa";
       }
       function count(value) {
