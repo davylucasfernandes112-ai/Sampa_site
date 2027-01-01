@@ -313,7 +313,7 @@
     if (toggle) toggle.setAttribute("aria-expanded", "false");
   }
 
-  var analyticsDays = 30;
+  var analyticsPeriod = "daily";
   var analyticsRequestSequence = 0;
   var analyticsAutoRefreshTimer = null;
   var analyticsRequestInFlight = false;
@@ -558,7 +558,7 @@
     var updated=byId("analyticsUpdatedAt");
     if(updated)updated.textContent="Atualizado em "+formatAnalyticsDate(data.generatedAt);
     all("[data-analytics-days]").forEach(function(button){
-      var active=Number(button.getAttribute("data-analytics-days"))===analyticsDays;
+      var active=button.getAttribute("data-analytics-period")===analyticsPeriod;
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
     });
   }
@@ -624,7 +624,7 @@
     if(status)status.textContent=isAutomatic?"Sincronizando automaticamente…":"Atualizando dados…";
     if(refresh){refresh.disabled=true;refresh.setAttribute("aria-busy","true");}
     try{
-      var data=await staffApiRequest("/api/v1/analytics/overview?days="+analyticsDays);
+      var data=await staffApiRequest("/api/v1/analytics/overview?period="+analyticsPeriod);
       if(request!==analyticsRequestSequence)return;
       renderSiteAnalytics(data);
       if(status)status.textContent="Ao vivo · atualização automática a cada 15 segundos";
@@ -667,9 +667,9 @@
   function initializeAnalyticsControls() {
     all("[data-analytics-days]").forEach(function(button){
       button.addEventListener("click",function(){
-        var days=Number(button.getAttribute("data-analytics-days"));
-        if([7,30,90,180].indexOf(days)<0||days===analyticsDays)return;
-        analyticsDays=days;
+        var period=button.getAttribute("data-analytics-period");
+        if(["daily","weekly","monthly","annual","general"].indexOf(period)<0||period===analyticsPeriod)return;
+        analyticsPeriod=period;
         var chart=byId("analyticsDailyChart");
         if(chart){chart.replaceChildren();chart.classList.add("is-message");var loading=document.createElement("p");loading.textContent="Atualizando período...";chart.appendChild(loading);}
         loadSiteAnalytics();
