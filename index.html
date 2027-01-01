@@ -316,7 +316,7 @@
             <article class="stat-card"><div class="stat-top"><span>Membros identificados</span></div><strong id="analyticsVisitors">--</strong><small>Contas Discord distintas</small></article>
             <article class="stat-card"><div class="stat-top"><span>Entradas anônimas</span></div><strong id="analyticsAnonymous">--</strong><small>Sem login Discord associado</small></article>
           </div>
-          <article class="panel-card analytics-chart-panel"><div class="panel-heading"><div><h2>Entradas ao longo do tempo</h2><p class="muted">Gráfico de linhas por dia, no horário de Brasília.</p></div></div><div class="analytics-line-wrap"><svg id="analyticsEntryLineChart" viewBox="0 0 720 250" role="img" aria-label="Gráfico de linhas com entradas diárias"></svg></div></article>
+          <article class="panel-card analytics-chart-panel"><div class="panel-heading"><div><h2>Entradas ao longo do tempo</h2><p class="muted">Gráfico de barras diário. Selecione uma barra para abrir os detalhes da data.</p></div></div><div class="analytics-line-wrap analytics-bar-wrap"><svg id="analyticsEntryBarChart" viewBox="0 0 720 270" role="group" aria-label="Gráfico de barras interativo com entradas diárias"></svg></div></article>
           <div class="analytics-two-column">
             <article class="panel-card"><div class="panel-heading"><div><h2>Países estimados</h2><p class="muted">Distribuição geográfica aproximada.</p></div></div><div class="analytics-donut-layout"><div id="analyticsCountryDonut" class="analytics-donut-chart"><span class="analytics-donut-center">0</span></div><div id="analyticsCountryLegend" class="analytics-donut-legend"></div></div></article>
             <article class="panel-card"><div class="panel-heading"><div><h2>Tipo de rede</h2><p class="muted">VPN, proxy/Tor, rede corporativa e outras classificações disponíveis.</p></div></div><div id="analyticsNetworkList" class="analytics-list"></div></article>
@@ -330,7 +330,21 @@
             <article class="panel-card"><div class="panel-heading"><div><h2>Quem entrou</h2><p class="muted">Somente integrantes identificados pelo login Discord.</p></div></div><div id="analyticsVisitorsList" class="analytics-list"></div></article>
           </div>
           <article class="panel-card"><div class="panel-heading"><div><h2>Entradas recentes</h2><p class="muted">Registros individuais com horário, região estimada, rede e dispositivo.</p></div></div><div id="analyticsRecentEntries" class="analytics-recent-list"></div></article>
-          <p class="muted analytics-updated" id="analyticsUpdatedAt">Aguardando sincronização.</p>
+          <div class="analytics-day-backdrop" id="analyticsDayPopup" hidden aria-hidden="true">
+          <section class="analytics-day-dialog" role="dialog" aria-modal="false" aria-labelledby="analyticsDayPopupTitle">
+            <header class="analytics-day-dialog-header" id="analyticsDayPopupHeader">
+              <div><span>DETALHES DO DIA</span><h3 id="analyticsDayPopupTitle">Data selecionada</h3></div>
+              <button type="button" id="analyticsDayPopupClose" aria-label="Fechar detalhes">×</button>
+            </header>
+            <div class="analytics-day-dialog-content">
+              <div class="analytics-day-metric"><strong id="analyticsDayPopupEntries">0</strong><span>entradas registradas</span></div>
+              <p id="analyticsDayPopupShare">0% das entradas do período</p>
+              <small>Data: <span id="analyticsDayPopupDate"></span> · Horário de Brasília</small>
+              <p class="analytics-day-hint">Arraste pelo cabeçalho para mover. Redimensione pelo canto inferior.</p>
+            </div>
+          </section>
+        </div>
+        <p class="muted analytics-updated" id="analyticsUpdatedAt">Aguardando sincronização.</p>
         </section>
         <footer class="footer"><span>ASSISTENTE SAMPA</span><span>Central da Staff · Área interna da equipe</span></footer>
       </div>
@@ -350,7 +364,7 @@
     </section>
   </div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=staff-analytics07" defer></script>
+  <script src="assets/js/app.js?v=staff-analytics08" defer></script>
   <script src="assets/js/fireworks-background.js?v=fireworks-bg06" defer></script>
 </body>
 </html>
