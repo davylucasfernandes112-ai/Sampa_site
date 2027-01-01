@@ -304,10 +304,11 @@
           <div class="page-heading"><div><p class="eyebrow">PAINEL PRIVADO · AUTORIDADE MÁXIMA</p><h1>Acessos do site</h1><p class="muted">Monitoramento de visitas, navegação e dispositivos.</p><p class="analytics-sync-status" id="analyticsSyncStatus" role="status">Preparando sincronização automática…</p></div><button class="secondary-action analytics-refresh-button" id="analyticsRefresh" type="button"><span aria-hidden="true">↻</span> Atualizar agora</button></div>
           <div class="analytics-privacy-note"><strong>Privacidade e precisão</strong><span>O IP bruto não é salvo no banco do site. Quando habilitada, a análise envia o endereço IP ao serviço externo IPWho.org para estimar país, região e sinais de VPN/Tor. Os registros ficam disponíveis por até 180 dias. A localização é aproximada e a classificação de rede pode falhar.</span><small id="analyticsGeoStatus">Verificando configuração da análise de rede...</small></div>
           <div class="period-switch analytics-period-switch" role="group" aria-label="Período das estatísticas">
-            <button class="period-button active" type="button" data-analytics-days="7">7 dias</button>
-            <button class="period-button" type="button" data-analytics-days="30">30 dias</button>
-            <button class="period-button" type="button" data-analytics-days="90">90 dias</button>
-            <button class="period-button" type="button" data-analytics-days="180">180 dias</button>
+            <button class="period-button active" type="button" data-analytics-period="daily" aria-pressed="true">Diário</button>
+            <button class="period-button" type="button" data-analytics-period="weekly" aria-pressed="false">Semanal</button>
+            <button class="period-button" type="button" data-analytics-period="monthly" aria-pressed="false">Mensal</button>
+            <button class="period-button" type="button" data-analytics-period="annual" aria-pressed="false">Anual</button>
+            <button class="period-button" type="button" data-analytics-period="general" aria-pressed="false">Geral</button>
           </div>
           <div class="stats-grid analytics-stats-grid">
             <article class="stat-card"><div class="stat-top"><span>Entradas no site</span></div><strong id="analyticsEntries">--</strong><small>Cada carregamento inicial do site</small></article>
