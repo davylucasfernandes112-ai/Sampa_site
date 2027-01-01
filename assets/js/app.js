@@ -604,7 +604,7 @@
     popup.hidden=false;
     popup.setAttribute("aria-hidden","false");
     var panel=popup.querySelector(".analytics-day-dialog");
-    if(panel){panel.style.left="";panel.style.top="";panel.style.width="";panel.style.height="";}
+    if(panel){panel.style.left="";panel.style.top="";panel.style.right="";panel.style.bottom="";panel.style.width="";panel.style.height="";panel.style.transform="";}
   }
   function initializeAnalyticsDayPopup() {
     var popup=byId("analyticsDayPopup"),panel=popup&&popup.querySelector(".analytics-day-dialog");
