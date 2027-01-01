@@ -428,10 +428,10 @@
       ? "Análise de país/região e rede configurada. A precisão depende do provedor e do IP recebido pelo servidor."
       : "Análise geográfica ainda não ativada. Configure IPWHO_API_KEY nas variáveis da hospedagem para estimar país, região e VPN/Tor.";
     var rows = Array.isArray(data.daily) ? data.daily : [];
-    var svg = byId("analyticsEntryLineChart");
+    var svg = byId("analyticsEntryBarChart");
     if (svg) {
-      while(svg.firstChild)svg.removeChild(svg.firstChild);
-      var ns="http://www.w3.org/2000/svg",width=720,height=250,left=42,right=18,top=24,bottom=42;
+      svg.replaceChildren();
+      var ns="http://www.w3.org/2000/svg",width=720,height=270,left=42,right=18,top=22,bottom=48;
       var values=rows.map(function(row){return Number(row.entries)||0;});
       var max=Math.max(1,...values),plotW=width-left-right,plotH=height-top-bottom;
       [0,.25,.5,.75,1].forEach(function(step){
@@ -439,26 +439,27 @@
         line.setAttribute("x1",left);line.setAttribute("x2",width-right);
         line.setAttribute("y1",y);line.setAttribute("y2",y);line.setAttribute("class","analytics-svg-grid");
         svg.appendChild(line);
+        var tick=document.createElementNS(ns,"text");tick.setAttribute("x",left-9);tick.setAttribute("y",y+3);tick.setAttribute("text-anchor","end");tick.setAttribute("class","analytics-svg-label");tick.textContent=Math.round(max*(1-step)).toLocaleString("pt-BR");svg.appendChild(tick);
       });
       if(rows.length){
-        var points=values.map(function(value,index){
-          return {x:left+(rows.length===1?plotW/2:index/(rows.length-1)*plotW),y:top+plotH-(value/max*plotH),value:value,row:rows[index]};
+        var slot=plotW/rows.length,barW=Math.max(3,Math.min(30,slot*.66));
+        rows.forEach(function(row,index){
+          var value=Number(row.entries)||0,x=left+index*slot+(slot-barW)/2,barH=value/max*plotH,y=top+plotH-barH;
+          var group=document.createElementNS(ns,"g");group.setAttribute("class","analytics-bar-group");group.setAttribute("role","button");group.setAttribute("tabindex","0");group.setAttribute("aria-label",String(row.date||"")+"; "+value+" entradas");
+          var rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x);rect.setAttribute("y",value?y:top+plotH-2);rect.setAttribute("width",barW);rect.setAttribute("height",Math.max(2,barH));rect.setAttribute("rx",Math.min(5,barW/3));rect.setAttribute("class","analytics-svg-bar");
+          var hit=document.createElementNS(ns,"rect");hit.setAttribute("x",left+index*slot);hit.setAttribute("y",top);hit.setAttribute("width",slot);hit.setAttribute("height",plotH+bottom);hit.setAttribute("fill","transparent");
+          group.append(rect,hit);
+          var title=document.createElementNS(ns,"title");title.textContent=String(row.date||"")+" · "+value+" entradas · toque para detalhes";group.appendChild(title);
+          var open=function(){openAnalyticsDayPopup(row,data.summary||{});};
+          group.addEventListener("click",open);
+          group.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+          svg.appendChild(group);
+          var label=document.createElementNS(ns,"text");label.setAttribute("x",left+index*slot+slot/2);label.setAttribute("y",height-15);label.setAttribute("text-anchor","middle");label.setAttribute("class","analytics-svg-label");
+          var date=new Date(String(row.date||"")+"T12:00:00-03:00");
+          label.textContent=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+          svg.appendChild(label);
         });
-        var path=document.createElementNS(ns,"path");
-        path.setAttribute("d",points.map(function(point,index){return (index?"L":"M")+point.x.toFixed(1)+" "+point.y.toFixed(1);}).join(" "));
-        path.setAttribute("class","analytics-svg-line");svg.appendChild(path);
-        points.forEach(function(point,index){
-          var dot=document.createElementNS(ns,"circle");dot.setAttribute("cx",point.x);dot.setAttribute("cy",point.y);dot.setAttribute("r","4");dot.setAttribute("class","analytics-svg-point");
-          dot.appendChild(document.createElementNS(ns,"title")).textContent=String(point.row.date||"")+" · "+point.value+" entradas";
-          svg.appendChild(dot);
-          if(index===0||index===points.length-1||index%Math.max(1,Math.ceil(points.length/8))===0){
-            var label=document.createElementNS(ns,"text");label.setAttribute("x",point.x);label.setAttribute("y",height-13);label.setAttribute("text-anchor","middle");label.setAttribute("class","analytics-svg-label");
-            var date=new Date(String(point.row.date||"")+"T12:00:00-03:00");
-            label.textContent=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-            svg.appendChild(label);
-          }
-        });
-      } else {
+      }else{
         var empty=document.createElementNS(ns,"text");empty.setAttribute("x",width/2);empty.setAttribute("y",height/2);empty.setAttribute("text-anchor","middle");empty.setAttribute("class","analytics-svg-label");empty.textContent="Sem entradas no período";svg.appendChild(empty);
       }
     }
@@ -552,6 +553,49 @@
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
     });
   }
+  function openAnalyticsDayPopup(row,summary) {
+    var popup=byId("analyticsDayPopup");
+    if(!popup)return;
+    var date=new Date(String(row.date||"")+"T12:00:00-03:00");
+    var entries=Number(row.entries)||0,total=Number(summary.entries)||0;
+    var dateLabel=Number.isNaN(date.getTime())?String(row.date||"Data indisponível"):date.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    var title=byId("analyticsDayPopupTitle"),value=byId("analyticsDayPopupEntries"),share=byId("analyticsDayPopupShare"),raw=byId("analyticsDayPopupDate");
+    if(title)title.textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
+    if(value)value.textContent=entries.toLocaleString("pt-BR");
+    if(share)share.textContent=(total?((entries/total)*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"% das entradas do período";
+    if(raw)raw.textContent=String(row.date||"");
+    popup.hidden=false;
+    popup.setAttribute("aria-hidden","false");
+    var panel=popup.querySelector(".analytics-day-dialog");
+    if(panel){panel.style.left="";panel.style.top="";panel.style.width="";panel.style.height="";}
+  }
+  function initializeAnalyticsDayPopup() {
+    var popup=byId("analyticsDayPopup"),panel=popup&&popup.querySelector(".analytics-day-dialog");
+    var close=byId("analyticsDayPopupClose"),handle=byId("analyticsDayPopupHeader");
+    if(!popup||!panel||!close||!handle)return;
+    function hide(){popup.hidden=true;popup.setAttribute("aria-hidden","true");}
+    close.addEventListener("click",hide);
+    popup.addEventListener("click",function(event){if(event.target===popup)hide();});
+    document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!popup.hidden)hide();});
+    var drag=null;
+    handle.addEventListener("pointerdown",function(event){
+      if(event.target===close||event.button!==0)return;
+      var rect=panel.getBoundingClientRect();
+      drag={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
+      panel.style.left=rect.left+"px";panel.style.top=rect.top+"px";panel.style.transform="none";
+      handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener("pointermove",function(event){
+      if(!drag)return;
+      var maxLeft=Math.max(0,window.innerWidth-panel.offsetWidth),maxTop=Math.max(0,window.innerHeight-70);
+      panel.style.left=Math.max(0,Math.min(maxLeft,drag.left+event.clientX-drag.x))+"px";
+      panel.style.top=Math.max(0,Math.min(maxTop,drag.top+event.clientY-drag.y))+"px";
+    });
+    function stop(){drag=null;}
+    handle.addEventListener("pointerup",stop);handle.addEventListener("pointercancel",stop);
+  }
+  initializeAnalyticsDayPopup();
+
   function formatAnalyticsDate(value) {
     var date=value?new Date(value):null;
     return date&&!Number.isNaN(date.getTime())
