@@ -1268,11 +1268,11 @@
     var connectionTitle = byId("connectionTitle");
     var connectionDescription = byId("connectionDescription");
     if (connectionTitle) connectionTitle.textContent = "Versão beta";
-    if (connectionDescription) connectionDescription.textContent = connected ? "Conectado ao Assistente Sampa" : "Recursos em implantação";
+    if (connectionDescription) connectionDescription.textContent = connected ? "Conectado ao Assistente" : "Recursos em implantação";
     if (!button) return;
     button.disabled = !API_BASE_URL;
     button.textContent = connected ? displayName : (API_BASE_URL ? "Entrar com Discord" : "API indisponível");
-    button.title = connected ? "Abrir opções da conta" : (API_BASE_URL ? "Entrar usando sua conta Discord" : "Aguardando a URL pública da API do Assistente Sampa");
+    button.title = connected ? "Abrir opções da conta" : (API_BASE_URL ? "Entrar usando sua conta Discord" : "Aguardando a URL pública da API do Assistente");
     button.classList.toggle("connected", connected);
     button.setAttribute("aria-expanded", "false");
   }
@@ -2166,7 +2166,7 @@
       drawLineChart(targetPeriod);
       var lineNote = byId("lineChartFootnote");
       if (lineNote) lineNote.textContent = timeline.length
-        ? "Dados reais sincronizados com o Assistente Sampa."
+        ? "Dados reais sincronizados com o Assistente."
         : "Não há dados de evolução disponíveis para este período.";
     }
     var colors = {
