@@ -610,47 +610,63 @@
     var popup=byId("analyticsDayPopup"),panel=popup&&popup.querySelector(".analytics-day-dialog");
     var close=byId("analyticsDayPopupClose"),handle=byId("analyticsDayPopupHeader");
     if(!popup||!panel||!close||!handle)return;
-    function hide(){popup.hidden=true;popup.setAttribute("aria-hidden","true");drag=null;}
-    close.addEventListener("click",hide);
+    var drag=null;
+    function hide(){drag=null;popup.hidden=true;popup.setAttribute("aria-hidden","true");}
+    close.addEventListener("click",function(event){event.stopPropagation();hide();});
+    panel.addEventListener("click",function(event){event.stopPropagation();});
     popup.addEventListener("click",function(event){if(event.target===popup)hide();});
     document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!popup.hidden)hide();});
 
-    // O arraste é acompanhado no documento, não apenas no cabeçalho.
-    // Assim o movimento não para quando o ponteiro sai da área do título.
-    var drag=null;
-    handle.addEventListener("pointerdown",function(event){
-      if(event.button!==0||event.target.closest("button,a,input,textarea,select"))return;
+    function placeAt(x,y){
+      if(!drag)return;
+      var width=document.documentElement.clientWidth;
+      var height=document.documentElement.clientHeight;
+      var maxLeft=Math.max(8,width-panel.offsetWidth-8);
+      var maxTop=Math.max(8,height-panel.offsetHeight-8);
+      panel.style.left=Math.max(8,Math.min(maxLeft,drag.left+x-drag.x))+"px";
+      panel.style.top=Math.max(8,Math.min(maxTop,drag.top+y-drag.y))+"px";
+    }
+    function begin(x,y,id){
       var rect=panel.getBoundingClientRect();
-      drag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top};
-      panel.style.left=rect.left+"px";
-      panel.style.top=rect.top+"px";
-      panel.style.right="auto";
-      panel.style.bottom="auto";
-      panel.style.transform="none";
-      if(handle.setPointerCapture)handle.setPointerCapture(event.pointerId);
+      drag={x:x,y:y,left:Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-panel.offsetWidth-8)),top:Math.max(8,Math.min(rect.top,document.documentElement.clientHeight-panel.offsetHeight-8)),id:id};
+      panel.style.left=drag.left+"px";panel.style.top=drag.top+"px";
+      panel.style.right="auto";panel.style.bottom="auto";panel.style.transform="none";
+    }
+    function stop(){drag=null;}
+
+    // Mouse/pen
+    handle.addEventListener("pointerdown",function(event){
+      if(event.pointerType==="touch"||event.button!==0||event.target.closest("button,a,input,textarea,select"))return;
+      begin(event.clientX,event.clientY,event.pointerId);
       event.preventDefault();
     });
     document.addEventListener("pointermove",function(event){
-      if(!drag||event.pointerId!==drag.pointerId)return;
-      var viewport=window.visualViewport;
-      var viewWidth=viewport?viewport.width:document.documentElement.clientWidth;
-      var viewHeight=viewport?viewport.height:document.documentElement.clientHeight;
-      var maxLeft=Math.max(0,viewWidth-panel.offsetWidth);
-      var maxTop=Math.max(0,viewHeight-panel.offsetHeight);
-      var nextLeft=drag.left+(event.clientX-drag.startX);
-      var nextTop=drag.top+(event.clientY-drag.startY);
-      panel.style.left=Math.max(0,Math.min(maxLeft,nextLeft))+"px";
-      panel.style.top=Math.max(0,Math.min(maxTop,nextTop))+"px";
+      if(!drag||event.pointerId!==drag.id)return;
+      placeAt(event.clientX,event.clientY);
       event.preventDefault();
     },{passive:false});
-    function stop(event){
-      if(!drag||(event&&event.pointerId!==drag.pointerId))return;
-      if(handle.hasPointerCapture&&handle.hasPointerCapture(drag.pointerId))handle.releasePointerCapture(drag.pointerId);
-      drag=null;
-    }
-    document.addEventListener("pointerup",stop);
-    document.addEventListener("pointercancel",stop);
-    window.addEventListener("blur",function(){stop();});
+    document.addEventListener("pointerup",function(event){if(drag&&event.pointerId===drag.id)stop();});
+    document.addEventListener("pointercancel",function(event){if(drag&&event.pointerId===drag.id)stop();});
+
+    // Touch: use dedicated touch events to avoid Android pointer-capture quirks.
+    handle.addEventListener("touchstart",function(event){
+      if(!event.touches.length||event.target.closest("button,a,input,textarea,select"))return;
+      var touch=event.touches[0];begin(touch.clientX,touch.clientY,touch.identifier);
+      event.preventDefault();
+    },{passive:false});
+    document.addEventListener("touchmove",function(event){
+      if(!drag)return;
+      for(var i=0;i<event.changedTouches.length;i++){
+        var touch=event.changedTouches[i];
+        if(touch.identifier===drag.id){placeAt(touch.clientX,touch.clientY);event.preventDefault();break;}
+      }
+    },{passive:false});
+    document.addEventListener("touchend",function(event){
+      if(!drag)return;
+      for(var i=0;i<event.changedTouches.length;i++)if(event.changedTouches[i].identifier===drag.id){stop();break;}
+    });
+    document.addEventListener("touchcancel",stop);
+    window.addEventListener("blur",stop);
   }
   initializeAnalyticsDayPopup();
 
