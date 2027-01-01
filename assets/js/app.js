@@ -2918,17 +2918,17 @@
       }
       if (detailId) detailId.textContent = String(profile.id || "--");
       if (detailJoined) {
-        var detailDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
+        var detailDate = profile.staffSince ? new Date(profile.staffSince) : null;
         detailJoined.textContent = detailDate && !Number.isNaN(detailDate.getTime()) ? detailDate.toLocaleDateString("pt-BR") : "Não informado";
       }
       if (detailPermission) detailPermission.textContent = staffIsAuthority ? "Autoridade máxima" : (staffIsAdmin ? "Administração" : "Equipe Staff");
       renderFrequentPages();
 
       if (joined) {
-        var joinedDate = profile.joinedAt ? new Date(profile.joinedAt) : null;
+        var joinedDate = profile.staffSince ? new Date(profile.staffSince) : null;
         joined.textContent = joinedDate && !Number.isNaN(joinedDate.getTime())
-          ? "No servidor desde " + joinedDate.toLocaleDateString("pt-BR")
-          : "Sua trajetória na Sampa";
+          ? "Na equipe desde " + joinedDate.toLocaleDateString("pt-BR")
+          : "Data de entrada na equipe não registrada";
       }
       function count(value) {
         var number = Number(value);
