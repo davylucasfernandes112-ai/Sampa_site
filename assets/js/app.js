@@ -617,24 +617,25 @@
     popup.addEventListener("click",function(event){if(event.target===popup)hide();});
     document.addEventListener("keydown",function(event){if(event.key==="Escape"&&!popup.hidden)hide();});
 
-    function placeAt(x,y){
-      if(!drag)return;
-      var width=document.documentElement.clientWidth;
-      var height=document.documentElement.clientHeight;
-      var maxLeft=Math.max(8,width-panel.offsetWidth-8);
-      var maxTop=Math.max(8,height-panel.offsetHeight-8);
-      panel.style.left=Math.max(8,Math.min(maxLeft,drag.left+x-drag.x))+"px";
-      panel.style.top=Math.max(8,Math.min(maxTop,drag.top+y-drag.y))+"px";
-    }
+    // Mantém o painel ancorado no centro e desloca apenas pela diferença do gesto.
+    // Isso evita recalcular left/top ao remover o translate(-50%, -50%), causa comum do salto.
     function begin(x,y,id){
       var rect=panel.getBoundingClientRect();
-      drag={x:x,y:y,left:Math.max(8,Math.min(rect.left,document.documentElement.clientWidth-panel.offsetWidth-8)),top:Math.max(8,Math.min(rect.top,document.documentElement.clientHeight-panel.offsetHeight-8)),id:id};
-      panel.style.left=drag.left+"px";panel.style.top=drag.top+"px";
-      panel.style.right="auto";panel.style.bottom="auto";panel.style.transform="none";
+      drag={x:x,y:y,left:rect.left,top:rect.top,width:rect.width,height:rect.height,id:id};
+      panel.style.left="50%";panel.style.top="50%";
+      panel.style.right="auto";panel.style.bottom="auto";
+      panel.style.transform="translate(-50%, -50%)";
+    }
+    function placeAt(x,y){
+      if(!drag)return;
+      var dx=x-drag.x,dy=y-drag.y;
+      var width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+      dx=Math.max(8-drag.left,Math.min(width-8-drag.left-drag.width,dx));
+      dy=Math.max(8-drag.top,Math.min(height-8-drag.top-drag.height,dy));
+      panel.style.transform="translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
     }
     function stop(){drag=null;}
 
-    // Mouse/pen
     handle.addEventListener("pointerdown",function(event){
       if(event.pointerType==="touch"||event.button!==0||event.target.closest("button,a,input,textarea,select"))return;
       begin(event.clientX,event.clientY,event.pointerId);
@@ -642,13 +643,11 @@
     });
     document.addEventListener("pointermove",function(event){
       if(!drag||event.pointerId!==drag.id)return;
-      placeAt(event.clientX,event.clientY);
-      event.preventDefault();
+      placeAt(event.clientX,event.clientY);event.preventDefault();
     },{passive:false});
     document.addEventListener("pointerup",function(event){if(drag&&event.pointerId===drag.id)stop();});
     document.addEventListener("pointercancel",function(event){if(drag&&event.pointerId===drag.id)stop();});
 
-    // Touch: use dedicated touch events to avoid Android pointer-capture quirks.
     handle.addEventListener("touchstart",function(event){
       if(!event.touches.length||event.target.closest("button,a,input,textarea,select"))return;
       var touch=event.touches[0];begin(touch.clientX,touch.clientY,touch.identifier);
