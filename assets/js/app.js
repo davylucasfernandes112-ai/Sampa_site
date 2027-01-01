@@ -431,8 +431,8 @@
     var chartTitle = byId("analyticsChartTitle");
     var chartDescription = byId("analyticsChartDescription");
     var chartMode = data.period || analyticsPeriod;
-    var chartTitles={daily:"Entradas de hoje por hora",weekly:"Entradas desta semana por dia",monthly:"Entradas deste mês por semana",annual:"Entradas deste ano por mês",general:"Histórico geral por mês"};
-    var chartDescriptions={daily:"24 intervalos horários. Selecione uma barra para ver os detalhes.",weekly:"Uma barra por dia da semana. Selecione uma barra para ver os detalhes.",monthly:"Uma barra por semana do mês. Toque em uma semana para abrir o mini calendário e escolher um dia.",annual:"Uma barra por mês do ano. Selecione uma barra para ver os detalhes.",general:"Histórico disponível agrupado por mês. Selecione uma barra para ver os detalhes."};
+    var chartTitles={daily:"Acessos únicos de hoje por hora",weekly:"Acessos únicos desta semana por dia",monthly:"Acessos únicos deste mês por semana",annual:"Acessos únicos deste ano por mês",general:"Histórico geral por mês"};
+    var chartDescriptions={daily:"24 intervalos horários. Selecione uma barra para ver os detalhes.",weekly:"Uma barra por dia da semana. Selecione uma barra para ver os detalhes.",monthly:"Uma barra por semana do mês. Toque em uma semana para abrir o mini calendário e escolher um dia.",annual:"Uma barra por mês do ano. Selecione uma barra para ver os detalhes.",general:"Histórico de acessos únicos agrupado por mês. Selecione uma barra para ver os detalhes."};
     if (chartTitle) chartTitle.textContent = chartTitles[chartMode] || chartTitles.daily;
     if (chartDescription) chartDescription.textContent = chartDescriptions[chartMode] || chartDescriptions.daily;
     var svg = byId("analyticsEntryBarChart");
@@ -457,7 +457,7 @@
           var hit=document.createElementNS(ns,"rect");hit.setAttribute("x",left+index*slot);hit.setAttribute("y",top);hit.setAttribute("width",slot);hit.setAttribute("height",plotH+bottom);hit.setAttribute("fill","transparent");
           group.append(rect,hit);
           var periodLabel=String(row.label||row.date||"Data indisponível")+(row.rangeLabel?" · "+row.rangeLabel:"");
-          var title=document.createElementNS(ns,"title");title.textContent=periodLabel+" · "+value+" entradas · toque para detalhes";group.appendChild(title);
+          var title=document.createElementNS(ns,"title");title.textContent=periodLabel+" · "+value+" acessos únicos · toque para detalhes";group.appendChild(title);
           var open=function(){openAnalyticsDayPopup(row,data.summary||{});};
           group.addEventListener("click",open);
           group.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
