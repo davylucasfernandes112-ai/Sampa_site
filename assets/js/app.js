@@ -574,7 +574,7 @@
     if(title)title.textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
     if(value)value.textContent=entries.toLocaleString("pt-BR");
     if(share)share.textContent=(total?((entries/total)*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"% das entradas do período";
-    if(raw)raw.textContent=row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Período semanal":"Período mensal";
+    if(raw)raw.textContent=row.granularity==="hour"?"Horário selecionado":row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Período semanal":"Período mensal";
     popup.hidden=false;
     popup.setAttribute("aria-hidden","false");
     var panel=popup.querySelector(".analytics-day-dialog");
