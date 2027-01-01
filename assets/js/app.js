@@ -2887,7 +2887,7 @@
       var userIdLabel = byId("personalUserId");
       if (userIdLabel) userIdLabel.textContent = "Cargo da equipe: " + String(profile.role || "Equipe Staff");
       if (displayName) displayName.textContent = String(profile.displayName || profile.username || "Integrante da equipe");
-      if (role) role.textContent = String(profile.role || "Equipe Sampa");
+      if (role) role.textContent = String(profile.team || "Equipe Staff");
       if (avatar) {
         if (profile.avatar && /^https:\/\//i.test(profile.avatar)) {
           avatar.src = profile.avatar;
