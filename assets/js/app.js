@@ -431,8 +431,8 @@
     var chartTitle = byId("analyticsChartTitle");
     var chartDescription = byId("analyticsChartDescription");
     var chartMode = data.period || analyticsPeriod;
-    var chartTitles={daily:"Entradas de hoje por hora",weekly:"Entradas desta semana por dia",monthly:"Entradas deste mês por dia",annual:"Entradas deste ano por mês",general:"Histórico geral por mês"};
-    var chartDescriptions={daily:"24 intervalos horários, sem datas espremidas. Selecione uma barra para ver os detalhes.",weekly:"Uma barra por dia da semana. Selecione uma barra para ver os detalhes.",monthly:"Uma barra por dia do mês. Selecione uma barra para ver os detalhes.",annual:"Uma barra por mês do ano. Selecione uma barra para ver os detalhes.",general:"Histórico disponível agrupado por mês. Selecione uma barra para ver os detalhes."};
+    var chartTitles={daily:"Entradas de hoje por hora",weekly:"Entradas desta semana por dia",monthly:"Entradas deste mês por semana",annual:"Entradas deste ano por mês",general:"Histórico geral por mês"};
+    var chartDescriptions={daily:"24 intervalos horários. Selecione uma barra para ver os detalhes.",weekly:"Uma barra por dia da semana. Selecione uma barra para ver os detalhes.",monthly:"Uma barra por semana do mês. Toque em uma semana para abrir o mini calendário e escolher um dia.",annual:"Uma barra por mês do ano. Selecione uma barra para ver os detalhes.",general:"Histórico disponível agrupado por mês. Selecione uma barra para ver os detalhes."};
     if (chartTitle) chartTitle.textContent = chartTitles[chartMode] || chartTitles.daily;
     if (chartDescription) chartDescription.textContent = chartDescriptions[chartMode] || chartDescriptions.daily;
     var svg = byId("analyticsEntryBarChart");
@@ -590,7 +590,10 @@
           var button=document.createElement("button");
           button.type="button";
           button.className="analytics-week-day";
-          button.innerHTML="<span>"+String(day.label||"").split("/")[0]+"</span><small>"+String(day.label||"").split("/")[1]+"</small><b>"+Number(day.entries||0).toLocaleString("pt-BR")+"</b>";
+          var dayNumber=document.createElement("span");dayNumber.textContent=String(day.label||"").split("/")[0];
+          var monthNumber=document.createElement("small");monthNumber.textContent=String(day.label||"").split("/")[1]||"";
+          var dayCount=document.createElement("b");dayCount.textContent=Number(day.entries||0).toLocaleString("pt-BR");
+          button.append(dayNumber,monthNumber,dayCount);
           button.setAttribute("aria-label",String(day.label||day.date)+": "+Number(day.entries||0)+" entradas");
           button.addEventListener("click",function(){openAnalyticsDayPopup(day,summary);});
           grid.appendChild(button);
