@@ -556,7 +556,7 @@
     }
     var updated=byId("analyticsUpdatedAt");
     if(updated)updated.textContent="Atualizado em "+formatAnalyticsDate(data.generatedAt);
-    all("[data-analytics-days]").forEach(function(button){
+    all("[data-analytics-period]").forEach(function(button){
       var active=button.getAttribute("data-analytics-period")===analyticsPeriod;
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
     });
@@ -664,7 +664,7 @@
     if(document.visibilityState==="visible"&&active&&active.classList.contains("active"))loadSiteAnalytics(true);
   });
   function initializeAnalyticsControls() {
-    all("[data-analytics-days]").forEach(function(button){
+    all("[data-analytics-period]").forEach(function(button){
       button.addEventListener("click",function(){
         var period=button.getAttribute("data-analytics-period");
         if(["daily","weekly","monthly","annual","general"].indexOf(period)<0||period===analyticsPeriod)return;
