@@ -566,7 +566,7 @@
     if(!popup)return;
     var date=new Date(String(row.date||"")+"T12:00:00-03:00");
     var entries=Number(row.entries)||0,total=Number(summary.entries)||0;
-    var dateLabel=String(row.label||"");
+    var dateLabel=String(row.label||"")+(row.rangeLabel?" · "+row.rangeLabel:"");
     if(!dateLabel){
       dateLabel=Number.isNaN(date.getTime())?String(row.date||"Data indisponível"):date.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"long",year:"numeric"});
     }
