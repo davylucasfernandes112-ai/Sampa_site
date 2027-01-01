@@ -430,13 +430,11 @@
     var rows = Array.isArray(data.daily) ? data.daily : [];
     var chartTitle = byId("analyticsChartTitle");
     var chartDescription = byId("analyticsChartDescription");
-    var chartMode = Number(data.days) <= 30 ? "daily" : Number(data.days) <= 90 ? "weekly" : "monthly";
-    if (chartTitle) chartTitle.textContent = chartMode === "daily" ? "Entradas por dia" : chartMode === "weekly" ? "Entradas por semana" : "Entradas por mês";
-    if (chartDescription) chartDescription.textContent = chartMode === "daily"
-      ? "Uma barra por dia, com até 30 datas. Selecione uma barra para ver os detalhes."
-      : chartMode === "weekly"
-        ? "Período agrupado por semana para manter a leitura limpa. Selecione uma barra para ver os detalhes."
-        : "Período agrupado por mês para evitar excesso de barras. Selecione uma barra para ver os detalhes.";
+    var chartMode = data.period || analyticsPeriod;
+    var chartTitles={daily:"Entradas de hoje por hora",weekly:"Entradas desta semana por dia",monthly:"Entradas deste mês por dia",annual:"Entradas deste ano por mês",general:"Histórico geral por mês"};
+    var chartDescriptions={daily:"24 intervalos horários, sem datas espremidas. Selecione uma barra para ver os detalhes.",weekly:"Uma barra por dia da semana. Selecione uma barra para ver os detalhes.",monthly:"Uma barra por dia do mês. Selecione uma barra para ver os detalhes.",annual:"Uma barra por mês do ano. Selecione uma barra para ver os detalhes.",general:"Histórico disponível agrupado por mês. Selecione uma barra para ver os detalhes."};
+    if (chartTitle) chartTitle.textContent = chartTitles[chartMode] || chartTitles.daily;
+    if (chartDescription) chartDescription.textContent = chartDescriptions[chartMode] || chartDescriptions.daily;
     var svg = byId("analyticsEntryBarChart");
     if (svg) {
       svg.replaceChildren();
@@ -465,7 +463,8 @@
           group.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
           svg.appendChild(group);
           var label=document.createElementNS(ns,"text");label.setAttribute("x",left+index*slot+slot/2);label.setAttribute("y",height-15);label.setAttribute("text-anchor","middle");label.setAttribute("class","analytics-svg-label");
-          label.textContent=String(row.label||"").replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,"$1/$2");
+          var labelStep=Math.max(1,Math.ceil(rows.length/10));
+          label.textContent=(index%labelStep===0||index===rows.length-1)?String(row.label||""):"";
           svg.appendChild(label);
         });
       }else{
