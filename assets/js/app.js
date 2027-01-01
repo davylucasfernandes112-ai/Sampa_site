@@ -428,6 +428,15 @@
       ? "Análise de país/região e rede configurada. A precisão depende do provedor e do IP recebido pelo servidor."
       : "Análise geográfica ainda não ativada. Configure IPWHO_API_KEY nas variáveis da hospedagem para estimar país, região e VPN/Tor.";
     var rows = Array.isArray(data.daily) ? data.daily : [];
+    var chartTitle = byId("analyticsChartTitle");
+    var chartDescription = byId("analyticsChartDescription");
+    var chartMode = Number(data.days) <= 30 ? "daily" : Number(data.days) <= 90 ? "weekly" : "monthly";
+    if (chartTitle) chartTitle.textContent = chartMode === "daily" ? "Entradas por dia" : chartMode === "weekly" ? "Entradas por semana" : "Entradas por mês";
+    if (chartDescription) chartDescription.textContent = chartMode === "daily"
+      ? "Uma barra por dia, com até 30 datas. Selecione uma barra para ver os detalhes."
+      : chartMode === "weekly"
+        ? "Período agrupado por semana para manter a leitura limpa. Selecione uma barra para ver os detalhes."
+        : "Período agrupado por mês para evitar excesso de barras. Selecione uma barra para ver os detalhes.";
     var svg = byId("analyticsEntryBarChart");
     if (svg) {
       svg.replaceChildren();
