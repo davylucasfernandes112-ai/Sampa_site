@@ -1555,6 +1555,13 @@
     try { return new Set(JSON.parse(localStorage.getItem("sampaReadAnnouncements:" + (staffUserId || "unknown")) || "[]")); }
     catch (error) { return new Set(); }
   }
+  function announcementExcerpt(content, maxLength) {
+    var value = String(content || "").replace(/\r/g, "");
+    value = value.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/<https?:\/\/[^>]+>/g, "").replace(/^#{1,3}\s+/gm, "").replace(/^>\s?/gm, "").replace(/^[-*]\s+/gm, "").replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
+    if (!value) return "Novo comunicado publicado."; 
+    var limit = Number(maxLength) || 180;
+    return value.length > limit ? value.slice(0, limit).replace(/\s+\S*$/, "") + "…" : value;
+  }
   function createAnnouncementCard(item, compact) {
     var card = document.createElement("article");
     card.className = compact ? "announcement-card announcement-card-compact" : "panel-card announcement-card";
@@ -1653,7 +1660,7 @@
         var avatar = document.createElement("img"); avatar.className = "announcement-avatar announcement-avatar-small"; avatar.src = safeHttpsUrl(item.avatar) || ""; avatar.alt = ""; avatar.loading = "lazy"; avatar.onerror = function () { avatar.hidden = true; };
         var title = document.createElement("strong"); title.textContent = item.author || "Equipe Staff"; identity.appendChild(avatar); identity.appendChild(title);
         var date = document.createElement("time"); date.textContent = formatAuditDate(item.createdAt);
-        var content = document.createElement("div"); content.className = "announcement-rich-content"; appendAnnouncementContent(content, item.content || "Novo comunicado publicado.");
+        var content = document.createElement("p"); content.className = "notification-excerpt"; content.textContent = announcementExcerpt(item.content, 180);
         var link = document.createElement("a"); var messageUrl = safeHttpsUrl(item.url); if(messageUrl){link.href=messageUrl;link.target="_blank";link.rel="noopener noreferrer";}else{link.setAttribute("aria-disabled","true");link.classList.add("is-disabled");} link.textContent = "Abrir no Discord";
         var markRead = document.createElement("button"); markRead.type = "button"; markRead.className = "mark-read-button"; markRead.textContent = "Marcar como lido";
         markRead.addEventListener("click", function () { readIds.add(item.id); try{localStorage.setItem("sampaReadAnnouncements:" + (staffUserId || "unknown"), JSON.stringify(Array.from(readIds).slice(-300)));}catch(error){console.warn("[Central da Staff] Não foi possível salvar o estado de leitura:",error.message);} renderAnnouncements(data); });
