@@ -449,14 +449,14 @@
           var rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x);rect.setAttribute("y",value?y:top+plotH-2);rect.setAttribute("width",barW);rect.setAttribute("height",Math.max(2,barH));rect.setAttribute("rx",Math.min(5,barW/3));rect.setAttribute("class","analytics-svg-bar");
           var hit=document.createElementNS(ns,"rect");hit.setAttribute("x",left+index*slot);hit.setAttribute("y",top);hit.setAttribute("width",slot);hit.setAttribute("height",plotH+bottom);hit.setAttribute("fill","transparent");
           group.append(rect,hit);
-          var title=document.createElementNS(ns,"title");title.textContent=String(row.date||"")+" · "+value+" entradas · toque para detalhes";group.appendChild(title);
+          var periodLabel=String(row.label||row.date||"Data indisponível");
+          var title=document.createElementNS(ns,"title");title.textContent=periodLabel+" · "+value+" entradas · toque para detalhes";group.appendChild(title);
           var open=function(){openAnalyticsDayPopup(row,data.summary||{});};
           group.addEventListener("click",open);
           group.addEventListener("keydown",function(event){if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
           svg.appendChild(group);
           var label=document.createElementNS(ns,"text");label.setAttribute("x",left+index*slot+slot/2);label.setAttribute("y",height-15);label.setAttribute("text-anchor","middle");label.setAttribute("class","analytics-svg-label");
-          var date=new Date(String(row.date||"")+"T12:00:00-03:00");
-          label.textContent=Number.isNaN(date.getTime())?"":date.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+          label.textContent=String(row.label||"").replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,"$1/$2");
           svg.appendChild(label);
         });
       }else{
@@ -558,12 +558,15 @@
     if(!popup)return;
     var date=new Date(String(row.date||"")+"T12:00:00-03:00");
     var entries=Number(row.entries)||0,total=Number(summary.entries)||0;
-    var dateLabel=Number.isNaN(date.getTime())?String(row.date||"Data indisponível"):date.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    var dateLabel=String(row.label||"");
+    if(!dateLabel){
+      dateLabel=Number.isNaN(date.getTime())?String(row.date||"Data indisponível"):date.toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    }
     var title=byId("analyticsDayPopupTitle"),value=byId("analyticsDayPopupEntries"),share=byId("analyticsDayPopupShare"),raw=byId("analyticsDayPopupDate");
     if(title)title.textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
     if(value)value.textContent=entries.toLocaleString("pt-BR");
     if(share)share.textContent=(total?((entries/total)*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"% das entradas do período";
-    if(raw)raw.textContent=String(row.date||"");
+    if(raw)raw.textContent=row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Período semanal":"Período mensal";
     popup.hidden=false;
     popup.setAttribute("aria-hidden","false");
     var panel=popup.querySelector(".analytics-day-dialog");
