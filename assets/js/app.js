@@ -573,7 +573,7 @@
     var title=byId("analyticsDayPopupTitle"),value=byId("analyticsDayPopupEntries"),share=byId("analyticsDayPopupShare"),raw=byId("analyticsDayPopupDate");
     if(title)title.textContent=dateLabel.charAt(0).toUpperCase()+dateLabel.slice(1);
     if(value)value.textContent=entries.toLocaleString("pt-BR");
-    if(share)share.textContent=(total?((entries/total)*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"0")+"% das entradas do período";
+    if(share)share.textContent="Contagem deduplicada por membro ou sessão neste intervalo";
     if(raw)raw.textContent=row.granularity==="hour"?"Horário selecionado":row.granularity==="day"?"Dia selecionado":row.granularity==="week"?"Semana selecionada":"Período mensal";
     var calendar=byId("analyticsWeekCalendar");
     if(calendar){
