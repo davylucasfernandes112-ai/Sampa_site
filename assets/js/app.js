@@ -317,6 +317,7 @@
   var analyticsRequestSequence = 0;
   var analyticsAutoRefreshTimer = null;
   var analyticsRequestInFlight = false;
+  var analyticsRefreshQueued = false;
   var analyticsSessionId = null;
   function getAnalyticsSessionId() {
     if (analyticsSessionId) return analyticsSessionId;
@@ -559,7 +560,7 @@
   }
   async function loadSiteAnalytics(isAutomatic) {
     if(!staffApiConnected||!staffIsAuthority||staffUserId!=="1101690741694144693")return;
-    if(analyticsRequestInFlight)return;
+    if(analyticsRequestInFlight){analyticsRefreshQueued=true;return;}
     analyticsRequestInFlight=true;
     var request=++analyticsRequestSequence;
     var status=byId("analyticsSyncStatus");
@@ -580,6 +581,11 @@
       if(request===analyticsRequestSequence){
         analyticsRequestInFlight=false;
         if(refresh){refresh.disabled=false;refresh.removeAttribute("aria-busy");}
+        if(analyticsRefreshQueued){
+          analyticsRefreshQueued=false;
+          var active=byId("page-authority-analytics");
+          if(active&&active.classList.contains("active"))loadSiteAnalytics(true);
+        }
       }
     }
   }
