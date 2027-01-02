@@ -72,6 +72,7 @@
     conquistas: "Conquistas",
     equipe: "Equipe",
     comunicados: "Comunicados",
+    novidades: "Novidades",
     sugestoes: "Sugestões para o bot",
     "admin-tickets": "Gerenciamento de tickets",
     "admin-sessions": "Revogar sessões",
@@ -794,6 +795,7 @@
     if (page === "rankings" && staffApiConnected) loadGlobalRanking(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
+    if (page === "novidades") loadSiteNews(false);
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
     if (page.indexOf("authority-") === 0 && page !== "authority-analytics" && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
@@ -2258,6 +2260,7 @@
     var requestId = ++globalRankingRequestId;
     if (!force && globalRankingCache[period]) {
       renderGlobalRanking(globalRankingCache[period]);
+      renderRankingInsights(globalRankingCache[period]);
       return;
     }
     var podium = byId("rankingPodium");
@@ -2267,6 +2270,7 @@
       var updatedNode=byId("globalRankingUpdatedAt");
       if(updatedNode){var updatedDate=data.generatedAt?new Date(data.generatedAt):null;updatedNode.textContent=updatedDate&&!Number.isNaN(updatedDate.getTime())?"Atualizado em "+updatedDate.toLocaleString("pt-BR"):"Aguardando sincronização.";}
       renderGlobalRanking(data);
+      renderRankingInsights(data);
       prefetchGlobalRankingPeriods();
     } catch (error) {
       if (requestId !== globalRankingRequestId) return;
