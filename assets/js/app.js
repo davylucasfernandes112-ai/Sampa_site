@@ -112,6 +112,21 @@
     toastTimer = window.setTimeout(function () { toast.classList.remove("is-visible"); }, 3600);
   }
 
+ 
+  var globalErrorToastAt = 0;
+  function reportUnexpectedClientError() {
+    var now = Date.now();
+    if (now - globalErrorToastAt < 8000) return;
+    globalErrorToastAt = now;
+    showActionToast("Ocorreu uma falha inesperada nesta tela. Atualize a página; se continuar, informe a equipe.", true);
+  }
+  window.addEventListener("error", function () {
+    reportUnexpectedClientError();
+  });
+  window.addEventListener("unhandledrejection", function () {
+    reportUnexpectedClientError();
+  });
+
   var processModalReturnFocus = null;
   var processModalCancel = null;
   function closeProcessModal(cancelPending) {
