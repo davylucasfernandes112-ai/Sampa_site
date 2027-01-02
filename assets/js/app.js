@@ -795,7 +795,8 @@
     if (page === "rankings" && staffApiConnected) loadGlobalRanking(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
-    if (page === "novidades") loadSiteNews(false);
+    if (page === "novidades") startSiteNewsAutoRefresh();
+    else stopSiteNewsAutoRefresh();
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
     if (page.indexOf("authority-") === 0 && page !== "authority-analytics" && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
@@ -3584,7 +3585,7 @@
   });
 
 
-  var siteNewsCache = null, siteNewsLoading = null, siteNewsLastLoadedAt = 0, rankingCompareRequest = 0;
+  var siteNewsCache = null, siteNewsLoading = null, siteNewsLastLoadedAt = 0, rankingCompareRequest = 0, siteNewsTimer = null;
   function loadSiteNews(force) {
     var feed=byId("siteNewsFeed"), status=byId("siteNewsStatus"), refresh=byId("refreshSiteNews");
     if(!feed)return Promise.resolve();
@@ -3595,7 +3596,7 @@
     siteNewsLoading=fetch("https://api.github.com/repos/davylucasfernandes112-ai/Sampa_site/commits?sha=Botsampa&per_page=20",{headers:{Accept:"application/vnd.github+json"},cache:"no-store",credentials:"omit"})
       .then(function(response){if(!response.ok)throw new Error("Histórico indisponível (HTTP "+response.status+").");return response.json();})
       .then(function(items){if(!Array.isArray(items))throw new Error("Formato de atualização inesperado.");siteNewsCache=items.filter(function(item){return item&&item.commit&&item.commit.message;}).slice(0,20);siteNewsLastLoadedAt=Date.now();renderSiteNews(siteNewsCache);return siteNewsCache;})
-      .catch(function(error){if(status)status.textContent="Não foi possível consultar as atualizações automaticamente.";var empty=document.createElement("div");empty.className="empty-state compact";empty.textContent="Histórico temporariamente indisponível. Tente atualizar novamente.";feed.replaceChildren(empty);throw error;})
+      .catch(function(error){if(status)status.textContent="Não foi possível consultar as atualizações automaticamente.";var empty=document.createElement("div");empty.className="empty-state compact";empty.textContent="Histórico temporariamente indisponível. Tente atualizar novamente.";feed.replaceChildren(empty);return null;})
       .finally(function(){siteNewsLoading=null;if(refresh)refresh.disabled=false;});
     return siteNewsLoading;
   }
@@ -3615,6 +3616,8 @@
     });
   }
   var refreshNewsButton=byId("refreshSiteNews");if(refreshNewsButton)refreshNewsButton.addEventListener("click",function(){loadSiteNews(true).catch(function(){});});
+  function startSiteNewsAutoRefresh(){if(siteNewsTimer)window.clearInterval(siteNewsTimer);loadSiteNews(false);siteNewsTimer=window.setInterval(function(){if((document.querySelector(".page.active")||{}).id==="page-novidades")loadSiteNews(true);},300000);}
+  function stopSiteNewsAutoRefresh(){if(siteNewsTimer)window.clearInterval(siteNewsTimer);siteNewsTimer=null;}
   function renderRankingInsights(data) {
     var ranking=data&&Array.isArray(data.ranking)?data.ranking:[];
     var total=ranking.reduce(function(sum,e){return sum+Math.max(0,Number(e.attendedTickets)||0);},0);
@@ -3671,6 +3674,7 @@
   function initializeCardOrdering(){
     [".personal-stats-grid",".quick-actions-grid"].forEach(function(selector){
       var container=document.querySelector(selector);if(!container)return;var storageKey="sampaCardOrder:"+selector;
+      Array.prototype.forEach.call(container.children,function(item,index){if(!item.dataset.orderKey)item.dataset.orderKey=selector.replace(/[^a-z]/gi,"")+"-"+index;});
       try{var saved=JSON.parse(localStorage.getItem(storageKey)||"[]");saved.forEach(function(key){var item=Array.prototype.find.call(container.children,function(child){return child.dataset.orderKey===key;});if(item)container.appendChild(item);});}catch(_){}
       Array.prototype.forEach.call(container.children,function(item,index){
         if(!item.dataset.orderKey)item.dataset.orderKey=selector.replace(/[^a-z]/gi,"")+"-"+index;
