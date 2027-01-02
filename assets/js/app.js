@@ -1297,7 +1297,8 @@
 
   async function staffApiRequest(path, options) {
     if (!API_BASE_URL) throw new Error("API_NOT_CONFIGURED");
-    var requestOptions = Object.assign({ method: "GET", headers: {} }, options || {});
+    var requestOptions = Object.assign({ method: "GET" }, options || {});
+    requestOptions.headers = Object.assign({ Accept: "application/json" }, options && options.headers ? options.headers : {});
     var method = String(requestOptions.method || "GET").toUpperCase();
     var autoProcess = method !== "GET" && !window.__sampaProcessActive && !/\/auth\/(exchange|logout)/.test(path);
     var processUi = autoProcess ? openProcessModal("Processando ação", "A Central está executando sua solicitação.", ["Validando solicitação", "Executando ação", "Confirmando resultado"]) : null;
@@ -1311,7 +1312,9 @@
     if (internalController) requestOptions.signal = internalController.signal;
     try {
       if (processUi) processUi.update(0);
-      var response = await fetch(API_BASE_URL + path, requestOptions);
+      requestOptions.credentials = "omit";
+      if (method === "GET" && !Object.prototype.hasOwnProperty.call(requestOptions, "cache")) requestOptions.cache = "no-store";
+      var response = await fetch(API_BASE_URL.replace(/\\/$/, "") + (String(path).startsWith("/") ? path : "/" + path), requestOptions);
       if (processUi) processUi.update(1);
       var payload = await response.json().catch(function () { return {}; });
       if (!response.ok || payload.success === false || payload.ok === false || payload.error) {
