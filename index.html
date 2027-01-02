@@ -8,12 +8,12 @@
   <meta name="description" content="Central da Staff da Sampa: tickets, auditoria, comunicados, rankings e ferramentas administrativas.">
   <link rel="canonical" href="https://davylucasfernandes112-ai.github.io/Sampa_site/">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://60ekahjscs.apps.bot-hosting.cloud; object-src 'none'; base-uri 'self'; form-action 'self' https://60ekahjscs.apps.bot-hosting.cloud; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self' https://60ekahjscs.apps.bot-hosting.cloud https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self' https://60ekahjscs.apps.bot-hosting.cloud; upgrade-insecure-requests">
   <title>Central da Staff | Sampa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=review-batch02">
+  <link rel="stylesheet" href="assets/css/style.css?v=approved-ideas01">
   <link rel="stylesheet" href="assets/css/fireworks-background.css?v=fireworks-bg02">
 </head>
 <body>
@@ -53,6 +53,7 @@
         <button type="button" class="nav-link" data-page="equipe"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Equipe</button>
         <button type="button" class="nav-link" data-page="sugestoes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-4 12.74c.65.45 1 1.03 1 1.76h6c0-.73.35-1.31 1-1.76A7 7 0 0 0 12 3Z"/><path d="M9 21h6M10 18h4"/></svg>Sugestões para o bot</button>
         <button type="button" class="nav-link" data-page="comunicados"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Comunicados</button>
+        <button type="button" class="nav-link" data-page="novidades"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg>Novidades</button>
         <span class="nav-caption" id="adminNavCaption" hidden>FUNÇÕES ADMINISTRATIVAS</span>
         <button type="button" class="nav-link admin-nav-link" hidden data-page="admin-tickets"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>Gerenciamento de tickets</button>
         <button type="button" class="nav-link admin-nav-link" data-page="admin-sessions"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Revogar sessões</button>
@@ -253,12 +254,13 @@
             <div id="globalRankingList" class="ranking-list"></div>
             <p class="muted ranking-updated-at" id="globalRankingUpdatedAt">Aguardando sincronização.</p>
             <p class="muted ranking-footnote">Cada ticket concluído sob responsabilidade do membro vale um atendimento. Avaliações de 4 ou 5 estrelas são consideradas positivas.</p>
-          </article>
+          <div class="ranking-insights" aria-live="polite"><div class="section-title"><div><h2>Visão consolidada</h2><p class="muted">Indicadores calculados com os dados do ranking selecionado.</p></div></div><div class="stats-grid ranking-insights-grid"><article class="stat-card"><div class="stat-top"><span>Atendimentos concluídos</span></div><strong id="insightAttendedTotal">--</strong><small>Total da equipe no período</small></article><article class="stat-card"><div class="stat-top"><span>Avaliações positivas</span></div><strong id="insightPositiveTotal">--</strong><small>Registros de 4 ou 5 estrelas</small></article><article class="stat-card"><div class="stat-top"><span>Membros com atividade</span></div><strong id="insightActiveMembers">--</strong><small>Com pelo menos um atendimento</small></article></div><div class="section-title"><div><h2>Comparar períodos</h2><p class="muted">Compare os totais retornados pela API para dois recortes.</p></div></div><div class="ranking-compare-controls"><label>Primeiro período<select id="rankingCompareA"><option value="weekly">Semanal</option><option value="daily">Diário</option><option value="monthly">Mensal</option><option value="all">Geral</option></select></label><span aria-hidden="true">×</span><label>Segundo período<select id="rankingCompareB"><option value="monthly">Mensal</option><option value="daily">Diário</option><option value="weekly">Semanal</option><option value="all">Geral</option></select></label></div><div id="rankingComparisonResult" class="ranking-comparison-result" role="status">Selecione os períodos para comparar.</div><p class="muted ranking-quality-note">As avaliações positivas são contagens absolutas. A Central não presume que todos os atendimentos receberam avaliação.</p></div></article>
         </section>
 
         <section class="page" id="page-equipe"><div class="page-heading"><div><p class="eyebrow">PESSOAS E HISTÓRICO</p><h1>Equipe</h1><p class="muted">Diretório atualizado com os membros que possuem cargo de Staff ou Administração no Discord.</p></div><span class="tag beta-tag">DADOS DO DISCORD</span></div><div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Membros da equipe</span><span class="stat-icon">●</span></div><strong id="teamMemberCount">--</strong><small>Membros autorizados</small></article></div><article class="panel-card"><div class="panel-heading"><div><h2>Diretório da equipe</h2><p class="muted">A lista respeita os cargos atuais do servidor.</p></div><button class="period-button" id="refreshTeamButton" type="button">Atualizar</button></div><div id="teamDirectory" class="team-directory"><div class="empty-state compact"><strong>Carregando diretório</strong><p>Entre com sua conta Discord para consultar a equipe.</p></div></div></article></section>
 
         <section class="page" id="page-comunicados"><div class="page-heading"><div><p class="eyebrow">INFORMAÇÕES DA EQUIPE</p><h1>Comunicados</h1><p class="muted">Avisos oficiais publicados no canal da equipe, com acesso à mensagem original.</p></div></div><div class="announcement-feed" id="announcementFeed"><div class="panel-card empty-state"><strong>Carregando comunicados</strong><p>Consultando o canal autorizado do Discord.</p></div></div></section>
+        <section class="page" id="page-novidades"><div class="page-heading"><div><p class="eyebrow">EVOLUÇÃO DA CENTRAL</p><h1>Novidades</h1><p class="muted">Atualizações detectadas automaticamente no repositório.</p></div><button type="button" class="primary-action" id="refreshSiteNews">Atualizar</button></div><article class="panel-card"><div class="panel-heading"><div><h2>Atualizações publicadas</h2><p class="muted" id="siteNewsStatus" role="status">Consultando o histórico...</p></div></div><div id="siteNewsFeed" class="announcement-feed"><div class="empty-state compact">Carregando novidades...</div></div></article><p class="muted site-news-footnote">As entradas vêm dos commits públicos da branch Botsampa. Nem toda alteração técnica representa uma novidade visível para a equipe.</p></section>
         <section class="page" id="page-sugestoes">
           <div class="page-heading"><div><p class="eyebrow">COLABORAÇÃO</p><h1>Sugestões para o bot</h1><p class="muted">Envie ideias para melhorar o Assistente.</p></div></div>
           <article class="panel-card">
@@ -371,7 +373,7 @@
     </section>
   </div>
   <script src="assets/js/config.js?v=1" defer></script>
-  <script src="assets/js/app.js?v=review-batch01" defer></script>
+  <script src="assets/js/app.js?v=approved-ideas01" defer></script>
   <script src="assets/js/fireworks-background.js?v=fireworks-bg06" defer></script>
 </body>
 </html>
