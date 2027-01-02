@@ -1892,7 +1892,7 @@ a{overflow-wrap:anywhere;}
 }
 
 
-/* Melhorias aprovadas: ajuda contextual, organização e transições. */
+/* Transições discretas entre páginas. */
 .page.active{animation:sampaPageEnter .2s ease both}
 @keyframes sampaPageEnter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .ranking-insights{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
@@ -1907,9 +1907,4 @@ a{overflow-wrap:anywhere;}
 .ranking-comparison-card span{font-size:19px;font-weight:800;color:var(--text)}
 .ranking-comparison-card small,.ranking-comparison-caveat{font-size:10px;color:var(--muted)}
 .ranking-comparison-caveat{display:block;margin-top:10px;line-height:1.5}
-.ranking-quality-note,.site-news-footnote{font-size:10px;line-height:1.6;margin-top:14px}
-.site-news-item{padding:15px;margin-bottom:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
-.site-news-item .announcement-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.site-news-item .announcement-card-heading strong{font-size:12px;line-height:1.5}
-.site-news-item .announcement-card-heading small{flex:none;font-size:9px;color:var(--muted)}
-.site-news-item p{font-size:10px;margin:7px 0}
+.ranking-quality-note{font-size:10px;line-height:1.6;margin-top:14px}
