@@ -45,6 +45,9 @@ if (unsafeLinks.length) fail("Links target=_blank sem proteção noopener/norefe
 
 if (/href\s*=\s*["']\s*javascript:/i.test(html)) fail("URL javascript: encontrada no HTML.");
 if (!/Content-Security-Policy/.test(html)) fail("Política de segurança CSP ausente.");
+if (!/class=["']skip-link["']/.test(html)) fail("Link para pular ao conteúdo principal ausente.");
+if (!/id=["']mainContent["']/.test(html) || !/tabindex=["']-1["']/.test(html)) fail("Região principal não possui destino acessível para o link de salto.");
+if (!/\.skip-link:focus/.test(css)) fail("Estado visível do link de salto ausente no CSS.");
 if (!/aria-current/.test(js)) fail("A navegação não anuncia a página atual por acessibilidade.");
 if (!/closeProcessModal\(true\)/.test(js)) fail("Controle de cancelamento acessível dos pop-ups ausente.");
 if (/\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/.test(js)) fail("Diálogo nativo encontrado no JavaScript.");
