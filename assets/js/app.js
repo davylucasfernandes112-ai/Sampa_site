@@ -3678,12 +3678,13 @@
       try{var saved=JSON.parse(localStorage.getItem(storageKey)||"[]");saved.forEach(function(key){var item=Array.prototype.find.call(container.children,function(child){return child.dataset.orderKey===key;});if(item)container.appendChild(item);});}catch(_){}
       Array.prototype.forEach.call(container.children,function(item,index){
         if(!item.dataset.orderKey)item.dataset.orderKey=selector.replace(/[^a-z]/gi,"")+"-"+index;
-        var controls=document.createElement("div");controls.className="card-order-controls";controls.setAttribute("aria-label","Reordenar card");
-        [["↑",-1,"Mover para cima"],["↓",1,"Mover para baixo"]].forEach(function(def){
+        var controls=null;
+        if(selector!==".quick-actions-grid"){controls=document.createElement("div");controls.className="card-order-controls";controls.setAttribute("aria-label","Reordenar card");}
+        (selector!==".quick-actions-grid"?[["↑",-1,"Mover para cima"],["↓",1,"Mover para baixo"]]:[]).forEach(function(def){
           var button=document.createElement("button");button.type="button";button.textContent=def[0];button.title=def[2];button.setAttribute("aria-label",def[2]);
           button.addEventListener("click",function(){var next=item.nextElementSibling,previous=item.previousElementSibling;if(def[1]<0&&previous)container.insertBefore(item,previous);else if(def[1]>0&&next)container.insertBefore(next,item);save();});controls.appendChild(button);
         });
-        item.appendChild(controls);item.draggable=true;
+        if(controls)item.appendChild(controls);item.draggable=true;
         item.addEventListener("dragstart",function(event){event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",item.dataset.orderKey);item.classList.add("is-reordering");});
         item.addEventListener("dragend",function(){item.classList.remove("is-reordering");save();});
         item.addEventListener("dragover",function(event){event.preventDefault();});
