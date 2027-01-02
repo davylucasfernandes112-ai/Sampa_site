@@ -72,7 +72,6 @@
     conquistas: "Conquistas",
     equipe: "Equipe",
     comunicados: "Comunicados",
-    novidades: "Novidades",
     sugestoes: "Sugestões para o bot",
     "admin-tickets": "Gerenciamento de tickets",
     "admin-sessions": "Revogar sessões",
@@ -795,8 +794,7 @@
     if (page === "rankings" && staffApiConnected) loadGlobalRanking(false);
     if (page === "auditoria" && staffApiConnected) loadAudit();
     if (page === "comunicados" && staffApiConnected) loadAnnouncements(false);
-    if (page === "novidades") startSiteNewsAutoRefresh();
-    else stopSiteNewsAutoRefresh();
+
     if (page === "sugestoes" && staffApiConnected && staffIsAdmin) loadSuggestions();
     if (page.indexOf("admin-") === 0 && staffApiConnected && staffIsAdmin) loadControlDashboard(page);
     if (page.indexOf("authority-") === 0 && page !== "authority-analytics" && staffApiConnected && staffIsAuthority) loadControlDashboard(page);
@@ -3583,41 +3581,6 @@
       });
     }catch(error){box.textContent="Falha na pesquisa: "+error.message;}
   });
-
-
-  var siteNewsCache = null, siteNewsLoading = null, siteNewsLastLoadedAt = 0, rankingCompareRequest = 0, siteNewsTimer = null;
-  function loadSiteNews(force) {
-    var feed=byId("siteNewsFeed"), status=byId("siteNewsStatus"), refresh=byId("refreshSiteNews");
-    if(!feed)return Promise.resolve();
-    if(!force&&siteNewsCache&&Date.now()-siteNewsLastLoadedAt<300000){renderSiteNews(siteNewsCache);return Promise.resolve(siteNewsCache);}
-    if(siteNewsLoading)return siteNewsLoading;
-    if(status)status.textContent="Buscando atualizações publicadas no GitHub...";
-    if(refresh)refresh.disabled=true;
-    siteNewsLoading=fetch("https://api.github.com/repos/davylucasfernandes112-ai/Sampa_site/commits?sha=Botsampa&per_page=20",{headers:{Accept:"application/vnd.github+json"},cache:"no-store",credentials:"omit"})
-      .then(function(response){if(!response.ok)throw new Error("Histórico indisponível (HTTP "+response.status+").");return response.json();})
-      .then(function(items){if(!Array.isArray(items))throw new Error("Formato de atualização inesperado.");siteNewsCache=items.filter(function(item){return item&&item.commit&&item.commit.message;}).slice(0,20);siteNewsLastLoadedAt=Date.now();renderSiteNews(siteNewsCache);return siteNewsCache;})
-      .catch(function(error){if(status)status.textContent="Não foi possível consultar as atualizações automaticamente.";var empty=document.createElement("div");empty.className="empty-state compact";empty.textContent="Histórico temporariamente indisponível. Tente atualizar novamente.";feed.replaceChildren(empty);return null;})
-      .finally(function(){siteNewsLoading=null;if(refresh)refresh.disabled=false;});
-    return siteNewsLoading;
-  }
-  function renderSiteNews(items) {
-    var feed=byId("siteNewsFeed"),status=byId("siteNewsStatus");if(!feed)return;feed.replaceChildren();
-    if(status)status.textContent="Sincronizado automaticamente. Última consulta: "+new Date(siteNewsLastLoadedAt).toLocaleTimeString("pt-BR");
-    if(!items||!items.length){feed.textContent="Nenhuma atualização encontrada.";return;}
-    items.forEach(function(item){
-      var card=document.createElement("article");card.className="announcement-card-compact site-news-item";
-      var heading=document.createElement("div");heading.className="announcement-card-heading";
-      var title=document.createElement("strong");var message=String(item.commit.message||"Atualização do projeto").split("\n")[0].trim();title.textContent=message.length>120?message.slice(0,117)+"...":message;
-      var date=document.createElement("small");var rawDate=item.commit.author&&item.commit.author.date;var parsed=new Date(rawDate);date.textContent=Number.isNaN(parsed.getTime())?"Data indisponível":parsed.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short"});
-      heading.append(title,date);
-      var author=document.createElement("p");author.className="muted";author.textContent="Publicado por "+String(item.author&&item.author.login||item.commit.author&&item.commit.author.name||"Colaborador");
-      var link=document.createElement("a");link.className="announcement-link";link.href=/^https:\/\/github\.com\//.test(item.html_url||"")?item.html_url:"https://github.com/davylucasfernandes112-ai/Sampa_site/commits/Botsampa";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver alteração no GitHub";
-      card.append(heading,author,link);feed.appendChild(card);
-    });
-  }
-  var refreshNewsButton=byId("refreshSiteNews");if(refreshNewsButton)refreshNewsButton.addEventListener("click",function(){loadSiteNews(true).catch(function(){});});
-  function startSiteNewsAutoRefresh(){if(siteNewsTimer)window.clearInterval(siteNewsTimer);loadSiteNews(false);siteNewsTimer=window.setInterval(function(){if((document.querySelector(".page.active")||{}).id==="page-novidades")loadSiteNews(true);},300000);}
-  function stopSiteNewsAutoRefresh(){if(siteNewsTimer)window.clearInterval(siteNewsTimer);siteNewsTimer=null;}
   function renderRankingInsights(data) {
     var ranking=data&&Array.isArray(data.ranking)?data.ranking:[];
     var total=ranking.reduce(function(sum,e){return sum+Math.max(0,Number(e.attendedTickets)||0);},0);
