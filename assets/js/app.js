@@ -3579,6 +3579,113 @@
     }catch(error){box.textContent="Falha na pesquisa: "+error.message;}
   });
 
+
+  var siteNewsCache = null, siteNewsLoading = null, siteNewsLastLoadedAt = 0, rankingCompareRequest = 0;
+  function loadSiteNews(force) {
+    var feed=byId("siteNewsFeed"), status=byId("siteNewsStatus"), refresh=byId("refreshSiteNews");
+    if(!feed)return Promise.resolve();
+    if(!force&&siteNewsCache&&Date.now()-siteNewsLastLoadedAt<300000){renderSiteNews(siteNewsCache);return Promise.resolve(siteNewsCache);}
+    if(siteNewsLoading)return siteNewsLoading;
+    if(status)status.textContent="Buscando atualizações publicadas no GitHub...";
+    if(refresh)refresh.disabled=true;
+    siteNewsLoading=fetch("https://api.github.com/repos/davylucasfernandes112-ai/Sampa_site/commits?sha=Botsampa&per_page=20",{headers:{Accept:"application/vnd.github+json"},cache:"no-store",credentials:"omit"})
+      .then(function(response){if(!response.ok)throw new Error("Histórico indisponível (HTTP "+response.status+").");return response.json();})
+      .then(function(items){if(!Array.isArray(items))throw new Error("Formato de atualização inesperado.");siteNewsCache=items.filter(function(item){return item&&item.commit&&item.commit.message;}).slice(0,20);siteNewsLastLoadedAt=Date.now();renderSiteNews(siteNewsCache);return siteNewsCache;})
+      .catch(function(error){if(status)status.textContent="Não foi possível consultar as atualizações automaticamente.";var empty=document.createElement("div");empty.className="empty-state compact";empty.textContent="Histórico temporariamente indisponível. Tente atualizar novamente.";feed.replaceChildren(empty);throw error;})
+      .finally(function(){siteNewsLoading=null;if(refresh)refresh.disabled=false;});
+    return siteNewsLoading;
+  }
+  function renderSiteNews(items) {
+    var feed=byId("siteNewsFeed"),status=byId("siteNewsStatus");if(!feed)return;feed.replaceChildren();
+    if(status)status.textContent="Sincronizado automaticamente. Última consulta: "+new Date(siteNewsLastLoadedAt).toLocaleTimeString("pt-BR");
+    if(!items||!items.length){feed.textContent="Nenhuma atualização encontrada.";return;}
+    items.forEach(function(item){
+      var card=document.createElement("article");card.className="announcement-card-compact site-news-item";
+      var heading=document.createElement("div");heading.className="announcement-card-heading";
+      var title=document.createElement("strong");var message=String(item.commit.message||"Atualização do projeto").split("\n")[0].trim();title.textContent=message.length>120?message.slice(0,117)+"...":message;
+      var date=document.createElement("small");var rawDate=item.commit.author&&item.commit.author.date;var parsed=new Date(rawDate);date.textContent=Number.isNaN(parsed.getTime())?"Data indisponível":parsed.toLocaleString("pt-BR",{dateStyle:"medium",timeStyle:"short"});
+      heading.append(title,date);
+      var author=document.createElement("p");author.className="muted";author.textContent="Publicado por "+String(item.author&&item.author.login||item.commit.author&&item.commit.author.name||"Colaborador");
+      var link=document.createElement("a");link.className="announcement-link";link.href=/^https:\/\/github\.com\//.test(item.html_url||"")?item.html_url:"https://github.com/davylucasfernandes112-ai/Sampa_site/commits/Botsampa";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ver alteração no GitHub";
+      card.append(heading,author,link);feed.appendChild(card);
+    });
+  }
+  var refreshNewsButton=byId("refreshSiteNews");if(refreshNewsButton)refreshNewsButton.addEventListener("click",function(){loadSiteNews(true).catch(function(){});});
+  function renderRankingInsights(data) {
+    var ranking=data&&Array.isArray(data.ranking)?data.ranking:[];
+    var total=ranking.reduce(function(sum,e){return sum+Math.max(0,Number(e.attendedTickets)||0);},0);
+    var positive=ranking.reduce(function(sum,e){return sum+Math.max(0,Number(e.positiveRatings)||0);},0);
+    var active=ranking.filter(function(e){return Number(e.attendedTickets)>0;}).length;
+    [["insightAttendedTotal",total],["insightPositiveTotal",positive],["insightActiveMembers",active]].forEach(function(pair){var node=byId(pair[0]);if(node)node.textContent=Number(pair[1]).toLocaleString("pt-BR");});
+    loadRankingPeriodComparison();
+  }
+  async function loadRankingPeriodComparison() {
+    var output=byId("rankingComparisonResult"),first=byId("rankingCompareA"),second=byId("rankingCompareB");if(!output||!first||!second)return;
+    var a=first.value,b=second.value,id=++rankingCompareRequest;if(a===b){output.textContent="Escolha dois períodos diferentes para comparar.";return;}
+    output.textContent="Calculando comparação...";
+    try{
+      var results=await Promise.all([requestGlobalRanking(a,false),requestGlobalRanking(b,false)]);if(id!==rankingCompareRequest)return;
+      function sum(data,key){return data.ranking.reduce(function(total,row){return total+Math.max(0,Number(row[key])||0);},0);}
+      var names={daily:"Diário",weekly:"Semanal",monthly:"Mensal",all:"Geral"},wrap=document.createElement("div");wrap.className="ranking-comparison-grid";
+      [[names[a],sum(results[0],"attendedTickets"),sum(results[0],"positiveRatings")],[names[b],sum(results[1],"attendedTickets"),sum(results[1],"positiveRatings")]].forEach(function(row){
+        var card=document.createElement("div");card.className="ranking-comparison-card";var title=document.createElement("strong");title.textContent=row[0];var count=document.createElement("span");count.textContent=row[1].toLocaleString("pt-BR")+" atendimentos";var ratings=document.createElement("small");ratings.textContent=row[2].toLocaleString("pt-BR")+" avaliações positivas";card.append(title,count,ratings);wrap.appendChild(card);
+      });
+      output.replaceChildren(wrap);var note=document.createElement("small");note.className="ranking-comparison-caveat";note.textContent="Os períodos têm durações diferentes. Compare os números como recortes independentes, não como variação percentual equivalente.";output.appendChild(note);
+    }catch(error){if(id===rankingCompareRequest)output.textContent="Não foi possível carregar os períodos para comparação.";}
+  }
+  ["rankingCompareA","rankingCompareB"].forEach(function(id){var node=byId(id);if(node)node.addEventListener("change",loadRankingPeriodComparison);});
+  var contextualHelp={
+    inicio:["Meu Painel","Aqui ficam seus indicadores pessoais, ações rápidas e atividades recentes. Os números dependem dos registros sincronizados pelo bot."],
+    tickets:["Central de Tickets","Consulte atendimentos, acompanhe os gráficos e veja a classificação de tickets. Os dados dependem dos registros sincronizados pelo bot."],
+    auditoria:["Auditoria","Use os filtros disponíveis para localizar operações registradas. A auditoria mostra eventos persistidos, não ações que não chegaram a ser registradas."],
+    rankings:["Rankings e indicadores","A visão consolidada soma os registros do ranking selecionado. A comparação mostra recortes de durações diferentes, então não deve ser interpretada como crescimento percentual equivalente."],
+    equipe:["Equipe","O diretório apresenta membros reconhecidos pelos cargos atuais do Discord. Informações indisponíveis não devem ser interpretadas como ausência de atividade."],
+    comunicados:["Comunicados","Consulte avisos publicados no canal autorizado. Respostas casuais e reações não devem ser tratadas como comunicados oficiais."],
+    novidades:["Novidades","Esta página consulta automaticamente os commits públicos da branch Botsampa do repositório Sampa_site. Uma alteração técnica pode não representar uma mudança visível para a equipe."],
+    "authority-diagnostics":["Diagnóstico operacional","Os indicadores refletem o último retorno da API de runtime. Se a API não responder, o estado será indicado como indisponível."],
+    "authority-runtime":["Processo e manutenção","As ações desta página afetam o bot e a Central. Confira o estado apresentado e use os controles somente quando necessário."]
+  };
+  function openContextualHelp(){
+    var active=document.querySelector(".page.active"),page=active?active.id.replace("page-",""):"inicio",details=contextualHelp[page]||[pageNames[page]||"Ajuda da Central","Consulte as informações e ações disponíveis nesta página. Se algo não estiver disponível, verifique seu nível de acesso e a conexão com a API."];
+    var modal=byId("contextHelpModal"),title=byId("contextHelpTitle"),body=byId("contextHelpBody");if(!modal||!title||!body)return;
+    title.textContent=details[0];body.replaceChildren();var p=document.createElement("p");p.textContent=details[1];body.appendChild(p);
+    var heading=document.createElement("h3");heading.textContent="Atalhos de teclado";body.appendChild(heading);var list=document.createElement("ul");
+    [["Alt + 1","Meu Painel"],["Alt + 2","Tickets"],["Alt + 3","Auditoria"],["Alt + 4","Rankings"],["Alt + 5","Equipe"],["Alt + 6","Comunicados"],["Alt + 7","Sugestões"],["Alt + H","Abrir ajuda"],["Esc","Fechar janelas"]].forEach(function(pair){var li=document.createElement("li");li.textContent=pair[0]+" · "+pair[1];list.appendChild(li);});body.appendChild(list);modal.hidden=false;var close=byId("contextHelpClose");if(close)close.focus();
+  }
+  function closeContextualHelp(){var modal=byId("contextHelpModal");if(modal)modal.hidden=true;var button=byId("contextHelpButton");if(button)button.focus();}
+  var helpButton=byId("contextHelpButton");if(helpButton)helpButton.addEventListener("click",openContextualHelp);
+  var helpClose=byId("contextHelpClose");if(helpClose)helpClose.addEventListener("click",closeContextualHelp);
+  var helpModal=byId("contextHelpModal");if(helpModal)helpModal.addEventListener("click",function(event){if(event.target===helpModal)closeContextualHelp();});
+  document.addEventListener("keydown",function(event){
+    if(event.altKey&&!event.ctrlKey&&!event.metaKey){
+      var map={"1":"inicio","2":"tickets","3":"auditoria","4":"rankings","5":"equipe","6":"comunicados","7":"sugestoes"};
+      if(map[event.key]){event.preventDefault();openPage(map[event.key]);return;}
+      if(event.key.toLowerCase()==="h"){event.preventDefault();openContextualHelp();return;}
+    }
+    if(event.key==="Escape"&&helpModal&&!helpModal.hidden)closeContextualHelp();
+  });
+  function initializeCardOrdering(){
+    [".personal-stats-grid",".quick-actions-grid"].forEach(function(selector){
+      var container=document.querySelector(selector);if(!container)return;var storageKey="sampaCardOrder:"+selector;
+      try{var saved=JSON.parse(localStorage.getItem(storageKey)||"[]");saved.forEach(function(key){var item=Array.prototype.find.call(container.children,function(child){return child.dataset.orderKey===key;});if(item)container.appendChild(item);});}catch(_){}
+      Array.prototype.forEach.call(container.children,function(item,index){
+        if(!item.dataset.orderKey)item.dataset.orderKey=selector.replace(/[^a-z]/gi,"")+"-"+index;
+        var controls=document.createElement("div");controls.className="card-order-controls";controls.setAttribute("aria-label","Reordenar card");
+        [["↑",-1,"Mover para cima"],["↓",1,"Mover para baixo"]].forEach(function(def){
+          var button=document.createElement("button");button.type="button";button.textContent=def[0];button.title=def[2];button.setAttribute("aria-label",def[2]);
+          button.addEventListener("click",function(){var next=item.nextElementSibling,previous=item.previousElementSibling;if(def[1]<0&&previous)container.insertBefore(item,previous);else if(def[1]>0&&next)container.insertBefore(next,item);save();});controls.appendChild(button);
+        });
+        item.appendChild(controls);item.draggable=true;
+        item.addEventListener("dragstart",function(event){event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",item.dataset.orderKey);item.classList.add("is-reordering");});
+        item.addEventListener("dragend",function(){item.classList.remove("is-reordering");save();});
+        item.addEventListener("dragover",function(event){event.preventDefault();});
+        item.addEventListener("drop",function(event){event.preventDefault();var key=event.dataTransfer.getData("text/plain"),dragged=Array.prototype.find.call(container.children,function(child){return child.dataset.orderKey===key;});if(dragged&&dragged!==item){var rect=item.getBoundingClientRect();container.insertBefore(dragged,event.clientY<rect.top+rect.height/2?item:item.nextElementSibling);save();}});
+      });
+      function save(){try{localStorage.setItem(storageKey,JSON.stringify(Array.prototype.map.call(container.children,function(item){return item.dataset.orderKey;})));}catch(_){}}
+    });
+  }
+  initializeCardOrdering();
+
   drawLineChart("daily");
   drawDonut("daily");
   var initialPage = window.location.hash.slice(1);
