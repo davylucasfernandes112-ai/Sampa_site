@@ -1773,3 +1773,31 @@ table td{vertical-align:middle}
   .analytics-week-day{min-height:52px;padding:5px 1px}
   .analytics-week-day span{font-size:10px}
 }
+
+
+/* Revisão geral: navegação superior estável em telas estreitas. */
+.topbar{min-width:0}
+.breadcrumb{flex:1 1 0;min-width:0}
+.top-actions{flex:0 0 auto;min-width:0}
+.account-menu-wrap{min-width:0}
+.demo-pill{max-width:clamp(76px,24vw,132px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skip-link{
+  position:fixed;left:12px;top:10px;z-index:10000;
+  transform:translateY(calc(-100% - 16px));
+  padding:11px 15px;border:1px solid var(--red);
+  border-radius:9px;background:var(--panel);color:var(--text);
+  font-size:13px;font-weight:700;text-decoration:none;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);
+}
+.skip-link:focus{transform:translateY(0);outline:2px solid var(--red);outline-offset:3px}
+#mainContent:focus{outline:none}
+@media(max-width:480px){
+  .topbar{gap:7px;padding-inline:9px}
+  .top-actions{gap:5px}
+  .demo-pill{max-width:clamp(64px,19vw,92px);padding-inline:6px}
+  .breadcrumb strong{max-width:none;min-width:0}
+}
+@media(max-width:360px){
+  .demo-pill{max-width:58px;font-size:8px}
+  .icon-button{width:36px;height:36px;min-width:36px}
+}
