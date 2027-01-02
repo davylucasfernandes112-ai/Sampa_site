@@ -1314,7 +1314,7 @@
       if (processUi) processUi.update(0);
       requestOptions.credentials = "omit";
       if (method === "GET" && !Object.prototype.hasOwnProperty.call(requestOptions, "cache")) requestOptions.cache = "no-store";
-      var response = await fetch(API_BASE_URL.replace(/\\/$/, "") + (String(path).startsWith("/") ? path : "/" + path), requestOptions);
+      var response = await fetch(API_BASE_URL.replace(/\/$/, "") + (String(path).startsWith("/") ? path : "/" + path), requestOptions);
       if (processUi) processUi.update(1);
       var payload = await response.json().catch(function () { return {}; });
       if (!response.ok || payload.success === false || payload.ok === false || payload.error) {
