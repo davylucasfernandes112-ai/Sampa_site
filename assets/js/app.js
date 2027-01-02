@@ -238,7 +238,7 @@
         showActionToast(message || "Não foi possível concluir a ação.", true);
         actions.replaceChildren();
         var close = document.createElement("button"); close.type = "button"; close.className = "period-button"; close.textContent = "Fechar";
-        close.addEventListener("click", function () { byId("processModal").hidden = true; }); actions.appendChild(close);
+        close.addEventListener("click", function () { closeProcessModal(); }); actions.appendChild(close);
         if (window.__sampaProcessCloseTimer) window.clearTimeout(window.__sampaProcessCloseTimer);
         window.__sampaProcessCloseTimer = null;
       }
